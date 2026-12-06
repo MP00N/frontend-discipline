@@ -1,0 +1,5 @@
+_src/
+_test/
+.gh_token
+__pycache__/
+*.pyc
