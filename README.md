@@ -7,8 +7,8 @@
 
 | | **lite**（限制版） | **full**（完全版） |
 | --- | --- | --- |
-| 体积 | 92 KB | 约 5 MB |
-| 文件 | 9 个 | 约 340 个 |
+| 体积 | 92 KB | 约 13 MB |
+| 文件 | 9 个 | 约 780 个 |
 | 语言 | 中文 | 原语言（英文为主，含部分中文） |
 | 依赖 | 无（python3 可选，跑两个脚本） | 部分技能需要 node / npx / 浏览器 |
 | 设计取向 | 只留可判对错的规则与可复制的代码 | 保留上游全部细节、配方卡、分支剧本 |
@@ -74,6 +74,9 @@ python3 skills/web-motion/scripts/spring_linear.py 320 26 1 350
 | `uizze` | uizze/uizze | MIT | 5 个技能：ui-design / anti-ui-slop / ui-radar / uizze-ui / image-to-ui |
 | `taste-skill` | Leonxlnx/taste-skill | MIT | 主规则 + references + scripts（**不含 assets**，见下） |
 | `video-shotcraft` | Vincentwei1021/video-shotcraft | Apache-2.0 | 124 张镜头配方卡 + 审美判例（**不含 demos / videos**） |
+| `jakub-skills` | jakubkrehel/skills | MIT | 17 个技能：better-motion / typography / colors / layout / accessibility / ui / writing、interface-review、viewport-audit 等 |
+| `scroll-world` | oso95/scroll-world | MIT | 滚动运镜落地页（需 Higgsfield 出图，付费） |
+| `diagram-design` | cathrynlavery/diagram-design | MIT | 54 类图表，HTML/SVG 直出；PNG/PDF 导出需 playwright 或 inkscape |
 
 ### 未收录，及原因
 

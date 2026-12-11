@@ -14,6 +14,9 @@
 | `uizze` | UIZZE · github.com/uizze/uizze | MIT | `skills/` 下 5 个技能 | `integrations/`（基准测试与录制） |
 | `taste-skill` | Leonxlnx · github.com/Leonxlnx/taste-skill | MIT | `skills/taste-skill/` 的 SKILL.md / references / scripts | `assets/`（约 100 MB 照片，各自另有许可） |
 | `video-shotcraft` | Vincentwei1021 · github.com/Vincentwei1021/video-shotcraft | Apache-2.0 | `references/`（124 张镜头配方卡 + 审美判例）+ SKILL.md | `demos/` `videos/` `workbench/` `jianying-export/` |
+| `jakub-skills` | Jakub Krehel · github.com/jakubkrehel/skills | MIT | `skills/` 下 17 个技能（better-motion / better-typography / better-colors / better-layout / better-accessibility / better-ui / better-writing / better-interface / interface-review / viewport-audit / build-design / variant / state-machine / break / explain-interface / upskill / afk） | — |
+| `scroll-world` | oso95 · github.com/oso95/scroll-world | MIT | 全部（SKILL.md + references + scrub engine） | — |
+| `diagram-design` | Cathryn Lavery · github.com/cathrynlavery/diagram-design | MIT | `skills/diagram-design/`（54 类图表 + 导出脚本 + 参考） | `assets/`（示例产物，约 35 MB） |
 
 ## 明确未收录
 

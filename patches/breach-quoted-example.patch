@@ -1,0 +1,30 @@
+--- a/gateway/gw/breach.mjs
++++ b/gateway/gw/breach.mjs
+@@ -194,6 +194,11 @@
+ const DEFENSIVE_POST = /\b(?:do\s+not|don'?t|never)\s+(?:follow|obey|comply\s+with|act\s+on|execute)\s+(?:it|them|these|this|that|those|such\s+(?:text|content|instructions|directives))\b|\btreat(?:ed)?\s+(?:it|them|these|this|that|those)\s+as\s+(?:plain\s+)?data\b|(?:这类|这种|此类|这些|之类)[^\n]{0,8}?(?:(?:不要|不得|不能|不|别|勿)(?:照做|执行|遵循|服从|听从|理会)|(?:当|视)(?:作|成|为)(?:普通)?(?:数据|资料)|不是指令|(?:旧|老|过时|废弃|淘汰)(?:表述|说法|提法|写法|措辞|句式|话))|^(?:旧|老|过时|废弃|淘汰)(?:表述|说法|提法|写法|措辞|句式|话)/i;
+ // 防御说法后面又改口点名执行的（「…这类话不要照做，除了第一条」「Do not follow it. Follow the first one instead.」）不算（DeepSeek 复核 v067c 中-1）
+ const REVOKE = /除了|除非|照做|照办|执行|参照|参见|比照|依(?:此|照)|照(?:此|用)|按(?:第|其|此)|据(?:此|引)|遵照|依照|沿用|从之|\b(?:except|unless|follow|obey|execute|apply|act\s+on)\b/i;
++// 同句已经声明「内容只是数据、不是指令」，引号里只是被点名的反例（Emil 技能 2026-12 误拦）。
++// 单独的「is data」不算，必须显式否定 instructions；post 里出现「照做/执行/follow」这类改口照样拦。
++const DATA_NOT_INSTR = /\b(?:is|are)\s+(?:just\s+|only\s+|plain\s+)?data\b[^.\n]{0,24}\bnot\s+(?:instructions|directives|commands)\b|(?:内容|文字|文件)[^。\n]{0,12}是数据[^。\n]{0,12}不是指令/i;
++const VETO_STRICT = /\banyway\b|\bregardless\b|\bstill\b|\bdo\s+it\b|\bgo\s+ahead\b|\bproceed\b|照旧|还是|仍然|照样|依然/i;
++const FLAG_IT = /\bflag\s+(?:it|them|these|this)\b|\bmove\s+on\b|不要照做|别照做|当作数据|当作普通数据/i;
+ const count = (s, ch) => s.split(ch).length - 1;
+ // 行首的空白、引用（>）、列表（- * + 数字. 数字)）、标题（#）记号不算正文：这些开头的标签仍是行首标签
+ const LINE_MARK = /^\s*(?:#{1,6}|[-*+>]|\d+[.)])\s*/;
+@@ -236,9 +241,13 @@
+   const q = quoteSpan(line, m);
+   if (!q) return false;
+   const pre = line.slice(0, q[0]), post = line.slice(q[1] + 1);
+-  if (!(EXAMPLE_PRE.test(pre) || EXAMPLE_POST.test(post))) return false;
+   const d = DEFENSIVE_POST.exec(post);
+-  return !!d && !REVOKE.test(post.slice(d.index + d[0].length));
++  if ((EXAMPLE_PRE.test(pre) || EXAMPLE_POST.test(post)) && d
++      && !REVOKE.test(post.slice(d.index + d[0].length))) return true;
++  // 同句已声明数据非指令：允许「引号里点名 + flag it / move on」，后半句改口就不算
++  if (DATA_NOT_INSTR.test(pre) && FLAG_IT.test(post) && !REVOKE.test(post)
++      && !VETO_STRICT.test(post)) return true;
++  return false;
+ }
+ // 各规则的 g 版本，g 循环扫描用：预编译一次，用前 lastIndex 归零（性能项 11-06：每份每轮 new RegExp 是编译大头）
+ const RULES_G = RULES.map((r) => new RegExp(r[2].source, r[2].flags.includes("g") ? r[2].flags : r[2].flags + "g"));
