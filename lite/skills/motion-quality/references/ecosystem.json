@@ -1,0 +1,172 @@
+{
+  "version": 1,
+  "self": "motion-quality",
+  "note": "Roles are inferred from each peer's own description, never from a hardcoded name list. To support a new skill, add keywords here - not a skill name.",
+  "roles": {
+    "guard": {
+      "match": [
+        "tamper",
+        "manifest",
+        "hash",
+        "skill-guard",
+        "audit skill"
+      ],
+      "use": "governance: every write under /skills goes through it",
+      "priority": 3,
+      "order": 5,
+      "confidence": "inferred"
+    },
+    "router": {
+      "match": [
+        "router",
+        "routes",
+        "index",
+        "dispatch",
+        "路由",
+        "索引"
+      ],
+      "use": "upstream: it decides whether this skill loads at all",
+      "priority": 3,
+      "order": 0,
+      "confidence": "inferred"
+    },
+    "requirements": {
+      "match": [
+        "requirement",
+        "decompose",
+        "empty word",
+        "需求",
+        "拆解",
+        "含糊"
+      ],
+      "use": "upstream: close the requirement before any artifact exists",
+      "priority": 2,
+      "order": 20,
+      "confidence": "inferred"
+    },
+    "a11y": {
+      "match": [
+        "aria",
+        "无障碍",
+        "contrast",
+        "focus",
+        "keyboard",
+        "tap target"
+      ],
+      "use": "peer: owns the accessibility verdict; R16/R17 are pre-checks",
+      "priority": 2,
+      "order": 40,
+      "confidence": "inferred"
+    },
+    "feel": {
+      "match": [
+        "圆角",
+        "阴影",
+        "hand-feel",
+        "polish",
+        "press state",
+        "hit area",
+        "质感"
+      ],
+      "use": "peer: owns radii, shadows, press states and micro-interaction feel",
+      "priority": 2,
+      "order": 45,
+      "confidence": "inferred"
+    },
+    "review": {
+      "match": [
+        "self-review",
+        "quickcheck",
+        "ledger",
+        "自检",
+        "审查"
+      ],
+      "use": "downstream: reviews code that this skill produced",
+      "priority": 1,
+      "order": 60,
+      "confidence": "inferred"
+    },
+    "vcs": {
+      "match": [
+        "commit",
+        "branch",
+        "rebase",
+        "reflog",
+        "回滚",
+        "提交"
+      ],
+      "use": "downstream: commit and rollback discipline",
+      "priority": 1,
+      "order": 70,
+      "confidence": "inferred"
+    },
+    "motion": {
+      "match": [
+        "motion",
+        "animation",
+        "动效",
+        "easing",
+        "spring",
+        "transition"
+      ],
+      "use": "sibling: same subject as this skill; two owners must not state one number",
+      "priority": 1,
+      "order": 30,
+      "confidence": "inferred"
+    },
+    "theme": {
+      "match": [
+        "theme",
+        "palette",
+        "font pairing",
+        "配色",
+        "字体主题"
+      ],
+      "use": "optional: supplies a palette that may exceed this skill's colour cap",
+      "priority": 1,
+      "order": 25,
+      "confidence": "inferred"
+    },
+    "visual": {
+      "match": [
+        "poster",
+        "视觉设计",
+        "art direction",
+        "aesthetic",
+        "visual design",
+        "design philosophy",
+        "distinctive"
+      ],
+      "use": "optional: art direction, no shared numbers",
+      "priority": 1,
+      "order": 25,
+      "confidence": "inferred"
+    },
+    "compare": {
+      "match": [
+        "second opinion",
+        "compare",
+        "第二意见",
+        "哪个更好",
+        "head-to-head"
+      ],
+      "use": "optional: head-to-head when a motion decision is expensive to reverse",
+      "priority": 2,
+      "order": 50,
+      "confidence": "inferred"
+    },
+    "prompt": {
+      "match": [
+        "typo",
+        "prompt",
+        "提示词",
+        "错别字"
+      ],
+      "use": "optional: clean the request before the chain starts",
+      "priority": 2,
+      "order": 10,
+      "confidence": "inferred"
+    }
+  },
+  "confidence_note": "role inference is a guess from prose; confirm by reading the peer before you depend on it"
+}

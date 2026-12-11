@@ -1,0 +1,2 @@
+.x{ transition: all 200ms ease; }
+.y{ transition: width 200ms ease-in-out, box-shadow 200ms linear; }

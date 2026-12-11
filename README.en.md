@@ -3,8 +3,8 @@
 # Frontend Discipline
 
 ![license](https://img.shields.io/badge/license-MIT-blue)
-![skills](https://img.shields.io/badge/skills-4%20lite%20%2F%2049%20full-green)
-![size](https://img.shields.io/badge/size-101%20KB%20%2F%2013%20MB-lightgrey)
+![skills](https://img.shields.io/badge/skills-13%20lite%20%2F%2049%20full-green)
+![size](https://img.shields.io/badge/size-926%20KB%20%2F%2013%20MB-lightgrey)
 ![lang](https://img.shields.io/badge/lang-zh%20%7C%20zh--TW%20%7C%20en-informational)
 
 **Frontend discipline for coding agents: so the output does not just work — it looks like a person built it.**
@@ -54,7 +54,7 @@ flowchart LR
 git clone https://github.com/MP00N/frontend-discipline.git
 cd frontend-discipline
 
-# lite: 9 files, no dependencies
+# lite: 13 skills, 98 files, no third-party deps
 cp -r lite/skills/* /skills/
 
 # full: 49 skills, install with the script (layouts differ per upstream)
@@ -76,9 +76,9 @@ no structural motion problems found.
 
 | | **lite** | **full** |
 | --- | --- | --- |
-| Size | 101 KB | ~13 MB |
-| Files | 11 | 780+ |
-| Skills | 4 | 49 |
+| Size | 926 KB | ~13 MB |
+| Files | 98 | 780+ |
+| Skills | 13 | 49 |
 | Language | Chinese | Upstream (mostly English) |
 | Runtime deps | None (python3 optional) | Some need node / npx / browser / API key |
 | Nature | Rewritten rules + runnable scripts | Upstream files, unmodified |
@@ -91,40 +91,26 @@ Both can be installed side by side. **If unsure, start with lite.**
 
 ## What is in lite
 
-Four skills, eleven files. Each answers one question and makes no art-direction calls.
+Thirteen skills, 98 files, all authored here — **no upstream files at all**.
 
-| Skill | Question it answers | Form |
+| Skill | Does | Group |
 | --- | --- | --- |
-| `ui-polish` | Why does this screen feel "almost right"? | Checkable list: concentric radii, layered shadows, hit areas, timing table |
-| `ui-a11y-rules` | Does it pass accessibility? | Binary checks + `file:line / rule / fix` tables |
-| `web-motion` | It has taste but cannot animate | 24 moves + timing grammar + two runnable scripts |
-| `ai-slop-zh` | The copy reads AI-generated | Four pattern families + blacklist + checker script |
+| `prompt-enhancer` | Cleans up a prompt that is too short, vague, typo-ridden or self-contradictory | Scoping |
+| `coding-standard` | Decompose, scope, decide what to ask vs assume, report honestly | Scoping |
+| `code-guardian` | Seven-dimension self-review + static checks, mistakes become rules | Build |
+| `dual-draft` | Two blind drafts, scored dimension by dimension, then merged | Build |
+| `ui-polish` | Radii, shadows, hit areas, timing table | Frontend |
+| `ui-a11y-rules` | Accessibility and interaction floors, binary checks | Frontend |
+| `web-motion` | 24 moves + timing grammar + audit script | Frontend |
+| `motion-quality` | Motion contract: tokenised base, gesture-driven maths, gate scanner | Frontend |
+| `ai-slop-zh` | Chinese AI-slop blacklist + checker | Frontend |
+| `git-love` | Commit, branch, conflict, rollback; safe path before destructive commands | Delivery |
+| `github-readme` | Fixed README skeleton, badges, diagrams, multilingual sync | Delivery |
+| `skill-router` | Skill index: check the table before any non-trivial request | System |
+| `skill-guard` | Hash manifest and tamper evidence; skill edits leave a record | System |
 
-### The two scripts in `web-motion`
-
-```console
-$ python3 spring_linear.py 320 26 1
-stiffness=320  damping=26  mass=1
-damping ratio zeta = 0.727  -> slight overshoot, the "good UI" feel
-settle time ~ 478 ms   using 478 ms, 24 stops
-overshoot ~ 3.6%
-transition: transform 478ms linear(...);
-```
-
-| Script | Does | Checks |
-| --- | --- | --- |
-| `motion_audit.py` | Static audit | `transition: all`, animating layout properties, missing reduced-motion, infinite animations, chained `transitionend`, heavy blur — 10 rule families |
-| `spring_linear.py` | Spring → CSS `linear()` | Damping ratio, overshoot %, settle time; presets `ui` / `pop` / `drag` / `wild` |
-
-Neither needs a browser or network.
-
-### Five hard motion rules
-
-1. Acceleration creates speed; constant velocity does not.
-2. After content lands, hold 300–500 ms of stillness.
-3. One move may be the hero once per page.
-4. Entrances must land in a real layout slot.
-5. Everything must be interruptible: no `animation-fill-mode: forwards` queues.
+It ships ten runnable python scripts (`motion_audit` / `spring_linear` / `slop_audit` / `quickcheck` /
+`spec_lint` / `preflight` / `score` / `text_audit` / `router` / `vault`), all stdlib only.
 
 ---
 
@@ -187,22 +173,22 @@ frontend-discipline/
 ├── README.en.md              English
 ├── LICENSE                   Our own text (MIT)
 │
-├── lite/                     Lite: 101 KB / 11 files
+├── lite/                     Lite: 926 KB / 98 files / 13 skills
 │   ├── README.md
 │   └── skills/
-│       ├── ui-polish/        Craft: radii, shadows, hit areas, timing
-│       │   ├── SKILL.md
-│       │   └── references/motion.md
-│       ├── ui-a11y-rules/    Accessibility and interaction floors
-│       │   └── SKILL.md
-│       ├── web-motion/       Motion: moves + grammar + two scripts
-│       │   ├── SKILL.md
-│       │   ├── references/{grammar,moves,verify}.md
-│       │   └── scripts/{motion_audit,spring_linear}.py
-│       └── ai-slop-zh/       Chinese AI-slop blacklist + checker
-│           ├── SKILL.md
-│           └── scripts/slop_audit.py
-│
+│       ├── prompt-enhancer/      prompt cleanup and expansion
+│       ├── coding-standard/      scope, decompose, honest reporting
+│       ├── code-guardian/        self-review + static checks
+│       ├── dual-draft/           two drafts, then merge
+│       ├── ui-polish/            craft: radii / shadows / hit areas / timing
+│       ├── ui-a11y-rules/        accessibility and interaction floors
+│       ├── web-motion/           motion: 24 moves + two scripts
+│       ├── motion-quality/       motion contract with machine-checkable gates
+│       ├── ai-slop-zh/           Chinese AI-slop blacklist + checker
+│       ├── git-love/             commit, rollback, conflicts
+│       ├── github-readme/        README structure and i18n
+│       ├── skill-router/         skill index and routing
+│       └── skill-guard/          tamper evidence and hashes
 ├── full/                     Full: 13 MB / 780+ files
 │   ├── install.sh            Required — upstream layouts differ
 │   ├── NOTICE.md             Sources and licenses
@@ -228,7 +214,7 @@ frontend-discipline/
 
 ```mermaid
 flowchart TD
-    R[Repository] --> L[lite<br/>9 files, no deps]
+    R[Repository] --> L[lite<br/>13 skills, no deps]
     R --> F[full<br/>10 upstream, untouched]
     L --> S1[ui-polish]
     L --> S2[ui-a11y-rules]
@@ -321,6 +307,6 @@ Fetched 2026-12-06. Upstream keeps moving; this pack does not follow automatical
 
 | Date | Change |
 | --- | --- |
-| 2026-12-11 | Added `ai-slop-zh` to lite (4 skills / 11 files); added logo |
+| 2026-12-11 | Lite now carries all 13 self-authored skills (98 files / 926 KB); added logo |
 | 2026-12-11 | Added `jakub-skills` (17), `scroll-world`, `diagram-design`; added `install.sh`; README moved to multilingual + badges + diagrams |
 | 2026-12-06 | First release: three lite skills + seven full sources |

@@ -1,0 +1,2 @@
+:root{ --space-5:24px; }
+.page{ max-width:var(--space-5); }

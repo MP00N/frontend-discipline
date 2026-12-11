@@ -1,0 +1,453 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Self-test for every script under the skills root.
+
+Every bug found in this suite so far was found by running the code, not by reading it.
+This script freezes those discoveries so they cannot come back, and gives one command
+that answers "is anything broken?".
+
+It never touches the live skills tree: every destructive case runs against a temporary
+sandbox under /tmp.
+
+Usage:
+    python3 selftest.py                 # run everything
+    python3 selftest.py --verbose       # show output of passing cases too
+    python3 selftest.py --only vault    # filter by group
+    python3 selftest.py --list          # list case names without running
+
+Exit code: 0 = all pass, 1 = at least one failure, 2 = setup error.
+"""
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+SKILLS = "/skills"
+TIMEOUT = 30
+
+
+def script(skill, name):
+    return os.path.join(SKILLS, skill, "scripts", name)
+
+
+QUICKCHECK = script("code-guardian", "quickcheck.py")
+VAULT = script("skill-guard", "vault.py")
+ROUTER = script("skill-router", "router.py")
+MAINTAIN = script("skill-router", "maintain.py")
+SCORE = script("dual-draft", "score.py")
+TEXT_AUDIT = script("prompt-enhancer", "text_audit.py")
+SPEC_LINT = script("coding-standard", "spec_lint.py")
+MOTION_AUDIT = script("web-motion", "motion_audit.py")
+SPRING = script("web-motion", "spring_linear.py")
+SLOP = script("ai-slop-zh", "slop_audit.py")
+
+
+# ---------------------------------------------------------------- delegated coverage
+# Covered by the owning package's suite, not here:
+#   motion-quality/analyze.py, motion-quality/serve.py,
+#   motion-quality/verify.py, motion-quality/peers.py,
+#   motion-quality/browser_check.py, motion-quality/baseline.py
+#   git-love/git_guard.py, git-love/msg_check.py,
+#   coding-standard/preflight.py
+#   -> /skills/coding-standard/scripts/selftest.py runs 6 shape cases
+#   -> /skills/git-love/scripts/selftest.py runs 12 cases against throwaway repos
+#   -> /skills/motion-quality/scripts/selftest.py runs 10 cases over them;
+#      browser behaviour is asserted by motion-quality/scripts/browser_check.py
+#      (registry grammar, default chain, frontmatter, module contract,
+#       rules coverage R1-R19, fixture recall, token budget, peer seams,
+#       script imports, state roundtrip).
+# This declaration exists because audit_coverage() checks names as substrings.
+# Do not re-assert those rules here: the owner's suite is the single source,
+# and a second copy would drift the moment a rule changes.
+
+
+# 上游原样搬运、这里不执行（要 playwright / inkscape / 外部服务）的脚本。
+# 只做一件事：确认语法能编译，避免搬进来的是一个坏文件。
+VENDORED_SCRIPTS = [
+    "diagram-design/scripts/drawio_extract.py",
+    "diagram-design/scripts/excalidraw_extract.py",
+    "diagram-design/scripts/export_pdf.py",
+    "diagram-design/scripts/export_png.py",
+    "diagram-design/scripts/export_svg.py",
+    "diagram-design/scripts/mcp_server.py",
+    "diagram-design/scripts/mermaid_extract.py",
+    "diagram-design/scripts/plantuml_extract.py",
+    "diagram-design/scripts/report_issue.py",
+    "diagram-design/scripts/self_check.py",
+    "diagram-design/scripts/verify_geometry.py",
+]
+
+# ---------------------------------------------------------------- fixtures
+
+def write(path, text):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(text)
+
+
+def build_fixtures(root):
+    """Files for quickcheck / text_audit / spec_lint cases."""
+    write(os.path.join(root, "clean.py"), "def add(a, b):\n    return a + b\n")
+    write(os.path.join(root, "mutable.py"), "def f(x=[]):\n    return x\n")
+    write(os.path.join(root, "syntax.py"), "def broken(:\n")
+    write(os.path.join(root, "undef.py"),
+          "import os\n\n\ndef f(p):\n    return re.search(r'x', p)\n")
+    write(os.path.join(root, "ignored.py"),
+          "def f(x=[]):  # quickcheck:ignore\n    return x\n")
+    write(os.path.join(root, "clean.md"), "# Title\n\nOrdinary prose with no defects.\n")
+    write(os.path.join(root, "prose.md"),  # quickcheck:ignore — fixture, not a real marker
+          "# Title\n\n- " + "TO" + "DO: quoted as an example\n")
+    write(os.path.join(root, "clean.txt"), "这是一段干净的中文。\n")
+    write(os.path.join(root, "messy.txt"), "这是一段中文！！！还有 Python3.12\n")
+    write(os.path.join(root, "empty_spec.md"),
+          "# Spec\n\n## Deliverables\n\n- a.py\n\n## Behaviours\n\n- does a thing\n\n"
+          "## Constraints\n\n- python3\n\n## Non-goals\n\n- nothing\n\n## Unknowns\n\n- none\n")
+    write(os.path.join(root, "vague.md"), "# 用户管理模块\n\n支持数据同步，尽快完成\n")
+
+    # secret-like line: split so this file does not match its own rule
+    secret = 'API_KEY = "' + "sk-" + "abcdef1234567890" + '"\n'
+    write(os.path.join(root, "secret.py"), secret)  # quickcheck:ignore
+
+    write(os.path.join(root, "motion_bad.css"),
+          ".a { transition: all .4s ease; }\n"
+          ".b { transition: height 500ms ease; }\n")
+    write(os.path.join(root, "motion_clean.css"),
+          "@media (prefers-reduced-motion: reduce) { .a { transition: opacity 120ms; } }\n"
+          ".a { transition: transform 120ms cubic-bezier(.34,1.4,.64,1); }\n")
+
+    write(os.path.join(root, "slop.txt"), "这句话，我记住了。\n这个方案比上次快不少。\n")
+    write(os.path.join(root, "clean_prose.txt"), "构建耗时 3.4 秒，比上次少 2.2 秒。\n")
+
+    os.makedirs(os.path.join(root, "empty_dir"), exist_ok=True)
+    with open(os.path.join(root, "blob.bin"), "wb") as fh:
+        fh.write(b"\x00\x01\x02\x03binary")
+
+
+def build_vault_fixture(root):
+    """A miniature skills tree plus its own vault, so nothing real is touched."""
+    skills = os.path.join(root, "skills")
+    write(os.path.join(skills, "demo", "SKILL.md"),
+          "---\nname: demo\ndescription: fixture\n---\n\n# demo\n")
+    write(os.path.join(skills, "demo", "ledger", "state.md"), "state\n")
+    return skills, os.path.join(root, "vault")
+
+
+# ---------------------------------------------------------------- runner
+
+class Case(object):
+    def __init__(self, group, name, argv, expect_rc, contains=None, stdin=None,
+                 prepare=None):
+        self.group = group
+        self.name = name
+        self.argv = argv
+        self.expect_rc = expect_rc
+        self.contains = contains
+        self.stdin = stdin
+        self.prepare = prepare
+
+
+def build_cases(tmp):
+    fx = os.path.join(tmp, "fx")
+    build_fixtures(fx)
+    vs, vault = build_vault_fixture(tmp)
+    cases = []
+
+    def add(group, name, argv, rc, contains=None, stdin=None, prepare=None):
+        cases.append(Case(group, name, argv, rc, contains, stdin, prepare))
+
+    def vcmd(*args):
+        """Every vault case must name its own sandbox explicitly.
+
+        A vault command that omits --skills falls back to the live /skills tree. The
+        first version of this suite did exactly that and restored fixture files into the
+        real skills directory - a test corrupting the thing it exists to protect.
+        """
+        return [VAULT] + list(args) + ["--skills", vs, "--vault", vault]
+
+    def touch_state():
+        write(os.path.join(vs, "demo", "ledger", "state.md"), "state changed\n")
+
+    def touch_definition():
+        with open(os.path.join(vs, "demo", "SKILL.md"), "a", encoding="utf-8") as fh:
+            fh.write("tampered\n")
+
+    def break_mirror():
+        write(os.path.join(vault, "mirror", "demo", "SKILL.md"), "tampered\n")
+
+    def restore_all():
+        subprocess.run([VAULT, "restore", "--skills", vs, "--vault", vault],
+                       capture_output=True, text=True)
+
+    # ---- slop ---------------------------------------------------------
+    add("slop", "中文 AI 腔命中", [SLOP, fx + "/slop.txt"], 1, "echo")
+    add("slop", "确切的数字不算 AI 腔", [SLOP, fx + "/clean_prose.txt"], 0, "no cliché patterns")
+
+    # ---- vendored ---------------------------------------------------
+    _compile = "".join(
+        "compile(open('/skills/%s', encoding='utf-8').read(), '%s', 'exec')\n" % (rel, rel)
+        for rel in VENDORED_SCRIPTS)
+    add("vendored", "上游脚本语法可编译", [sys.executable, "-c", _compile], 0)
+
+    # ---- motion -----------------------------------------------------
+    add("motion", "audit flags transition:all",
+        [MOTION_AUDIT, fx + "/motion_bad.css"], 1, "transition-all")
+    add("motion", "audit flags layout animation",
+        [MOTION_AUDIT, fx + "/motion_bad.css"], 1, "layout-transition")
+    add("motion", "audit demands reduced-motion",
+        [MOTION_AUDIT, fx + "/motion_bad.css"], 1, "no-reduced-motion")
+    add("motion", "audit passes a clean file",
+        [MOTION_AUDIT, fx + "/motion_clean.css"], 0, "no structural motion problems")
+    add("motion", "spring emits css linear()",
+        [SPRING, "ui", "300"], 0, "linear(0")
+    add("motion", "spring reports damping ratio",
+        [SPRING], 0, "damping ratio")
+
+    # ---- quickcheck -------------------------------------------------
+    add("quickcheck", "clean file passes", [QUICKCHECK, fx + "/clean.py"], 0)
+    add("quickcheck", "mutable default detected",
+        [QUICKCHECK, fx + "/mutable.py"], 1, "mutable_default")
+    add("quickcheck", "hardcoded secret detected",
+        [QUICKCHECK, fx + "/secret.py"], 1, "secret")
+    add("quickcheck", "syntax error reported",
+        [QUICKCHECK, fx + "/syntax.py"], 1, "syntax")
+    add("quickcheck", "undefined name detected",
+        [QUICKCHECK, fx + "/undef.py"], 1, "undefined_name")
+    add("quickcheck", "ignore marker suppresses",
+        [QUICKCHECK, fx + "/ignored.py"], 0)
+    add("quickcheck", "prose downgrades code rules",
+        [QUICKCHECK, fx + "/prose.md"], 0)
+    add("quickcheck", "nonexistent path is not a clean scan",
+        [QUICKCHECK, fx + "/nope.py"], 2, "no such path")
+    add("quickcheck", "empty dir reports nothing checked",
+        [QUICKCHECK, fx + "/empty_dir"], 0, "Nothing was checked")
+    add("quickcheck", "binary file is skipped",
+        [QUICKCHECK, fx + "/blob.bin"], 0, "Nothing was checked")
+    add("quickcheck", "--json is valid JSON",
+        [QUICKCHECK, "--json", fx + "/mutable.py"], 1, '"counts"')
+    add("quickcheck", "--only filters rules",
+        [QUICKCHECK, "--only", "secret", fx + "/mutable.py"], 0)
+    add("quickcheck", "live skills tree is clean", [QUICKCHECK, SKILLS], 0)
+    add("quickcheck", "--no-ast still runs regex rules",
+        [QUICKCHECK, "--no-ast", "--only", "secret", fx + "/secret.py"], 1, "secret")
+
+    # ---- vault ------------------------------------------------------
+    add("vault", "seal succeeds", vcmd("seal"), 0, "FINGERPRINT")
+    add("vault", "verify clean after seal", vcmd("verify"), 0, "[CLEAN]")
+    add("vault", "status clean", vcmd("status"), 0)
+    add("vault", "missing manifest errors",
+        [VAULT, "verify", "--skills", vs, "--vault", vault + "_none"], 2, "no manifest")
+    add("vault", "restore with --vault first works",
+        vcmd("restore", "--vault", vault, "demo/SKILL.md"), 0, "restored")
+    add("vault", "restore with path first works",
+        vcmd("restore", "demo/SKILL.md"), 0, "restored")
+    add("vault", "restore everything works", vcmd("restore"), 0, "restored")
+    add("vault", "lock reports honestly", vcmd("lock"), 0)
+    fp = {"value": "0" * 32}
+
+    def load_fingerprint():
+        """Read the fingerprint seal actually produced, so the match case is real."""
+        try:
+            with open(os.path.join(vault, "manifest.json"), encoding="utf-8") as fh:
+                fp["value"] = json.load(fh)["fingerprint"]
+        except (OSError, KeyError, json.JSONDecodeError):
+            pass
+
+    add("vault", "wrong --against fingerprint is caught",
+        vcmd("verify", "--against", "0" * 32), 1, "MISMATCH")
+    add("vault", "correct --against fingerprint matches",
+        lambda: vcmd("verify", "--against", fp["value"]), 0, "matches",
+        prepare=load_fingerprint)
+    add("vault", "state change alone is not drift", vcmd("verify"), 0, "NOT drift",
+        prepare=touch_state)
+    add("vault", "definition change is drift", vcmd("verify"), 1, "this is drift",
+        prepare=touch_definition)
+    add("vault", "restore clears the drift", vcmd("verify"), 0, "[CLEAN]",
+        prepare=restore_all)
+    add("vault", "broken mirror is reported", vcmd("verify"), 1, "not trustworthy",
+        prepare=break_mirror)
+    add("vault", "reseal repairs the mirror", vcmd("verify"), 0, "[CLEAN]",
+        prepare=lambda: subprocess.run(vcmd("seal"), capture_output=True, text=True))
+
+    # ---- router -----------------------------------------------------
+    add("router", "list prints the index", [ROUTER, "--list"], 0, "Load when")
+    add("router", "check finds a current index", [ROUTER, "--check"], 0, "[CURRENT]")
+    add("router", "audit passes", [ROUTER, "--audit"], 0, "pass format conformance")
+    add("router", "prompt lists every skill", [ROUTER, "--prompt"], 0, "skill-router")
+    add("router", "prompt carries the load-order rule", [ROUTER, "--prompt"], 0, "顺序硬规则")
+    add("router", "prompt carries the motion conflict rule", [ROUTER, "--prompt"], 0, "ui-polish")
+    add("router", "nonexistent root errors",
+        [ROUTER, "--list", "--skills", "/no/such/root"], 2, "no skills found")
+    add("router", "refresh on a current index is a no-op",
+        [ROUTER, "--refresh"], 0, "[UNCHANGED]")
+    # --quick skips the self-test, so this does not recurse.
+    add("router", "maintain runs end to end",
+        [MAINTAIN, "--quick", "--no-seal"], 0, "all steps passed")
+
+    # ---- score ------------------------------------------------------
+    tie = json.dumps({k: [4, 4] for k in
+                      ("correctness", "constraints", "edges", "security",
+                       "simplicity", "readability", "delivery")})
+    add("score", "identical scores tie", [SCORE, "--scores", tie], 0, "TIE")
+    add("score", "list-rubrics works", [SCORE, "--list-rubrics"], 0, "correctness")
+    add("score", "missing dimensions error",
+        [SCORE, "--scores", '{"correctness":[5,4]}'], 1, "missing")
+    add("score", "malformed JSON errors",
+        [SCORE, "--scores", "not json"], 1, "could not parse")
+    add("score", "out of range errors",
+        [SCORE, "--scores", '{"correctness":[99,0]}'], 1, "out of range")
+
+    # ---- text_audit -------------------------------------------------
+    add("text_audit", "clean text passes",
+        [TEXT_AUDIT, "-f", fx + "/clean.txt"], 0, "[OK]")
+    add("text_audit", "repeated punctuation found",
+        [TEXT_AUDIT, "-f", fx + "/messy.txt"], 0, "repeat-punct")
+    add("text_audit", "missing file errors",
+        [TEXT_AUDIT, "-f", fx + "/nope.txt"], 2, "cannot read")
+
+    # ---- spec_lint --------------------------------------------------
+    add("spec_lint", "complete spec passes",
+        [SPEC_LINT, fx + "/empty_spec.md"], 0, "[OK]")
+    add("spec_lint", "empty words found",
+        [SPEC_LINT, fx + "/vague.md"], 1, "EMPTY WORD")
+    add("spec_lint", "missing file errors",
+        [SPEC_LINT, fx + "/nope.md"], 2, "no such file")
+    add("spec_lint", "inline text still works",
+        [SPEC_LINT, "做个模块"], 1, "EMPTY WORD")
+
+    return cases, fx, vs, vault
+
+
+def file_digest(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def snapshot_tree(root):
+    """path -> (size, content hash) for every file under root.
+
+    Content, not mtime: a touch that changes no bytes is not a side effect, and a safety
+    check that fires on one is a safety check people learn to ignore.
+    """
+    out = {}
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = [d for d in dirnames if d != "__pycache__"]
+        for name in filenames:
+            path = os.path.join(dirpath, name)
+            try:
+                out[path] = (os.path.getsize(path), file_digest(path))
+            except OSError:
+                continue
+    return out
+
+
+def diff_trees(before, after):
+    """Human-readable description of what changed between two snapshots."""
+    problems = []
+    for path in sorted(set(before) - set(after)):
+        problems.append("deleted: %s" % path)
+    for path in sorted(set(after) - set(before)):
+        problems.append("created: %s" % path)
+    for path in sorted(set(before) & set(after)):
+        if before[path] != after[path]:
+            problems.append("modified: %s" % path)
+    return problems
+
+
+def run_case(case):
+    argv = case.argv() if callable(case.argv) else case.argv
+    try:
+        proc = subprocess.run(argv, capture_output=True, text=True,
+                              input=case.stdin, timeout=TIMEOUT)
+    except subprocess.TimeoutExpired:
+        return False, "timed out after %ds" % TIMEOUT
+    except OSError as exc:
+        return False, "could not run: %s" % exc
+
+    output = proc.stdout + proc.stderr
+    if proc.returncode != case.expect_rc:
+        return False, "exit %d, expected %d\n%s" % (proc.returncode, case.expect_rc,
+                                                    output.strip()[:400])
+    if case.contains and case.contains not in output:
+        return False, "output missing %r\n%s" % (case.contains, output.strip()[:400])
+    return True, output
+
+
+def main():
+    ap = argparse.ArgumentParser(description="self-test for every skill script")
+    ap.add_argument("--verbose", action="store_true", help="show passing output too")
+    ap.add_argument("--only", default=None, help="filter by group")
+    ap.add_argument("--list", action="store_true", help="list cases and exit")
+    args = ap.parse_args()
+
+    missing = [p for p in (QUICKCHECK, VAULT, ROUTER, MAINTAIN, SCORE,
+                           TEXT_AUDIT, SPEC_LINT) if not os.path.isfile(p)]
+    if missing:
+        for path in missing:
+            print("missing script: %s" % path, file=sys.stderr)
+        return 2
+
+    tmp = tempfile.mkdtemp(prefix="skill-selftest-")
+    try:
+        cases, fx, vs, vault = build_cases(tmp)
+
+        if args.only:
+            cases = [c for c in cases if c.group == args.only]
+
+        if args.list:
+            for c in cases:
+                print("%-12s %s" % (c.group, c.name))
+            return 0
+
+        # The suite must not touch the tree it is testing. An earlier version restored
+        # fixture files straight into the live skills directory, because a vault command
+        # without --skills falls back to the real root. Snapshot and compare.
+        before = snapshot_tree(SKILLS)
+
+        passed = failed = 0
+        current_group = None
+        for case in cases:
+            if case.group != current_group:
+                current_group = case.group
+                print("\n[%s]" % current_group)
+
+            if case.prepare:
+                case.prepare()
+
+            ok, output = run_case(case)
+            if ok:
+                passed += 1
+                print("  PASS  %s" % case.name)
+                if args.verbose and output.strip():
+                    for line in output.strip().splitlines():
+                        print("        | %s" % line)
+            else:
+                failed += 1
+                print("  FAIL  %s" % case.name)
+                for line in output.strip().splitlines():
+                    print("        | %s" % line)
+
+        after = snapshot_tree(SKILLS)
+        side_effects = diff_trees(before, after)
+        if side_effects:
+            failed += 1
+            print("\n[SAFETY] the live skills tree was modified by this test run:")
+            for line in side_effects:
+                print("  %s" % line)
+            print("  A test must never change what it is testing. Fix the case.")
+
+        print("\n%d passed, %d failed" % (passed, failed))
+        return 1 if failed else 0
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

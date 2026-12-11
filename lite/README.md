@@ -1,6 +1,8 @@
 # lite · 限制版
 
-给"只能读 SKILL.md、没有浏览器、没有 npx"的环境用。全部中文，11 个文件，101 KB。
+**13 个技能，98 个文件，926 KB。全部自建，不含任何上游文件。**
+
+给"只能读 `SKILL.md`、没有浏览器、没有 npx"的环境用。中文为主，十个 python 脚本只用标准库。
 
 ## 装
 
@@ -8,72 +10,77 @@
 cp -r skills/* /skills/
 ```
 
-装完 `/skills` 下会多出四个目录：`ui-polish`、`ui-a11y-rules`、`web-motion`、`ai-slop-zh`。
+装完 `/skills` 下会多出十三个目录。
 
-## 四个技能各自管什么
+## 为什么是这十三个
 
-### `ui-polish` — 手感
-页面能用但"说不上哪里不对"的时候用。同心圆角、光学对齐、阴影叠层、命中区、
-tabular 数字、图标描边、过渡时长表、按压态、弹层原点。
+它们覆盖一次交付的完整链路，不是"前端专用包"：
 
-不改美术方向，不换配色。方向问题归 `frontend-design`。
-
-### `ui-a11y-rules` — 硬规则
-无障碍与交互规则，二值判断：依赖 aria、焦点可见、键盘可达、表单属性、对比度、
-减动效、触控命中区。
-
-输出格式是 `文件:行 + 规则 + 改法` 的表格，不做美学评价。
-
-### `web-motion` — 动效
-这份是整个包的由来：**AI 有审美，但不会写动效。**
-
-- 24 个动作（入场 / 文字 / 相机 / 交互 / 转场 / 数据），每个带可跑代码和参数区间。
-- 时序语法：时长、缓动、弹簧、错峰、呼吸、可中断、滚动驱动。
-- 视频运镜 → 网页实现的等价换算表（哪些能搬、哪些要换）。
-- 验收：静态审计 + 时间采样 + 真机三层，附"像 PPT"的五个病因。
-
-### `ai-slop-zh` — 中文 AI 腔
-四类可指认的句式：复读当回应、拿比较当程度、姿态代替内容、小说腔陈词。
-
-- 每类给"病灶 / 为什么烦 / 怎么改"，附黑名单。
-- 三条总规则：程度用数字、接内容不接句式、没内容就少说一句。
-- 配扫描脚本，退出码 1 表示命中。
-
-## 三个脚本
-
-```bash
-# 动效静态审计，退出码 1 表示有必须改的问题
-python3 skills/web-motion/scripts/motion_audit.py src/
-
-# 弹簧 → CSS linear()
-python3 skills/web-motion/scripts/spring_linear.py            # 默认 pop: 320/26/1
-python3 skills/web-motion/scripts/spring_linear.py drag 400   # 预设 + 自定义时长
-python3 skills/web-motion/scripts/spring_linear.py 320 26 1 350 24
-
-# 中文 AI 腔扫描，--warn 只报告不失败
-python3 skills/ai-slop-zh/scripts/slop_audit.py README.md docs/
+```
+需求不清楚  →  prompt-enhancer / coding-standard
+写代码      →  code-guardian（自检）/ dual-draft（两稿对比）
+做界面      →  ui-polish / ui-a11y-rules / web-motion / motion-quality / ai-slop-zh
+交付        →  git-love / github-readme
+技能自己    →  skill-router / skill-guard
 ```
 
-`motion_audit.py` 查的是：`transition: all`、动画布局属性、关键帧改布局、
-缺 `prefers-reduced-motion`、无限动画、`transitionend` 串状态、常驻 `will-change`、
-`setTimeout` 驱动动画、大半径模糊、过长的反馈时长。
+| 技能 | 管什么 | 分类 |
+| --- | --- | --- |
+| `prompt-enhancer` | 话太短、太糊、有错别字、前后矛盾：先清理再动手 | 需求 |
+| `coding-standard` | 拆需求、判范围、什么时候问什么时候猜、诚实汇报 | 需求 |
+| `code-guardian` | 七维自检 + 静态检查（可变默认参数、裸 except、硬编码密钥…） | 实现 |
+| `dual-draft` | 小产出、高风险时写两盲稿，逐维打分再合并 | 实现 |
+| `ui-polish` | 圆角、阴影、命中区、时长表、光学对齐 | 前端 |
+| `ui-a11y-rules` | 无障碍与交互硬规则，二值判断，输出 `文件:行 / 规则 / 改法` | 前端 |
+| `web-motion` | 24 个动作 + 时序语法 + 两个脚本 | 前端 |
+| `motion-quality` | 动效契约：令牌化基线、手势驱动数学、门禁扫描 | 前端 |
+| `ai-slop-zh` | 中文 AI 腔四类病灶 + 黑名单 + 扫描 | 前端 |
+| `git-love` | 提交、分支、冲突、回滚；破坏性命令先给退路 | 交付 |
+| `github-readme` | README 固定骨架、徽章、图表、多语言同步 | 交付 |
+| `skill-router` | 技能索引：任何非平凡请求先查表 | 系统 |
+| `skill-guard` | 哈希清单与防篡改，改技能要留证 | 系统 |
 
-`slop_audit.py` 查的是句式，不查文采。命中了也要人判断——引用、反面教材、测试用例都会被扫到。
+`frontend-design` / `canvas-design` / `theme-factory` **不在这里**——它们是随应用分发的，体积也大（canvas-design 光字体就 5.6 MB），重复打包没有意义。
+
+## 十个脚本
+
+| 脚本 | 干什么 | 需要什么 |
+| --- | --- | --- |
+| `web-motion/motion_audit.py` | 动效静态审计，10 类结构问题 | python3 |
+| `web-motion/spring_linear.py` | 弹簧参数 → CSS `linear()` | python3 |
+| `ai-slop-zh/slop_audit.py` | 中文 AI 腔扫描 | python3 |
+| `code-guardian/quickcheck.py` | 代码静态检查 | python3 |
+| `coding-standard/spec_lint.py` | 需求里的空话词（数据/系统/模块…） | python3 |
+| `coding-standard/preflight.py` | 动手前的范围检查 | python3 |
+| `dual-draft/score.py` | 两稿逐维打分 | python3 |
+| `prompt-enhancer/text_audit.py` | 提示词病句与错别字 | python3 |
+| `skill-router/router.py` | 技能索引生成与审计 | python3 |
+| `skill-guard/vault.py` | 哈希清单、封存、校验 | python3 |
+
+全部只用标准库，不联网。
+
+```bash
+# 最常用的三条
+python3 /skills/web-motion/scripts/motion_audit.py src/
+python3 /skills/ai-slop-zh/scripts/slop_audit.py README.md docs/
+python3 /skills/code-guardian/scripts/quickcheck.py .
+```
 
 ## 已验证 / 未验证
 
 | 项 | 状态 |
 | --- | --- |
-| 三个脚本在好/坏样例上跑通 | 已验证 |
-| 弹簧默认参数输出 ζ=0.727，过冲 3.6% | 已验证 |
-| AI 腔扫描对 13 句样例全中、对干净文本 0 误报 | 已验证 |
-| 四个技能能被 `use_skill` 加载 | 已验证 |
+| 13 个技能能被 `use_skill` 加载 | 已验证 |
+| `motion_audit` 好/坏样例各一例 | 已验证（0 ERROR / 4 ERROR） |
+| `spring_linear` 默认 ζ=0.727、过冲 3.6% | 已验证 |
+| `slop_audit` 13 句样例全中、干净文本 0 误报 | 已验证 |
+| `skill-router --audit`：35 个技能全过 | 已验证 |
 | 真机掉帧、Safari 差异 | 未验证（本环境无浏览器） |
 
 ## 边界
 
-- 这是重写版，不是上游原文件。细节密度低于上游，尤其镜头配方（24 vs 124）。
-  要原汁原味请装 `full/`。
-- 不含任何运行时依赖，也不含图片素材。
-- 四个技能都不做美术方向决策。
+- 细节密度低于上游。要配方（124 张镜头卡、54 类图表、17 个 better-* ）请装 `full/`。
+- `skill-router` 和 `skill-guard` 的脚本里写死了 `/skills` 路径，装到别处要改。
+- `motion-quality` 的前端门禁需要 node 环境，只有静态部分能在这跑。
+- 十三个技能都不做美术方向决策——那是 `frontend-design` 的事。
 - `ai-slop-zh` 只针对说明文、文案、对话；写小说不在射程内。

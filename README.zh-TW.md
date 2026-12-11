@@ -3,8 +3,8 @@
 # Frontend Discipline
 
 ![license](https://img.shields.io/badge/license-MIT-blue)
-![skills](https://img.shields.io/badge/skills-4%20lite%20%2F%2049%20full-green)
-![size](https://img.shields.io/badge/size-101%20KB%20%2F%2013%20MB-lightgrey)
+![skills](https://img.shields.io/badge/skills-13%20lite%20%2F%2049%20full-green)
+![size](https://img.shields.io/badge/size-926%20KB%20%2F%2013%20MB-lightgrey)
 ![lang](https://img.shields.io/badge/lang-zh%20%7C%20zh--TW%20%7C%20en-informational)
 
 **給 AI 編碼代理裝一套前端規範：讓它不只「能寫」，還寫得像人做的。**
@@ -54,7 +54,7 @@ flowchart LR
 git clone https://github.com/MP00N/frontend-discipline.git
 cd frontend-discipline
 
-# 精簡版：9 個檔案，零依賴
+# 精簡版：13 個技能，98 個檔案，零第三方依賴
 cp -r lite/skills/* /skills/
 
 # 完整版：49 個技能，必須用腳本裝（各倉庫佈局不同）
@@ -76,9 +76,9 @@ no structural motion problems found.
 
 | | **lite** 精簡版 | **full** 完整版 |
 | --- | --- | --- |
-| 體積 | 101 KB | 約 13 MB |
-| 檔案數 | 11 | 780+ |
-| 技能數 | 4 | 49 |
+| 體積 | 926 KB | 約 13 MB |
+| 檔案數 | 98 | 780+ |
+| 技能數 | 13 | 49 |
 | 語言 | 中文 | 原語言（英文為主） |
 | 執行期依賴 | 無（python3 可選） | 部分需 node / npx / 瀏覽器 / API key |
 | 內容性質 | 重寫的規則 + 可執行腳本 | 上游原檔案，一字未改 |
@@ -91,40 +91,26 @@ no structural motion problems found.
 
 ## 精簡版裡有什麼
 
-四個技能，共 11 個檔案。每個回答一個具體問題，不做審美判斷。
+十三個技能，共 98 個檔案，全部是自建內容——**不含任何一個上游檔案**。
 
-| 技能 | 回答什麼問題 | 形態 |
+| 技能 | 管什麼 | 分類 |
 | --- | --- | --- |
-| `ui-polish` | 為什麼這個介面「差一口氣」 | 可逐條打勾的清單：同心圓角、陰影疊層、命中區、時長表 |
-| `ui-a11y-rules` | 無障礙過不過 | 二值判斷 + `檔案:行 / 規則 / 改法` 表格 |
-| `web-motion` | 有審美但寫不出動效 | 24 個動作 + 時序語法 + 兩個可跑腳本 |
-| `ai-slop-zh` | 文字一眼是 AI 寫的 | 四類病灶 + 黑名單 + 可跑的掃描腳本 |
+| `prompt-enhancer` | 話太短、太糊、有錯別字、前後矛盾時，先清理再動手 | 需求 |
+| `coding-standard` | 拆需求、判範圍、什麼時候問什麼時候猜、誠實回報 | 需求 |
+| `code-guardian` | 寫完程式碼七維自檢 + 靜態檢查，錯誤沉澱成規則 | 實現 |
+| `dual-draft` | 小產出、高風險時寫兩稿，逐維打分再合併 | 實現 |
+| `ui-polish` | 圓角、陰影、命中區、時長表 | 前端 |
+| `ui-a11y-rules` | 無障礙與互動硬規則，二值判斷 | 前端 |
+| `web-motion` | 24 個動作 + 時序語法 + 審計腳本 | 前端 |
+| `motion-quality` | 動效契約：令牌化視覺基線、手勢驅動、門檻掃描 | 前端 |
+| `ai-slop-zh` | 中文 AI 腔黑名單 + 掃描腳本 | 前端 |
+| `git-love` | 提交、分支、衝突、回滾，破壞性命令先給退路 | 交付 |
+| `github-readme` | README 固定骨架、徽章、圖表、多語言同步 | 交付 |
+| `skill-router` | 技能索引：任何非平凡請求先查表 | 系統 |
+| `skill-guard` | 雜湊清單與防篡改，改技能要留證 | 系統 |
 
-### `web-motion` 的兩個腳本
-
-```console
-$ python3 spring_linear.py 320 26 1
-stiffness=320  damping=26  mass=1
-damping ratio zeta = 0.727  -> 輕微過衝，最像好用 UI 的手感
-settle time ~ 478 ms   using 478 ms, 24 stops
-overshoot ~ 3.6%
-transition: transform 478ms linear(...);
-```
-
-| 腳本 | 作用 | 查什麼 |
-| --- | --- | --- |
-| `motion_audit.py` | 靜態審計 | `transition: all`、動畫佈局屬性、缺減動效、無限動畫、`transitionend` 串狀態、重模糊等 10 類 |
-| `spring_linear.py` | 彈簧 → CSS `linear()` | 阻尼比、過衝百分比、穩定時間，四個預設 `ui` / `pop` / `drag` / `wild` |
-
-兩者都不依賴瀏覽器，不連網。
-
-### 動效的五條硬規則
-
-1. 加速度製造速度感，等速不會。
-2. 資訊落定後留 300~500ms 靜默，否則讀不到。
-3. 一種手法全頁只當一次主角。
-4. 元素飛入必須落在佈局裡的真實槽位。
-5. 必須可打斷：不用 `animation-fill-mode: forwards` 排隊。
+它包含十個可跑的 python 腳本（`motion_audit` / `spring_linear` / `slop_audit` / `quickcheck` /
+`spec_lint` / `preflight` / `score` / `text_audit` / `router` / `vault`），全部只用標準庫。
 
 ---
 
@@ -187,22 +173,22 @@ frontend-discipline/
 ├── README.en.md              English
 ├── LICENSE                   本倉庫自己的文字（MIT）
 │
-├── lite/                     精簡版：101 KB / 11 檔案
+├── lite/                     精簡版：926 KB / 98 檔案 / 13 個技能
 │   ├── README.md
 │   └── skills/
-│       ├── ui-polish/        手感：圓角、陰影、命中區、時長
-│       │   ├── SKILL.md
-│       │   └── references/motion.md
-│       ├── ui-a11y-rules/    無障礙與互動硬規則
-│       │   └── SKILL.md
-│       ├── web-motion/       動效：動作庫 + 時序 + 兩個腳本
-│       │   ├── SKILL.md
-│       │   ├── references/{grammar,moves,verify}.md
-│       │   └── scripts/{motion_audit,spring_linear}.py
-│       └── ai-slop-zh/       中文 AI 腔黑名單 + 掃描腳本
-│           ├── SKILL.md
-│           └── scripts/slop_audit.py
-│
+│       ├── prompt-enhancer/      提示詞清理與補全
+│       ├── coding-standard/      拆需求、判範圍、誠實回報
+│       ├── code-guardian/        寫完自檢 + 靜態檢查
+│       ├── dual-draft/           兩稿對比再合併
+│       ├── ui-polish/            手感：圓角 / 陰影 / 命中區 / 時長
+│       ├── ui-a11y-rules/        無障礙與互動硬規則
+│       ├── web-motion/           動效：24 個動作 + 兩個腳本
+│       ├── motion-quality/       動效契約與機器可查的門檻
+│       ├── ai-slop-zh/           中文 AI 腔黑名單 + 掃描
+│       ├── git-love/             提交、回滾、衝突
+│       ├── github-readme/        README 格式與多語言
+│       ├── skill-router/         技能索引與路由
+│       └── skill-guard/          防篡改與雜湊清單
 ├── full/                     完整版：13 MB / 780+ 檔案
 │   ├── install.sh            各倉庫佈局不同，必須用它裝
 │   ├── NOTICE.md             來源與許可
@@ -228,7 +214,7 @@ frontend-discipline/
 
 ```mermaid
 flowchart TD
-    R[倉庫] --> L[lite<br/>9 檔案 零依賴]
+    R[倉庫] --> L[lite<br/>13 技能 零依賴]
     R --> F[full<br/>10 個上游 原樣]
     L --> S1[ui-polish]
     L --> S2[ui-a11y-rules]
@@ -321,6 +307,6 @@ A：可以，每份檔案都標了來源與許可，單獨取用不受本倉庫�
 
 | 日期 | 變更 |
 | --- | --- |
-| 2026-12-11 | 精簡版加入 `ai-slop-zh`（4 個技能 / 11 檔案）；加圖示 |
+| 2026-12-11 | 精簡版收錄全部 13 個自建技能（98 檔案 / 926 KB）；加圖示 |
 | 2026-12-11 | 加 `jakub-skills`（17）、`scroll-world`、`diagram-design`；補 `install.sh`；README 改為多語言 + 徽章 + 圖表格式 |
 | 2026-12-06 | 首版：精簡版三個技能 + 完整版七個來源 |

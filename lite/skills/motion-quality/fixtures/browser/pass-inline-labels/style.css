@@ -1,0 +1,7 @@
+:root{--ink:#10100E;--paper:#F4F1EA;--muted:#6E695C;--measure:44rem}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 ui-sans-serif,system-ui,sans-serif}
+.page{max-width:var(--measure);margin:0 auto;padding:32px 24px}
+h1{margin:0 0 12px;font:600 32px/1.1 ui-serif,Georgia,serif}
+.row{display:flex;gap:16px;margin:0 0 16px}
+.row span{display:inline-block;width:20px;text-align:center;color:var(--muted)}
+.btn{min-height:44px;min-width:96px;border:0;border-radius:8px;background:var(--ink);color:var(--paper);font:inherit}

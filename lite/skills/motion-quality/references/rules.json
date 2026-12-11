@@ -1,0 +1,208 @@
+{
+  "version": 3,
+  "thresholds": {
+    "score_pass": 85,
+    "contrast_body": 4.5,
+    "contrast_large": 3.0,
+    "max_colors": 6,
+    "max_font_sizes": 4,
+    "max_frame_px": 14,
+    "velocity_window_ms": 100,
+    "project_ms": 140,
+    "rubber_band": 0.35,
+    "dim_max": 0.45,
+    "spring": {
+      "k": 220,
+      "c": 26
+    },
+    "spring_stop_px": 0.5,
+    "spring_stop_velocity": 12,
+    "token_budget": 8200
+  },
+  "budget_bytes": {
+    "tokens.css": 2560,
+    "motion.css": 6144,
+    "motion.js": 8192,
+    "index.html": 8192
+  },
+  "ownership": {
+    "motion_timing": "this skill owns duration, curve and spring values; peers cite rules.json",
+    "contrast": "R9 is a pre-check; ui-a11y-rules owns the final accessibility verdict",
+    "a11y_semantics": "ui-a11y-rules owns aria, focus and keyboard semantics; R16/R17 are machine pre-checks only",
+    "feel_and_polish": "ui-polish owns radii, shadows, hit areas, press states",
+    "conflict_rule": "when two skills state the same number, the one with an executable check wins; if neither is executable, the more conservative value wins"
+  },
+  "rules": {
+    "R1": {
+      "severity": "blocker",
+      "title": "transition shorthand contains 'all'",
+      "fix": "enumerate the properties, or animate transform and opacity only",
+      "confidence": "inferred"
+    },
+    "R2": {
+      "severity": "blocker",
+      "title": "transition or animation targets a layout or shadow property",
+      "fix": "move the change to transform; never animate width/height/top/left/margin/box-shadow",
+      "confidence": "inferred"
+    },
+    "R3": {
+      "severity": "blocker",
+      "title": "motion present but no prefers-reduced-motion branch",
+      "fix": "add @media (prefers-reduced-motion: reduce) and jump straight to the final state",
+      "confidence": "inferred"
+    },
+    "R4": {
+      "severity": "warn",
+      "title": "pointerdown handler without touch-action: none",
+      "fix": "set touch-action: none on the draggable element so scrolling does not steal the gesture",
+      "confidence": "inferred"
+    },
+    "R5": {
+      "severity": "warn",
+      "title": "legacy mouse or touch events in use",
+      "fix": "replace with pointerdown/pointermove/pointerup/pointercancel",
+      "confidence": "inferred"
+    },
+    "R6": {
+      "severity": "warn",
+      "title": "atomic colour count above cap",
+      "fix": "collapse to a role-based palette: paper, ink, accent, muted, line",
+      "confidence": "inferred"
+    },
+    "R7": {
+      "severity": "warn",
+      "title": "font size steps above cap",
+      "fix": "keep 3-4 steps at a 1.25-1.33 ratio",
+      "confidence": "inferred"
+    },
+    "R8": {
+      "severity": "warn",
+      "title": "spacing value off the 4px grid, including token definitions",
+      "fix": "use the space tokens, and keep the token values themselves on the grid",
+      "confidence": "inferred"
+    },
+    "R9": {
+      "severity": "warn",
+      "title": "contrast below threshold",
+      "fix": "darken the foreground or lighten the surface until the ratio passes",
+      "confidence": "measured"
+    },
+    "R10": {
+      "severity": "warn",
+      "title": "!important used",
+      "fix": "raise specificity or restructure the cascade",
+      "confidence": "inferred"
+    },
+    "R11": {
+      "severity": "warn",
+      "title": "inline style attribute",
+      "fix": "move the declaration into a class",
+      "confidence": "inferred"
+    },
+    "R12": {
+      "severity": "warn",
+      "title": "file exceeds its byte budget",
+      "fix": "split the file rather than compressing lines",
+      "confidence": "measured"
+    },
+    "R13": {
+      "severity": "warn",
+      "title": "same px value repeats often",
+      "fix": "promote it to a token",
+      "confidence": "inferred"
+    },
+    "R14": {
+      "severity": "warn",
+      "title": "ease family used as a curve",
+      "fix": "use a custom cubic-bezier, and use the spring integrator for snapping",
+      "confidence": "inferred"
+    },
+    "R15": {
+      "severity": "warn",
+      "title": "will-change used too often",
+      "fix": "keep it on the one element that actually animates",
+      "confidence": "inferred"
+    },
+    "R16": {
+      "severity": "warn",
+      "title": "modal surface stays in the accessibility tree when closed",
+      "fix": "toggle aria-hidden or inert on the panel when it is closed; ui-a11y-rules owns the final verdict",
+      "confidence": "inferred"
+    },
+    "R17": {
+      "severity": "warn",
+      "title": "focus moved into a modal surface and never returned",
+      "fix": "capture document.activeElement before opening and restore it when the modal closes",
+      "confidence": "inferred"
+    },
+    "R18": {
+      "severity": "warn",
+      "title": "multi-pointer input is not guarded",
+      "fix": "ignore pointerdown while a drag is active, and compare event.pointerId before ending it",
+      "confidence": "inferred"
+    },
+    "R19": {
+      "severity": "warn",
+      "title": "viewport height uses vh only",
+      "fix": "use dvh/svh with a vh fallback for mobile browser chrome",
+      "confidence": "inferred"
+    },
+    "R20": {
+      "severity": "warn",
+      "title": "spacing token used as a dimension",
+      "fix": "spacing scales describe gaps; give dimensions their own token such as --measure",
+      "confidence": "inferred"
+    }
+  },
+  "fixture_expectations": {
+    "f01-motion": {
+      "must": [
+        "R1",
+        "R2",
+        "R3"
+      ]
+    },
+    "f02-contrast": {
+      "must": [
+        "R9"
+      ]
+    },
+    "f03-token-grid": {
+      "must": [
+        "R8"
+      ]
+    },
+    "f04-a11y-state": {
+      "must": [
+        "R16",
+        "R17"
+      ]
+    },
+    "f05-multipointer": {
+      "must": [
+        "R18"
+      ]
+    },
+    "f06-viewport": {
+      "must": [
+        "R19"
+      ]
+    },
+    "f07-roving-focus": {
+      "must_not": [
+        "R17"
+      ]
+    },
+    "f08-token-misuse": {
+      "must": [
+        "R20"
+      ]
+    }
+  },
+  "confidence_policy": {
+    "measured": "observed on one artifact in one environment; a number, not a law",
+    "inferred": "derived from the code by heuristic; may misfire on other shapes",
+    "assumed": "a convention nobody verified here; check it before relying on it",
+    "rule": "never present an inferred or assumed item as measured; when a label and the running project disagree, the project wins"
+  }
+}

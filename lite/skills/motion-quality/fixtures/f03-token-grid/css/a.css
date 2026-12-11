@@ -1,0 +1,2 @@
+:root{ --space-5:13px; --gap-2:7px; }
+.x{ padding:var(--space-5); margin:var(--gap-2); }
