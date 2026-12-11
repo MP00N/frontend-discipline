@@ -3,8 +3,8 @@
 # Frontend Discipline
 
 ![license](https://img.shields.io/badge/license-MIT-blue)
-![skills](https://img.shields.io/badge/skills-3%20lite%20%2F%2049%20full-green)
-![size](https://img.shields.io/badge/size-92%20KB%20%2F%2013%20MB-lightgrey)
+![skills](https://img.shields.io/badge/skills-4%20lite%20%2F%2049%20full-green)
+![size](https://img.shields.io/badge/size-101%20KB%20%2F%2013%20MB-lightgrey)
 ![lang](https://img.shields.io/badge/lang-zh%20%7C%20zh--TW%20%7C%20en-informational)
 
 **给 AI 编码代理装一套前端规范：让它不只"能写"，还写得像人做的。**
@@ -76,9 +76,9 @@ no structural motion problems found.
 
 | | **lite** 精简版 | **full** 完全版 |
 | --- | --- | --- |
-| 体积 | 92 KB | 约 13 MB |
-| 文件数 | 9 | 780+ |
-| 技能数 | 3 | 49 |
+| 体积 | 101 KB | 约 13 MB |
+| 文件数 | 11 | 780+ |
+| 技能数 | 4 | 49 |
 | 语言 | 中文 | 原语言（英文为主） |
 | 运行时依赖 | 无（python3 可选） | 部分需 node / npx / 浏览器 / API key |
 | 内容性质 | 重写的规则 + 可执行脚本 | 上游原文件，一字未改 |
@@ -91,13 +91,14 @@ no structural motion problems found.
 
 ## 精简版里有什么
 
-三个技能，共 9 个文件。每个回答一个具体问题，不做审美判断。
+四个技能，共 11 个文件。每个回答一个具体问题，不做审美判断。
 
 | 技能 | 回答什么问题 | 形态 |
 | --- | --- | --- |
 | `ui-polish` | 为什么这个界面"差一口气" | 可逐条打勾的清单：同心圆角、阴影叠层、命中区、时长表 |
 | `ui-a11y-rules` | 无障碍过不过 | 二值判断 + `文件:行 / 规则 / 改法` 表格 |
 | `web-motion` | 有审美但写不出动效 | 24 个动作 + 时序语法 + 两个可跑脚本 |
+| `ai-slop-zh` | 文字一眼是 AI 写的 | 四类病灶 + 黑名单 + 可跑的扫描脚本 |
 
 ### `web-motion` 的两个脚本
 
@@ -186,7 +187,7 @@ frontend-discipline/
 ├── README.en.md              English
 ├── LICENSE                   本仓库自己的文字（MIT）
 │
-├── lite/                     精简版：92 KB / 9 文件
+├── lite/                     精简版：101 KB / 11 文件
 │   ├── README.md
 │   └── skills/
 │       ├── ui-polish/        手感：圆角、阴影、命中区、时长
@@ -194,10 +195,13 @@ frontend-discipline/
 │       │   └── references/motion.md
 │       ├── ui-a11y-rules/    无障碍与交互硬规则
 │       │   └── SKILL.md
-│       └── web-motion/       动效：动作库 + 时序 + 两个脚本
+│       ├── web-motion/       动效：动作库 + 时序 + 两个脚本
+│       │   ├── SKILL.md
+│       │   ├── references/{grammar,moves,verify}.md
+│       │   └── scripts/{motion_audit,spring_linear}.py
+│       └── ai-slop-zh/       中文 AI 腔黑名单 + 扫描脚本
 │           ├── SKILL.md
-│           ├── references/{grammar,moves,verify}.md
-│           └── scripts/{motion_audit,spring_linear}.py
+│           └── scripts/slop_audit.py
 │
 ├── full/                     完全版：13 MB / 780+ 文件
 │   ├── install.sh            各仓库布局不同，必须用它装
@@ -317,5 +321,6 @@ A：可以，每份文件都标了来源与许可，单独取用不受本仓库�
 
 | 日期 | 变更 |
 | --- | --- |
+| 2026-12-11 | 精简版加入 `ai-slop-zh`（4 个技能 / 11 文件）；加图标 |
 | 2026-12-11 | 加 `jakub-skills`（17）、`scroll-world`、`diagram-design`；补 `install.sh`；README 改为多语言 + 徽章 + 图表格式 |
 | 2026-12-06 | 首版：精简版三个技能 + 完全版七个来源 |

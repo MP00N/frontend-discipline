@@ -3,8 +3,8 @@
 # Frontend Discipline
 
 ![license](https://img.shields.io/badge/license-MIT-blue)
-![skills](https://img.shields.io/badge/skills-3%20lite%20%2F%2049%20full-green)
-![size](https://img.shields.io/badge/size-92%20KB%20%2F%2013%20MB-lightgrey)
+![skills](https://img.shields.io/badge/skills-4%20lite%20%2F%2049%20full-green)
+![size](https://img.shields.io/badge/size-101%20KB%20%2F%2013%20MB-lightgrey)
 ![lang](https://img.shields.io/badge/lang-zh%20%7C%20zh--TW%20%7C%20en-informational)
 
 **Frontend discipline for coding agents: so the output does not just work — it looks like a person built it.**
@@ -76,9 +76,9 @@ no structural motion problems found.
 
 | | **lite** | **full** |
 | --- | --- | --- |
-| Size | 92 KB | ~13 MB |
-| Files | 9 | 780+ |
-| Skills | 3 | 49 |
+| Size | 101 KB | ~13 MB |
+| Files | 11 | 780+ |
+| Skills | 4 | 49 |
 | Language | Chinese | Upstream (mostly English) |
 | Runtime deps | None (python3 optional) | Some need node / npx / browser / API key |
 | Nature | Rewritten rules + runnable scripts | Upstream files, unmodified |
@@ -91,13 +91,14 @@ Both can be installed side by side. **If unsure, start with lite.**
 
 ## What is in lite
 
-Three skills, nine files. Each answers one question and makes no art-direction calls.
+Four skills, eleven files. Each answers one question and makes no art-direction calls.
 
 | Skill | Question it answers | Form |
 | --- | --- | --- |
 | `ui-polish` | Why does this screen feel "almost right"? | Checkable list: concentric radii, layered shadows, hit areas, timing table |
 | `ui-a11y-rules` | Does it pass accessibility? | Binary checks + `file:line / rule / fix` tables |
 | `web-motion` | It has taste but cannot animate | 24 moves + timing grammar + two runnable scripts |
+| `ai-slop-zh` | The copy reads AI-generated | Four pattern families + blacklist + checker script |
 
 ### The two scripts in `web-motion`
 
@@ -186,7 +187,7 @@ frontend-discipline/
 ├── README.en.md              English
 ├── LICENSE                   Our own text (MIT)
 │
-├── lite/                     Lite: 92 KB / 9 files
+├── lite/                     Lite: 101 KB / 11 files
 │   ├── README.md
 │   └── skills/
 │       ├── ui-polish/        Craft: radii, shadows, hit areas, timing
@@ -194,10 +195,13 @@ frontend-discipline/
 │       │   └── references/motion.md
 │       ├── ui-a11y-rules/    Accessibility and interaction floors
 │       │   └── SKILL.md
-│       └── web-motion/       Motion: moves + grammar + two scripts
+│       ├── web-motion/       Motion: moves + grammar + two scripts
+│       │   ├── SKILL.md
+│       │   ├── references/{grammar,moves,verify}.md
+│       │   └── scripts/{motion_audit,spring_linear}.py
+│       └── ai-slop-zh/       Chinese AI-slop blacklist + checker
 │           ├── SKILL.md
-│           ├── references/{grammar,moves,verify}.md
-│           └── scripts/{motion_audit,spring_linear}.py
+│           └── scripts/slop_audit.py
 │
 ├── full/                     Full: 13 MB / 780+ files
 │   ├── install.sh            Required — upstream layouts differ
@@ -317,5 +321,6 @@ Fetched 2026-12-06. Upstream keeps moving; this pack does not follow automatical
 
 | Date | Change |
 | --- | --- |
+| 2026-12-11 | Added `ai-slop-zh` to lite (4 skills / 11 files); added logo |
 | 2026-12-11 | Added `jakub-skills` (17), `scroll-world`, `diagram-design`; added `install.sh`; README moved to multilingual + badges + diagrams |
 | 2026-12-06 | First release: three lite skills + seven full sources |
