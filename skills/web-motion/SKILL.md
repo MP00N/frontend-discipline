@@ -122,3 +122,4 @@ compatibility: 纯文本规则 + python3 脚本（静态审计与弹簧曲线生
 《video-shotcraft》（github.com/Vincentwei1021/video-shotcraft，Apache-2.0）的镜头配方与节奏判例、
 《onetake》（github.com/feitangyuan/onetake，PolyForm Noncommercial）的单镜连续原则。
 仅采用方法论，未复制其文本或代码。
+- 写法归本技能，门禁归 `motion-quality`；时长以 `ui-polish` 为准。冲突见 `skill-router/references/precedence.md`。

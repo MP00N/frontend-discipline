@@ -59,6 +59,9 @@ sh install.sh --lite /skills/
 
 # full: 13 + 49 upstream = 62 skills
 sh install.sh --full /skills/
+
+# install prints lines and estimated tokens per skill, plus the total
+python3 /skills/skill-router/scripts/cost.py
 ```
 
 Verify. A non-zero exit code means problems were found:
@@ -76,8 +79,8 @@ no structural motion problems found.
 
 | | **lite** | **full** |
 | --- | --- | --- |
-| Size | 926 KB | ~16 MB |
-| Files | 98 | 882 |
+| Size | 930 KB | ~16 MB |
+| Files | 103 | 887 |
 | Skills | 13 | 62 |
 | Language | Chinese | Upstream (mostly English) |
 | Runtime deps | None (python3 optional) | Some need node / npx / browser / API key |
@@ -91,7 +94,7 @@ Both can be installed side by side. **If unsure, start with lite.**
 
 ## What is in lite
 
-Thirteen skills, 98 files, all authored here — **no upstream files at all**.
+Thirteen skills, 103 files, all authored here — **no upstream files at all**.
 
 | Skill | Does | Group |
 | --- | --- | --- |
@@ -304,6 +307,7 @@ Fetched 2026-12-06. Upstream keeps moving; this pack does not follow automatical
 
 | Date | Change |
 | --- | --- |
+| 2026-12-12 | Context cost cut: 22.4k → 18.7k tokens across 13 skills; long lists moved to references; added `cost.py` and a precedence table |
 | 2026-12-11 | Merged into one package: 13 authored skills in `skills/`, 49 upstream in `vendors/`; `install.sh --lite/--full`; index rebuilt on install |
 | 2026-12-11 | Lite now carries all 13 self-authored skills (98 files / 926 KB); added logo |
 | 2026-12-11 | Added `jakub-skills` (17), `scroll-world`, `diagram-design`; added `install.sh`; README moved to multilingual + badges + diagrams |

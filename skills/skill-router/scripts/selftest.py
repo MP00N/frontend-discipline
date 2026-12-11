@@ -45,6 +45,7 @@ SPEC_LINT = script("coding-standard", "spec_lint.py")
 MOTION_AUDIT = script("web-motion", "motion_audit.py")
 SPRING = script("web-motion", "spring_linear.py")
 SLOP = script("ai-slop-zh", "slop_audit.py")
+COST = script("skill-router", "cost.py")
 
 
 # ---------------------------------------------------------------- delegated coverage
@@ -182,6 +183,9 @@ def build_cases(tmp):
     def restore_all():
         subprocess.run([VAULT, "restore", "--skills", vs, "--vault", vault],
                        capture_output=True, text=True)
+
+    # ---- cost ---------------------------------------------------------
+    add("cost", "账单能算出来", [COST, "--skills", vs], 0, "total")
 
     # ---- slop ---------------------------------------------------------
     add("slop", "中文 AI 腔命中", [SLOP, fx + "/slop.txt"], 1, "echo")

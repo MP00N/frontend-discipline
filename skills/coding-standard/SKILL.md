@@ -130,3 +130,4 @@ Full walkthrough: [examples.md](examples.md)
 - **When the user's approach is wrong:** say so once, cleanly, with the alternative. Then
   build what they asked if they still want it.
 - **Report what you could not do.** An honest gap is worth more than a confident stub.
+- 与 `code-guardian` 的分工：本技能定**汇报结构**，它只填**检查结论**。冲突见 `skill-router/references/precedence.md`。

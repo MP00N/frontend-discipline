@@ -59,6 +59,9 @@ sh install.sh --lite /skills/
 
 # 完全版：13 自建 + 49 上游 = 62 个技能
 sh install.sh --full /skills/
+
+# 装完会打印每个技能的行数与 token 估算，以及合计
+python3 /skills/skill-router/scripts/cost.py
 ```
 
 装完验证，退出码非 0 说明有问题：
@@ -76,8 +79,8 @@ no structural motion problems found.
 
 | | **lite** 精简版 | **full** 完全版 |
 | --- | --- | --- |
-| 体积 | 926 KB | 约 16 MB |
-| 文件数 | 98 | 882 |
+| 体积 | 930 KB | 约 16 MB |
+| 文件数 | 103 | 887 |
 | 技能数 | 13 | 62 |
 | 语言 | 中文 | 原语言（英文为主） |
 | 运行时依赖 | 无（python3 可选） | 部分需 node / npx / 浏览器 / API key |
@@ -91,7 +94,7 @@ no structural motion problems found.
 
 ## 精简版里有什么
 
-十三个技能，共 98 个文件，全部是自建内容——**不含任何一个上游文件**。
+十三个技能，共 103 个文件，全部是自建内容——**不含任何一个上游文件**。
 
 | 技能 | 管什么 | 分类 |
 | --- | --- | --- |
@@ -304,6 +307,7 @@ A：可以，每份文件都标了来源与许可，单独取用不受本仓库�
 
 | 日期 | 变更 |
 | --- | --- |
+| 2026-12-12 | 压缩上下文：13 个技能 22.4k → 18.7k tokens；长清单移入 references；新增 `cost.py` 与冲突裁决表 |
 | 2026-12-11 | 整合为一个包：自建 13 个存 `skills/`，上游 49 个存 `vendors/`；`install.sh --lite/--full` 两档；装完自动重建索引 |
 | 2026-12-11 | 精简版收录全部 13 个自建技能（98 文件 / 926 KB）；加图标 |
 | 2026-12-11 | 加 `jakub-skills`（17）、`scroll-world`、`diagram-design`；补 `install.sh`；README 改为多语言 + 徽章 + 图表格式 |

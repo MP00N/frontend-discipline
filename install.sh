@@ -54,6 +54,11 @@ if [ "$MODE" = full ]; then
   say "vercel-web-interface-guidelines 是规则清单，没有 SKILL.md，不装：$V/vercel-web-interface-guidelines"
 fi
 
+if command -v python3 >/dev/null 2>&1 && [ -f "$DEST/skill-router/scripts/cost.py" ]; then
+  echo "▸ 上下文成本（估算）"
+  python3 "$DEST/skill-router/scripts/cost.py" --skills "$DEST" | tail -4
+fi
+
 if command -v python3 >/dev/null 2>&1 && [ -f "$DEST/skill-router/scripts/router.py" ]; then
   echo "▸ 重建技能索引"
   python3 "$DEST/skill-router/scripts/router.py" --skills "$DEST" --refresh | tail -2

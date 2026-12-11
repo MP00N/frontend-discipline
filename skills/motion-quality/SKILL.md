@@ -129,3 +129,4 @@ its commit-policy verdicts are advisory, its scripts are checkable.
 Ownership is fixed: this skill owns duration, curve and spring values; `ui-a11y-rules` owns the
 accessibility verdict (R16/R17 are machine pre-checks only); `ui-polish` owns radii, shadows and
 press feel. Two skills must never state the same number independently.
+- 动作库与写法归 `web-motion`，本技能只管门禁与验收。冲突见 `skill-router/references/precedence.md`。

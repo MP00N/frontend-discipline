@@ -123,3 +123,4 @@ Ledger entry format is documented in the file itself.
   directly, with a line in the report.
 - The checker emits ERROR / WARN only. The judgement is yours — neither blindly obey nor ignore.
 - When an effective rule conflicts with the user's explicit instruction, the user wins.
+- 汇报结构归 `coding-standard`（做了 / 没做 / 未验证 / 假设）；本技能只出检查结论。冲突见 `skill-router/references/precedence.md`。
