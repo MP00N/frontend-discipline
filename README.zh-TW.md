@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/logo.svg" width="120" alt="Frontend Discipline"></p>
+
 # Frontend Discipline
 
 ![license](https://img.shields.io/badge/license-MIT-blue)
