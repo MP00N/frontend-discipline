@@ -24,7 +24,7 @@ echo "▸ skills/ 下平铺的多技能仓库"
 for d in "$V"/jakub-skills/*/; do cp -r "$d" "$DEST/"; done
 say "jakub-skills → 17 个"
 cp -r "$V"/emil-skills/skills/* "$DEST/"
-say "emil-skills → 20 个"
+say "emil-skills → 21 个"
 cp -r "$V"/uizze/skills/* "$DEST/"
 say "uizze → 5 个"
 cp -r "$V"/taste-skill/skills/taste-skill "$DEST/taste-skill"
