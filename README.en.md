@@ -54,11 +54,11 @@ flowchart LR
 git clone https://github.com/MP00N/frontend-discipline.git
 cd frontend-discipline
 
-# lite: 13 skills, 98 files, no third-party deps
-cp -r lite/skills/* /skills/
+# lite: 13 self-authored skills
+sh install.sh --lite /skills/
 
-# full: 49 skills, install with the script (layouts differ per upstream)
-sh full/install.sh /skills
+# full: 13 + 49 upstream = 62 skills
+sh install.sh --full /skills/
 ```
 
 Verify. A non-zero exit code means problems were found:
@@ -76,12 +76,12 @@ no structural motion problems found.
 
 | | **lite** | **full** |
 | --- | --- | --- |
-| Size | 926 KB | ~13 MB |
-| Files | 98 | 780+ |
-| Skills | 13 | 49 |
+| Size | 926 KB | ~16 MB |
+| Files | 98 | 882 |
+| Skills | 13 | 62 |
 | Language | Chinese | Upstream (mostly English) |
 | Runtime deps | None (python3 optional) | Some need node / npx / browser / API key |
-| Nature | Rewritten rules + runnable scripts | Upstream files, unmodified |
+| Nature | Authored rules + runnable scripts | Authored + upstream, unmodified |
 | Good for | Phone, sandboxes, answers only | Full toolchain, high fidelity, recipes |
 | Weakness | Less detail than upstream | Half of it will not run in a restricted box |
 
@@ -173,36 +173,33 @@ frontend-discipline/
 ├── README.en.md              English
 ├── LICENSE                   Our own text (MIT)
 │
-├── lite/                     Lite: 926 KB / 98 files / 13 skills
+├── skills/                   13 self-authored skills (single copy)
 │   ├── README.md
-│   └── skills/
-│       ├── prompt-enhancer/      prompt cleanup and expansion
-│       ├── coding-standard/      scope, decompose, honest reporting
-│       ├── code-guardian/        self-review + static checks
-│       ├── dual-draft/           two drafts, then merge
-│       ├── ui-polish/            craft: radii / shadows / hit areas / timing
-│       ├── ui-a11y-rules/        accessibility and interaction floors
-│       ├── web-motion/           motion: 24 moves + two scripts
-│       ├── motion-quality/       motion contract with machine-checkable gates
-│       ├── ai-slop-zh/           Chinese AI-slop blacklist + checker
-│       ├── git-love/             commit, rollback, conflicts
-│       ├── github-readme/        README structure and i18n
-│       ├── skill-router/         skill index and routing
-│       └── skill-guard/          tamper evidence and hashes
-├── full/                     Full: 13 MB / 780+ files
-│   ├── install.sh            Required — upstream layouts differ
-│   ├── NOTICE.md             Sources and licenses
-│   └── vendors/              10 upstream sources, untouched
-│       ├── jakub-skills/         17 skills
-│       ├── emil-skills/          21 skills
-│       ├── uizze/                5 skills
-│       ├── diagram-design/       54 diagram types
-│       ├── impeccable/           main file + 45 references
-│       ├── taste-skill/          landing page rules (no assets)
-│       ├── video-shotcraft/      124 shot cards
-│       ├── scroll-world/         3D scroll
-│       ├── make-interfaces-feel-better/
-│       └── vercel-web-interface-guidelines/
+│   ├── prompt-enhancer/          prompt cleanup and expansion
+│   ├── coding-standard/          scope, decompose, honest reporting
+│   ├── code-guardian/            self-review + static checks
+│   ├── dual-draft/               two drafts, then merge
+│   ├── ui-polish/                craft: radii / shadows / hit areas / timing
+│   ├── ui-a11y-rules/            accessibility and interaction floors
+│   ├── web-motion/               motion: 24 moves + two scripts
+│   ├── motion-quality/           motion contract with machine-checkable gates
+│   ├── ai-slop-zh/               Chinese AI-slop blacklist + checker
+│   ├── git-love/                 commit, rollback, conflicts
+│   ├── github-readme/            README structure and i18n
+│   ├── skill-router/             skill index and routing
+│   └── skill-guard/              tamper evidence and hashes
+│
+├── vendors/                  10 upstream repos, 49 skills, untouched
+│   ├── jakub-skills/             17 skills
+│   ├── emil-skills/              21 skills
+│   ├── uizze/                    5 skills
+│   ├── diagram-design/           54 diagram types
+│   ├── impeccable/               main file + 45 references
+│   ├── taste-skill/              landing page rules (no assets)
+│   ├── video-shotcraft/          124 shot cards
+│   ├── scroll-world/             3D scroll
+│   ├── make-interfaces-feel-better/
+│   └── vercel-web-interface-guidelines/
 │
 ├── patches/                  Patches for other projects (unrelated)
 └── fetch{,2,3}.py            Fetch tooling
@@ -271,7 +268,7 @@ Vendored skills carry a `.vendored` marker (JSON: source, path, license, fetch d
 | Limitation | When it bites | Workaround |
 | --- | --- | --- |
 | Translated READMEs must be synced by hand | You change the structure of the main file | Update all three in one commit; see the `github-readme` skill's glossary |
-| Full cannot be bulk-copied | You run `cp -r full/vendors/*` | Use `install.sh`; it maps each upstream layout |
+| Upstream dirs cannot be bulk-copied | You run `cp -r vendors/*` | Use `install.sh --full`; it maps each upstream layout |
 | Lite has less detail than upstream | You need exact recipes | Install the `better-*` skills from full |
 | Some skills need a runtime | Your agent has no hooks / npx | Use only the rule sections of `SKILL.md` |
 
@@ -295,9 +292,9 @@ Yes. Every file lists its source and license; using a subset is not restricted b
 
 ## License
 
-- Our own text (`lite/`, all READMEs, NOTICE): MIT, see [LICENSE](LICENSE).
-- Each `full/vendors/*` directory keeps its upstream `LICENSE`; that license governs.
-- This is a curation, not an original portfolio. Attribution in [full/NOTICE.md](full/NOTICE.md).
+- Our own text (`skills/`, all READMEs, NOTICE): MIT, see [LICENSE](LICENSE).
+- Each `vendors/*` directory keeps its upstream `LICENSE`; that license governs.
+- This is a curation, not an original portfolio. Attribution in [NOTICE.md](NOTICE.md).
 
 Fetched 2026-12-06. Upstream keeps moving; this pack does not follow automatically.
 
@@ -307,6 +304,7 @@ Fetched 2026-12-06. Upstream keeps moving; this pack does not follow automatical
 
 | Date | Change |
 | --- | --- |
+| 2026-12-11 | Merged into one package: 13 authored skills in `skills/`, 49 upstream in `vendors/`; `install.sh --lite/--full`; index rebuilt on install |
 | 2026-12-11 | Lite now carries all 13 self-authored skills (98 files / 926 KB); added logo |
 | 2026-12-11 | Added `jakub-skills` (17), `scroll-world`, `diagram-design`; added `install.sh`; README moved to multilingual + badges + diagrams |
 | 2026-12-06 | First release: three lite skills + seven full sources |

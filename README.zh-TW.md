@@ -54,11 +54,11 @@ flowchart LR
 git clone https://github.com/MP00N/frontend-discipline.git
 cd frontend-discipline
 
-# 精簡版：13 個技能，98 個檔案，零第三方依賴
-cp -r lite/skills/* /skills/
+# 精簡版：13 個自建技能
+sh install.sh --lite /skills/
 
-# 完整版：49 個技能，必須用腳本裝（各倉庫佈局不同）
-sh full/install.sh /skills
+# 完整版：13 自建 + 49 上游 = 62 個技能
+sh install.sh --full /skills/
 ```
 
 裝完驗證，退出碼非 0 代表有問題：
@@ -76,12 +76,12 @@ no structural motion problems found.
 
 | | **lite** 精簡版 | **full** 完整版 |
 | --- | --- | --- |
-| 體積 | 926 KB | 約 13 MB |
-| 檔案數 | 98 | 780+ |
-| 技能數 | 13 | 49 |
+| 體積 | 926 KB | 約 16 MB |
+| 檔案數 | 98 | 882 |
+| 技能數 | 13 | 62 |
 | 語言 | 中文 | 原語言（英文為主） |
 | 執行期依賴 | 無（python3 可選） | 部分需 node / npx / 瀏覽器 / API key |
-| 內容性質 | 重寫的規則 + 可執行腳本 | 上游原檔案，一字未改 |
+| 內容性質 | 自建技能，重寫的規則 + 可執行腳本 | 自建 + 上游原檔案，一字未改 |
 | 適合 | 手機端、受限沙盒、只要結論 | 完整環境、要高保真、要查配方 |
 | 短板 | 細節密度不如上游 | 一半技能在受限環境跑不動 |
 
@@ -173,36 +173,33 @@ frontend-discipline/
 ├── README.en.md              English
 ├── LICENSE                   本倉庫自己的文字（MIT）
 │
-├── lite/                     精簡版：926 KB / 98 檔案 / 13 個技能
+├── skills/                   13 個自建技能（唯一副本）
 │   ├── README.md
-│   └── skills/
-│       ├── prompt-enhancer/      提示詞清理與補全
-│       ├── coding-standard/      拆需求、判範圍、誠實回報
-│       ├── code-guardian/        寫完自檢 + 靜態檢查
-│       ├── dual-draft/           兩稿對比再合併
-│       ├── ui-polish/            手感：圓角 / 陰影 / 命中區 / 時長
-│       ├── ui-a11y-rules/        無障礙與互動硬規則
-│       ├── web-motion/           動效：24 個動作 + 兩個腳本
-│       ├── motion-quality/       動效契約與機器可查的門檻
-│       ├── ai-slop-zh/           中文 AI 腔黑名單 + 掃描
-│       ├── git-love/             提交、回滾、衝突
-│       ├── github-readme/        README 格式與多語言
-│       ├── skill-router/         技能索引與路由
-│       └── skill-guard/          防篡改與雜湊清單
-├── full/                     完整版：13 MB / 780+ 檔案
-│   ├── install.sh            各倉庫佈局不同，必須用它裝
-│   ├── NOTICE.md             來源與許可
-│   └── vendors/              10 個上游來源，原樣
-│       ├── jakub-skills/         17 個技能
-│       ├── emil-skills/          21 個技能
-│       ├── uizze/                5 個技能
-│       ├── diagram-design/       54 類圖表
-│       ├── impeccable/           主檔案 + 45 份 reference
-│       ├── taste-skill/          落地頁規則（無素材）
-│       ├── video-shotcraft/      124 張鏡頭卡
-│       ├── scroll-world/         3D 滾動
-│       ├── make-interfaces-feel-better/
-│       └── vercel-web-interface-guidelines/
+│   ├── prompt-enhancer/          提示詞清理與補全
+│   ├── coding-standard/          拆需求、判範圍、誠實回報
+│   ├── code-guardian/            寫完自檢 + 靜態檢查
+│   ├── dual-draft/               兩稿對比再合併
+│   ├── ui-polish/                手感：圓角 / 陰影 / 命中區 / 時長
+│   ├── ui-a11y-rules/            無障礙與互動硬規則
+│   ├── web-motion/               動效：24 個動作 + 兩個腳本
+│   ├── motion-quality/           動效契約與機器可查的門檻
+│   ├── ai-slop-zh/               中文 AI 腔黑名單 + 掃描
+│   ├── git-love/                 提交、回滾、衝突
+│   ├── github-readme/            README 格式與多語言
+│   ├── skill-router/             技能索引與路由
+│   └── skill-guard/              防篡改與雜湊清單
+│
+├── vendors/                  10 個上游倉庫，49 個技能，原檔案
+│   ├── jakub-skills/             17 個技能
+│   ├── emil-skills/              21 個技能
+│   ├── uizze/                    5 個技能
+│   ├── diagram-design/           54 類圖表
+│   ├── impeccable/               主檔案 + 45 份 reference
+│   ├── taste-skill/              落地頁規則（無素材）
+│   ├── video-shotcraft/          124 張鏡頭卡
+│   ├── scroll-world/             3D 滾動
+│   ├── make-interfaces-feel-better/
+│   └── vercel-web-interface-guidelines/
 │
 ├── patches/                  給別的專案打的補丁（與技能無關）
 └── fetch{,2,3}.py            抓取工具
@@ -271,7 +268,7 @@ flowchart TD
 | 限制 | 觸發條件 | 怎麼繞過 |
 | --- | --- | --- |
 | 多語言版本要手動同步 | 改了主檔案結構 | 三版同批改；詞表見 `github-readme` 技能 |
-| 完整版不能整體拷貝 | 直接用 `cp -r full/vendors/*` | 用 `install.sh`，它按倉庫佈局逐個映射 |
+| 上游目錄不能整體拷貝 | 直接 `cp -r vendors/*` | 用 `install.sh --full`，它按倉庫佈局逐個映射 |
 | 精簡版細節少於上游 | 需要具體配方時 | 裝 full 的 `better-*` 系列 |
 | 部分技能依賴執行期 | 環境不支援 hooks / npx | 只讀 `SKILL.md` 的規則部分 |
 
@@ -295,9 +292,9 @@ A：可以，每份檔案都標了來源與許可，單獨取用不受本倉庫�
 
 ## 許可
 
-- 本倉庫自己的文字（`lite/`、各 README、NOTICE）：MIT，見 [LICENSE](LICENSE)。
-- `full/vendors/` 下每個目錄保留上游 `LICENSE`，以各自許可為準。
-- 這是 curation，不是原創作品集。原作者署名見 [full/NOTICE.md](full/NOTICE.md)。
+- 本倉庫自己的文字（`skills/`、各 README、NOTICE）：MIT，見 [LICENSE](LICENSE)。
+- `vendors/` 下每個目錄保留上游 `LICENSE`，以各自許可為準。
+- 這是 curation，不是原創作品集。原作者署名見 [NOTICE.md](NOTICE.md)。
 
 抓取日期：2026-12-06。上游會繼續更新，本包不跟隨。
 
@@ -307,6 +304,7 @@ A：可以，每份檔案都標了來源與許可，單獨取用不受本倉庫�
 
 | 日期 | 變更 |
 | --- | --- |
+| 2026-12-11 | 整合為一個包：自建 13 個存 `skills/`，上游 49 個存 `vendors/`；`install.sh --lite/--full` 兩檔；裝完自動重建索引 |
 | 2026-12-11 | 精簡版收錄全部 13 個自建技能（98 檔案 / 926 KB）；加圖示 |
 | 2026-12-11 | 加 `jakub-skills`（17）、`scroll-world`、`diagram-design`；補 `install.sh`；README 改為多語言 + 徽章 + 圖表格式 |
 | 2026-12-06 | 首版：精簡版三個技能 + 完整版七個來源 |

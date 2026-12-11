@@ -1,0 +1,472 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+skill-router index generator.
+
+Scans the skills root for */SKILL.md, extracts each skill's name and description, and
+regenerates the index block inside this skill's SKILL.md.
+
+The index cannot invent a skill and cannot miss one - it is derived from what is actually
+on disk. What it cannot derive is the one-line "load when" summary, which is hand-written
+in WHEN below. A skill with no WHEN entry is reported as UNMAPPED rather than guessed at.
+
+Commands:
+    router.py --list       print the index without writing anything
+    router.py --check      exit 1 if the index in SKILL.md is stale
+    router.py --refresh    rewrite the index block in SKILL.md
+"""
+import argparse
+import hashlib
+import os
+import re
+import sys
+
+DEFAULT_SKILLS = "/skills"
+SELF = "skill-router"
+BEGIN = "<!-- BEGIN INDEX -->"
+END = "<!-- END INDEX -->"
+
+# Hand-written one-line trigger for each skill. A skill without an entry is flagged
+# UNMAPPED - the generator refuses to invent a trigger condition.
+WHEN = {
+    "prompt-enhancer": "用户的话太短 / 太模糊 / 有错别字 / 句子读不通 / 需求啰嗦",
+    "coding-standard": "写代码前先理清需求：需求含糊、空词、要动两个以上文件；任何多文件任务的起点",
+    "code-guardian": "写完或改完代码、做页面或 UI，需要自检",
+    "dual-draft": "要比较两种做法，或要第二意见",
+    "skill-guard": "有人要改 / 删 / 审计 skill",
+    "skill-router": "（本 skill，已在上下文中 —— 不需要再加载）",
+    "frontend-design": "做页面 / UI / 前端视觉，需要审美方向、字体层级与配色决策",
+    "canvas-design": "要海报、静态视觉、图片或 PDF 设计稿",
+    "theme-factory": "要给页面 / 文档 / 幻灯片套一套现成配色与字体主题",
+    "git-love": "写代码要提交、写 commit message、开分支、解冲突、回滚 / 撤销",
+    "ui-polish": "页面能用但说不出哪里别扭；只调圆角 / 阴影 / 按压态 / 命中区等细节手感（不写动效实现）",
+    "ui-a11y-rules": "写完或改完前端要过一遍无障碍与交互硬规则，或上线前审查",
+    "web-motion": "要写动效 / 入场 / 转场 / 滚动联动 / 拖拽惯性，或页面动起来像 PPT",
+    "afk": "人不在时让 agent 自己推进改进并留下报告",
+    "better-accessibility": "审并修键盘 / 焦点 / ARIA / 表单 / 读屏 / 缩放，对齐 WCAG 2.2",
+    "better-colors": "生成调色板、命名语义 token、格式转换、核算对比度",
+    "better-interface": "对一个屏幕 / 流程 / 整站做综合评审，出一份排序报告",
+    "better-layout": "分组、对齐、阅读顺序、响应式与译文字符留白",
+    "better-motion": "决定该不该动，并给时长 / 缓动 / 缩放 / 距离的具体值",
+    "better-typography": "字阶、间距、字体特性、换行截断与标点",
+    "better-ui": "圆角、光学对齐、阴影、图标状态的具体取值",
+    "better-writing": "界面文案：标签、报错、空状态、确认语",
+    "break": "把组件放进所有能触达的场景做压力测试",
+    "build-design": "按 Figma 或设计图还原界面，复用项目已有 token 与组件",
+    "explain-interface": "解释某个网站 / 特效 / 动效是怎么做出来的",
+    "interface-review": "审一个分支 / PR / 未提交改动引入的界面问题",
+    "state-machine": "把组件的每个状态铺在一页上，带假数据和切换器",
+    "upskill": "复盘项目与历史会话，提出并落地能省时间的 skill / hook",
+    "variant": "给正在做的组件出多个变体并帮着挑",
+    "viewport-audit": "从手机到桌面逐个宽度审并修，存带标注的前后对比图",
+    "scroll-world": "做滚动运镜（飞行穿越式）落地页，需要 Higgsfield 出图",
+    "diagram-design": "出架构 / 流程 / 时序 / ER / 甘特 / Sankey 等 54 类图表",
+    "github-readme": "写或重写 GitHub README、加徽章 / 架构图 / 多语言、或审现有 README 结构",
+    "ai-slop-zh": "文字一眼是 AI 写的、满篇「我记住了 / 比刚才稳 / 心跳漏了一拍」，或要写人话文案",
+    "motion-quality": "写或改前端动效实现、动效验收、拖拽/吸附手感问题、CSS-JS 质量体检、静态资源交付策略",
+}
+
+# Overrides used when generating the paste-ready injection prompt. The index row for
+# skill-router says "do not load", which is right inside the index but wrong in the
+# injection text, where loading it first is the entire point.
+PROMPT_WHEN = {
+    "skill-router": "任何非平凡请求 —— 先加载它，它会给出完整索引",
+}
+
+# Display order for the generated prompt: router first, then the rest.
+PROMPT_ORDER = [
+    "skill-router", "prompt-enhancer", "coding-standard",
+    "code-guardian", "dual-draft", "skill-guard",
+]
+
+
+# ---------------------------------------------------------------- parsing
+
+def parse_frontmatter(text):
+    """Minimal YAML frontmatter reader. Handles `key: value` and `key: >-` folded blocks."""
+    if not text.startswith("---\n"):
+        return {}
+    m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
+    if not m:
+        return {}
+
+    keys, cur, buf = {}, None, []
+    for line in m.group(1).splitlines():
+        if re.match(r"^[A-Za-z_][\w-]*:", line):
+            if cur is not None:
+                keys[cur] = _clean(buf)
+            key, value = line.split(":", 1)
+            cur, buf = key.strip(), [value.strip()]
+        else:
+            buf.append(line.strip())
+    if cur is not None:
+        keys[cur] = _clean(buf)
+    return keys
+
+
+def _clean(buf):
+    parts = [p for p in buf if p]
+    if parts and parts[0] in (">-", ">", "|", "|-"):
+        parts = parts[1:]
+    text = " ".join(parts).strip()
+    if len(text) >= 2 and text[0] == text[-1] and text[0] in "\"'":
+        text = text[1:-1]
+    return text
+
+
+def scan_skills(root):
+    skills = []
+    if not os.path.isdir(root):
+        return skills
+    for entry in sorted(os.listdir(root)):
+        path = os.path.join(root, entry, "SKILL.md")
+        if not os.path.isfile(path):
+            continue
+        try:
+            with open(path, encoding="utf-8") as fh:
+                text = fh.read()
+        except OSError:
+            continue
+        fm = parse_frontmatter(text)
+        skills.append({
+            "dir": entry,
+            "name": fm.get("name", entry),
+            "description": fm.get("description", ""),
+            "path": path,
+        })
+    return skills
+
+
+def fingerprint(skills):
+    lines = ["%s|%s" % (s["name"], s["description"]) for s in sorted(skills, key=lambda x: x["name"])]
+    return hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()[:16]
+
+
+# ---------------------------------------------------------------- rendering
+
+def trigger_for(skill):
+    """手写的触发行；上游技能没写时退回它的 description 首句（只对 .vendored 放宽）。"""
+    when = WHEN.get(skill["name"])
+    if when:
+        return when
+    base = os.path.dirname(skill["path"])
+    if os.path.isfile(os.path.join(base, ".vendored")):
+        text = " ".join(skill["description"].split())
+        return (text[:78] + "…") if len(text) > 78 else text
+    return None
+
+
+def render_index(skills, root):
+    rows = []
+    unmapped = []
+    for s in sorted(skills, key=lambda x: x["name"]):
+        when = trigger_for(s)
+        if when is None:
+            unmapped.append(s["name"])
+            when = "**UNMAPPED — add a WHEN entry in router.py**"
+        rows.append((s["name"], when))
+
+    out = []
+    out.append("| Skill | Load when |")
+    out.append("| --- | --- |")
+    for name, when in rows:
+        out.append("| `%s` | %s |" % (name, when))
+    out.append("")
+    # No timestamp here on purpose. The fingerprint already identifies the content, and a
+    # timestamp makes the index compare unequal to itself one minute later - a check that
+    # always reports stale is a check that gets ignored.
+    out.append("_%d skill(s) · fingerprint %s · root `%s`_"
+               % (len(skills), fingerprint(skills), root))
+    if unmapped:
+        out.append("")
+        out.append("> **UNMAPPED:** %s — present in `%s` but has no trigger line."
+                   % (", ".join("`%s`" % u for u in unmapped), root))
+    return "\n".join(out)
+
+
+def read_block(text):
+    if BEGIN not in text or END not in text:
+        return None
+    start = text.index(BEGIN) + len(BEGIN)
+    end = text.index(END)
+    return text[start:end].strip()
+
+
+# ---------------------------------------------------------------- commands
+
+def cmd_list(args, skills):
+    print(render_index(skills, args.skills))
+    return 0
+
+
+def cmd_check(args, skills):
+    self_md = os.path.join(args.skills, SELF, "SKILL.md")
+    if not os.path.isfile(self_md):
+        print("could not find %s" % self_md, file=sys.stderr)
+        return 2
+    with open(self_md, encoding="utf-8") as fh:
+        text = fh.read()
+
+    current = read_block(text)
+    if current is None:
+        print("[STALE] no index block found in %s" % self_md)
+        print("        run: router.py --refresh")
+        return 1
+
+    expected = render_index(skills, args.skills).strip()
+    if current != expected:
+        print("[STALE] the index does not match what is on disk under %s" % args.skills)
+        print()
+        print("--- in SKILL.md ---")
+        print(current[:600])
+        print()
+        print("--- on disk ---")
+        print(expected[:600])
+        print()
+        print("run: router.py --refresh")
+        return 1
+
+    print("[CURRENT] %d skill(s), fingerprint %s" % (len(skills), fingerprint(skills)))
+    return 0
+
+
+def cmd_refresh(args, skills):
+    self_md = os.path.join(args.skills, SELF, "SKILL.md")
+    if not os.path.isfile(self_md):
+        print("could not find %s" % self_md, file=sys.stderr)
+        return 2
+    with open(self_md, encoding="utf-8") as fh:
+        text = fh.read()
+
+    if BEGIN not in text or END not in text:
+        print("index markers missing from %s" % self_md, file=sys.stderr)
+        print("expected both %s and %s" % (BEGIN, END), file=sys.stderr)
+        return 2
+
+    body = render_index(skills, args.skills)
+    start = text.index(BEGIN) + len(BEGIN)
+    end = text.index(END)
+    new_text = text[:start] + "\n" + body + "\n" + text[end:]
+
+    if new_text == text:
+        print("[UNCHANGED] index already current (%d skill(s))" % len(skills))
+        return 0
+
+    try:
+        with open(self_md, "w", encoding="utf-8") as fh:
+            fh.write(new_text)
+        # Read it back. A write that reports success is not evidence the bytes landed -
+        # this directory has been rolled back by the host application before.
+        with open(self_md, encoding="utf-8") as fh:
+            actual = fh.read()
+    except OSError as exc:
+        print("could not write %s: %s" % (self_md, exc), file=sys.stderr)
+        return 2
+
+    if actual != new_text:
+        print("the index did not land: wrote %d bytes, read %d"
+              % (len(new_text), len(actual)), file=sys.stderr)
+        print("something is rewriting this directory", file=sys.stderr)
+        return 2
+
+    print("refreshed index in %s  (read back and confirmed)" % self_md)
+    print("%d skill(s) · fingerprint %s" % (len(skills), fingerprint(skills)))
+
+    unmapped = [s["name"] for s in skills if trigger_for(s) is None]
+    if unmapped:
+        print()
+        print("[UNMAPPED] %s" % ", ".join(unmapped))
+        print("These skills exist but have no trigger line in WHEN (inside router.py).")
+        print("Add one, then refresh again. The generator will not invent it.")
+    return 0
+
+
+def cmd_prompt(args, skills):
+    """Emit a paste-ready instruction block, generated from what is actually installed."""
+    names = [s["name"] for s in skills]
+    ordered = [n for n in PROMPT_ORDER if n in names]
+    ordered += sorted(n for n in names if n not in PROMPT_ORDER)
+
+    print("调用规则：请求命中下列任一条件时，先 use_skill 再回答；都不命中就直接回答。")
+    print("顺序硬规则：多文件/写代码 → 先 coding-standard（preflight）；涉及动效实现或验收 → motion-quality")
+    print("冲突规则：动效实现归 motion-quality，ui-polish 只做细节手感；两者都命中时先加载 motion-quality。")
+    width = max(len(n) for n in ordered) + 2
+    for n in ordered:
+        when = PROMPT_WHEN.get(n) or WHEN.get(n) or "**UNMAPPED — add a WHEN entry**"
+        print("- %s%s" % (n.ljust(width), when))
+    return 0
+
+
+def audit_frontmatter(skill, text):
+    """Frontmatter conformance: parses, name matches, description present and in range."""
+    problems = []
+    fm = parse_frontmatter(text)
+    if not fm:
+        return ["frontmatter missing or unparseable"]
+
+    if fm.get("name") != skill["dir"]:
+        problems.append("name %r != directory %r" % (fm.get("name"), skill["dir"]))
+
+    desc = fm.get("description", "")
+    if not desc:
+        problems.append("description missing")
+    elif len(desc) > 1024:
+        problems.append("description is %d chars (limit 1024)" % len(desc))
+
+    if skill["dir"] not in WHEN and not os.path.isfile(
+            os.path.join(os.path.dirname(skill["path"]), ".vendored")):
+        problems.append("no WHEN trigger line in router.py")
+    return problems
+
+
+def audit_links(skill, body):
+    """Every linked file must exist, every referenced script must exist and be runnable."""
+    problems = []
+    base = os.path.dirname(skill["path"])
+    links = re.findall(r"\]\(([^)]+)\)", body)
+
+    for link in links:
+        # 锚点与查询串不是路径；外链不归这里管（上游技能大量用 file.md#anchor）
+        target = link.split("#", 1)[0].split("?", 1)[0]
+        if not target or "://" in link or link.startswith("mailto:"):
+            continue
+        if not os.path.exists(os.path.join(base, target)):
+            problems.append("broken link: %s" % link)
+
+    for spath in sorted(set(re.findall(r"/skills/[\w-]+/scripts/[\w.]+", body))):
+        if not os.path.exists(spath):
+            problems.append("missing script: %s" % spath)
+        elif not os.access(spath, os.X_OK):
+            problems.append("script not executable: %s" % spath)
+    return problems
+
+
+def audit_reference_depth(skill, body):
+    """References must not chain to other references - use_skill only follows SKILL.md."""
+    problems = []
+    base = os.path.dirname(skill["path"])
+    # 上游原样搬运的技能带 .vendored：参考文件内部的互链不改，规则只约束本机自己写的
+    if os.path.isfile(os.path.join(base, ".vendored")):
+        return problems
+
+    for link in re.findall(r"\]\(([^)]+)\)", body):
+        if not link.startswith("references/"):
+            continue
+        ref = os.path.join(base, link)
+        if not os.path.isfile(ref):
+            continue
+        try:
+            with open(ref, encoding="utf-8") as fh:
+                ref_text = fh.read()
+        except OSError:
+            continue
+        for nested in re.findall(r"\]\(([^)]+)\)", ref_text):
+            if nested.endswith(".md"):
+                problems.append("reference chains to another reference: %s -> %s"
+                                % (link, nested))
+    return problems
+
+
+def audit_skill(skill):
+    """Format conformance checks for one skill. Returns a list of problems."""
+    try:
+        with open(skill["path"], encoding="utf-8") as fh:
+            text = fh.read()
+    except OSError as exc:
+        return ["cannot read: %s" % exc]
+
+    m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
+    body = text[m.end():] if m else text
+
+    return (audit_frontmatter(skill, text)
+            + audit_links(skill, body)
+            + audit_reference_depth(skill, body))
+
+
+def audit_coverage(skills, selftest_name="selftest.py"):
+    """Every script should appear in the self-test.
+
+    An untested script has no regression protection: the next edit to it is a guess.
+    """
+    harness_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), selftest_name)
+    if not os.path.isfile(harness_path):
+        return ["self-test harness not found: %s" % harness_path]
+
+    with open(harness_path, encoding="utf-8") as fh:
+        harness = fh.read()
+
+    problems = []
+    for s in skills:
+        script_dir = os.path.join(os.path.dirname(s["path"]), "scripts")
+        if not os.path.isdir(script_dir):
+            continue
+        for name in sorted(os.listdir(script_dir)):
+            if not name.endswith(".py") or name == selftest_name:
+                continue
+            if name not in harness:
+                problems.append("not covered by the self-test: %s/%s" % (s["dir"], name))
+    return problems
+
+
+def cmd_audit(args, skills):
+    print("=== skill audit ===")
+    print("root %s · %d skill(s)" % (args.skills, len(skills)))
+    print()
+
+    failed = 0
+    for s in sorted(skills, key=lambda x: x["name"]):
+        problems = audit_skill(s)
+        if problems:
+            failed += 1
+            print("[FAIL] %s" % s["name"])
+            for p in problems:
+                print("   - %s" % p)
+        else:
+            print("[OK]   %-18s description %d chars" % (s["name"], len(s["description"])))
+
+    coverage = audit_coverage(skills)
+    if coverage:
+        failed += 1
+        print("[FAIL] coverage")
+        for p in coverage:
+            print("   - %s" % p)
+
+    print()
+    if failed:
+        print("%d problem(s)" % failed)
+        return 1
+    print("all %d skill(s) pass format conformance, every script is covered"
+          % len(skills))
+    return 0
+
+
+def main():
+    ap = argparse.ArgumentParser(description="skill-router index generator")
+    ap.add_argument("--skills", default=DEFAULT_SKILLS, help="skills root")
+    ap.add_argument("--list", action="store_true", help="print the index")
+    ap.add_argument("--check", action="store_true", help="exit 1 if stale")
+    ap.add_argument("--refresh", action="store_true", help="rewrite the index block")
+    ap.add_argument("--prompt", action="store_true",
+                    help="print a paste-ready injection block")
+    ap.add_argument("--audit", action="store_true",
+                    help="format conformance check across all skills")
+    args = ap.parse_args()
+
+    skills = scan_skills(args.skills)
+    if not skills:
+        print("no skills found under %s" % args.skills, file=sys.stderr)
+        return 2
+
+    if args.audit:
+        return cmd_audit(args, skills)
+    if args.prompt:
+        return cmd_prompt(args, skills)
+    if args.refresh:
+        return cmd_refresh(args, skills)
+    if args.check:
+        return cmd_check(args, skills)
+    return cmd_list(args, skills)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
