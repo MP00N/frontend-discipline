@@ -3,11 +3,13 @@
 # Frontend Discipline
 
 ![license](https://img.shields.io/badge/license-MIT-blue)
-![skills](https://img.shields.io/badge/skills-13%20lite%20%2F%2049%20full-green)
+![skills](https://img.shields.io/badge/workflow-5%20stages%20%C2%B7%2013%20lite%20%2F%2053%20full-green)
 ![size](https://img.shields.io/badge/size-926%20KB%20%2F%2013%20MB-lightgrey)
 ![lang](https://img.shields.io/badge/lang-zh%20%7C%20zh--TW%20%7C%20en-informational)
 
-**给 AI 编码代理装一套前端规范：让它不只"能写"，还写得像人做的。**
+**给 AI 编码代理的一套前端工作流——五个阶段，每阶段接一个可加载的技能。**
+
+*让它不只"能写"，还写得像人做的。*
 
 [English](README.md) | 简体中文 | [繁體中文](README.zh-TW.md)
 
@@ -15,18 +17,20 @@
 
 ## 这是什么
 
-AI 写前端不缺能力，缺三样东西：**动效、手感、可判定的底线**。
-这个仓库把这三样做成可加载的技能，分两个档位：能在任何环境跑的精简版，和上游原文件全收的完全版。
+一套给 AI 编码代理的**工作流**：五个阶段——澄清 → 方案 → 实现 → 检查 → 交付，每个阶段写明该加载哪个技能，以及一个能判定的出口条件。`workflow` 是入口，其余技能是各阶段交接的对象。
 
-不解决的事：**审美方向**（要不要大胆、要不要极简）不归这里管，那是 `frontend-design` 那类技能的活。
+它存在是因为 AI 的产物常缺三样：**动效、手感、可判定的底线**。两个档位：精简版（13 个自建技能，零依赖）与完全版（再加载 40 个上游技能）。
+
+不解决的事：**审美方向**归 `frontend-design` 那类技能。
 
 ```mermaid
 flowchart LR
-    A[AI 产物看着像 AI] --> B{缺哪一层}
-    B -->|会不会动| M[web-motion<br/>better-motion]
-    B -->|细不细| P[ui-polish<br/>better-ui / better-typography]
-    B -->|有没有硬伤| A11Y[ui-a11y-rules<br/>better-accessibility]
-    B -->|方向对不对| F[frontend-design<br/>不由本仓库提供]
+    C[澄清<br/>coding-standard] --> P[方案<br/>coding-standard]
+    P --> B[实现]
+    B --> K[检查<br/>code-guardian]
+    K --> D[交付<br/>git-love]
+    K -. 界面 .-> U[ui-polish<br/>ui-a11y-rules<br/>web-motion]
+    K -. 文案 .-> S[ai-slop-zh]
 ```
 
 ---
@@ -54,7 +58,7 @@ flowchart LR
 它会自己克隆仓库、装技能、建索引，并把调用规则写进系统提示词。
 
 ```
-任务：安装 Frontend Discipline 技能包，并接进当前 agent。按顺序执行，不要中途提问。
+任务：安装 Frontend Discipline 工作流，并接进当前 agent。按顺序执行，不要中途提问。
 
 仓库：https://github.com/MP00N/frontend-discipline
 
@@ -257,7 +261,7 @@ frontend-discipline/
 │   ├── skill-router/             技能索引与路由
 │   └── skill-guard/              防篡改与哈希清单
 │
-├── vendors/                  10 个上游仓库，49 个技能，原文件
+├── vendors/                  10 个上游仓库，40 个技能，原文件
 │   ├── jakub-skills/             8 个技能
 │   ├── emil-skills/              21 个技能
 │   ├── uizze/                    5 个技能
@@ -323,7 +327,7 @@ flowchart TD
 | `motion_audit.py` 对坏样例 | ✅ 已验证 | 4 ERROR / 5 WARN，退出码 1 |
 | `motion_audit.py` 对好样例 | ✅ 已验证 | 0 ERROR，退出码 0 |
 | `spring_linear.py` 默认参数 | ✅ 已验证 | ζ=0.727，过冲 3.6% |
-| `install.sh` 装到空目录 | ✅ 已验证 | 得到 49 个 `SKILL.md` |
+| `install.sh` 装到空目录 | ✅ 已验证 | 得到 53 个 `SKILL.md` |
 | 三个 lite 技能可被加载 | ✅ 已验证 | 实际调用返回全文 |
 | 真机掉帧 / Safari 差异 | ❌ 未验证 | 无设备 |
 | `scroll-world` 端到端出片 | ❌ 未验证 | 无 Higgsfield 账号 |
@@ -372,6 +376,7 @@ A：可以，每份文件都标了来源与许可，单独取用不受本仓库�
 
 | 日期 | 变更 |
 | --- | --- |
+| 2026-12-17 | Rebranded as a workflow: tagline, intro, pipeline diagram, 53 total skills |
 | 2026-12-17 | English is now the default README (README.md); Chinese moved to README.zh-CN.md |
 | 2026-12-16 | Added `bootstrap.md`: send it to an AI and it installs, indexes and wires the system prompt |
 | 2026-12-16 | Added `workflow` (clarify → plan → build → check → deliver); dropped `dual-draft` and 9 peripheral jakub skills |

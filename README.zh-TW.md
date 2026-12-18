@@ -3,11 +3,13 @@
 # Frontend Discipline
 
 ![license](https://img.shields.io/badge/license-MIT-blue)
-![skills](https://img.shields.io/badge/skills-13%20lite%20%2F%2049%20full-green)
+![skills](https://img.shields.io/badge/workflow-5%20stages%20%C2%B7%2013%20lite%20%2F%2053%20full-green)
 ![size](https://img.shields.io/badge/size-926%20KB%20%2F%2013%20MB-lightgrey)
 ![lang](https://img.shields.io/badge/lang-zh%20%7C%20zh--TW%20%7C%20en-informational)
 
-**給 AI 編碼代理裝一套前端規範：讓它不只「能寫」，還寫得像人做的。**
+**給 AI 編碼代理的一套前端工作流——五個階段，每階段接一個可載入的技能。**
+
+*讓它不只「能寫」，還寫得像人做的。*
 
 [English](README.md) | [简体中文](README.zh-CN.md) | 繁體中文
 
@@ -15,18 +17,20 @@
 
 ## 這是什麼
 
-AI 寫前端不缺能力，缺三樣東西：**動效、手感、可判定的底線**。
-這個倉庫把這三樣做成可載入的技能，分兩個檔位：能在任何環境跑的精簡版，和上游原檔案全收的完整版。
+一套給 AI 編碼代理的**工作流**：五個階段——澄清 → 方案 → 實現 → 檢查 → 交付，每個階段寫明該載入哪個技能，以及一個能判定的出口條件。`workflow` 是入口，其餘技能是各階段交接的對象。
 
-不解決的事：**審美方向**（要不要大膽、要不要極簡）不歸這裡管，那是 `frontend-design` 那類技能的活。
+它存在是因為 AI 的產物常缺三樣：**動效、手感、可判定的底線**。兩個檔位：精簡版（13 個自建技能，零依賴）與完整版（再載入 40 個上游技能）。
+
+不解決的事：**審美方向**歸 `frontend-design` 那類技能。
 
 ```mermaid
 flowchart LR
-    A[AI 產物看著像 AI] --> B{缺哪一層}
-    B -->|會不會動| M[web-motion<br/>better-motion]
-    B -->|細不細| P[ui-polish<br/>better-ui / better-typography]
-    B -->|有沒有硬傷| A11Y[ui-a11y-rules<br/>better-accessibility]
-    B -->|方向對不對| F[frontend-design<br/>不由本倉庫提供]
+    C[澄清<br/>coding-standard] --> P[方案<br/>coding-standard]
+    P --> B[實現]
+    B --> K[檢查<br/>code-guardian]
+    K --> D[交付<br/>git-love]
+    K -. 介面 .-> U[ui-polish<br/>ui-a11y-rules<br/>web-motion]
+    K -. 文案 .-> S[ai-slop-zh]
 ```
 
 ---
@@ -53,7 +57,7 @@ flowchart LR
 不想自己敲命令：整段複製下面的內容，發給任意能執行命令的 agent。
 
 ```
-任务：安装 Frontend Discipline 技能包，并接进当前 agent。按顺序执行，不要中途提问。
+任务：安装 Frontend Discipline 工作流，并接进当前 agent。按顺序执行，不要中途提问。
 
 仓库：https://github.com/MP00N/frontend-discipline
 
@@ -256,7 +260,7 @@ frontend-discipline/
 │   ├── skill-router/             技能索引與路由
 │   └── skill-guard/              防篡改與雜湊清單
 │
-├── vendors/                  10 個上游倉庫，49 個技能，原檔案
+├── vendors/                  10 個上游倉庫，40 個技能，原檔案
 │   ├── jakub-skills/             8 個技能
 │   ├── emil-skills/              21 個技能
 │   ├── uizze/                    5 個技能
@@ -371,6 +375,7 @@ A：可以，每份檔案都標了來源與許可，單獨取用不受本倉庫�
 
 | 日期 | 變更 |
 | --- | --- |
+| 2026-12-17 | Rebranded as a workflow: tagline, intro, pipeline diagram, 53 total skills |
 | 2026-12-17 | English is now the default README (README.md); Chinese moved to README.zh-CN.md |
 | 2026-12-16 | Added `bootstrap.md`: send it to an AI and it installs, indexes and wires the system prompt |
 | 2026-12-16 | Added `workflow` (clarify → plan → build → check → deliver); dropped `dual-draft` and 9 peripheral jakub skills |

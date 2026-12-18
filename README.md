@@ -3,11 +3,13 @@
 # Frontend Discipline
 
 ![license](https://img.shields.io/badge/license-MIT-blue)
-![skills](https://img.shields.io/badge/skills-13%20lite%20%2F%2049%20full-green)
+![skills](https://img.shields.io/badge/workflow-5%20stages%20%C2%B7%2013%20lite%20%2F%2053%20full-green)
 ![size](https://img.shields.io/badge/size-926%20KB%20%2F%2013%20MB-lightgrey)
 ![lang](https://img.shields.io/badge/lang-zh%20%7C%20zh--TW%20%7C%20en-informational)
 
-**Frontend discipline for coding agents: so the output does not just work — it looks like a person built it.**
+**An AI frontend workflow for coding agents — five stages, each wired to a loadable skill.**
+
+*Output does not just work; it looks like a person built it.*
 
 English | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md)
 
@@ -15,18 +17,20 @@ English | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md)
 
 ## What this is
 
-AI can write frontend code. What it usually misses is three things: **motion, craft, and testable floors**.
-This repo packages all three as loadable skills, in two tiers: a zero-dependency lite build, and a full build that vendors upstream files untouched.
+A **workflow** for coding agents: five stages — clarify → plan → build → check → deliver — each stage names the one skill to load and an exit condition you can test. The `workflow` skill is the entry point; everything else is what a stage hands off to.
 
-Explicitly out of scope: **art direction** (bold vs. minimal). That belongs to skills like `frontend-design`.
+It exists because AI output usually misses three things: **motion, craft, and testable floors**. Two tiers: lite (13 self-authored skills, zero deps) and full (adds 40 upstream skills).
+
+Explicitly out of scope: **art direction** — that belongs to skills like `frontend-design`.
 
 ```mermaid
 flowchart LR
-    A[Output looks AI-made] --> B{Which layer is missing}
-    B -->|It does not move| M[web-motion<br/>better-motion]
-    B -->|It feels off| P[ui-polish<br/>better-ui / better-typography]
-    B -->|It is broken| A11Y[ui-a11y-rules<br/>better-accessibility]
-    B -->|Wrong direction| F[frontend-design<br/>not shipped here]
+    C[clarify<br/>coding-standard] --> P[plan<br/>coding-standard]
+    P --> B[build]
+    B --> K[check<br/>code-guardian]
+    K --> D[deliver<br/>git-love]
+    K -. UI .-> U[ui-polish<br/>ui-a11y-rules<br/>web-motion]
+    K -. copy .-> S[ai-slop-zh]
 ```
 
 ---
@@ -54,7 +58,7 @@ Copy the block below into any agent that can run commands.
 It clones the repo, installs, builds the index, and writes the routing rules into the system prompt.
 
 ```
-Task: install the Frontend Discipline skill pack and wire it into the current agent. Do the steps in order; do not stop to ask questions.
+Task: install the Frontend Discipline workflow and wire it into the current agent. Do the steps in order; do not stop to ask questions.
 
 Repo: https://github.com/MP00N/frontend-discipline
 
@@ -120,7 +124,7 @@ cd frontend-discipline
 # lite: 13 self-authored skills
 sh install.sh --lite /skills/
 
-# full: 13 + 49 upstream = 62 skills
+# full: 13 + 40 upstream = 53 skills
 sh install.sh --full /skills/
 
 # install prints lines and estimated tokens per skill, plus the total
@@ -257,7 +261,7 @@ frontend-discipline/
 │   ├── skill-router/             skill index and routing
 │   └── skill-guard/              tamper evidence and hashes
 │
-├── vendors/                  10 upstream repos, 49 skills, untouched
+├── vendors/                  10 upstream repos, 40 skills, untouched
 │   ├── jakub-skills/             8 skills
 │   ├── emil-skills/              21 skills
 │   ├── uizze/                    5 skills
@@ -323,7 +327,7 @@ Vendored skills carry a `.vendored` marker (JSON: source, path, license, fetch d
 | `motion_audit.py` on a bad sample | ✅ Verified | 4 ERROR / 5 WARN, exit 1 |
 | `motion_audit.py` on a clean sample | ✅ Verified | 0 ERROR, exit 0 |
 | `spring_linear.py` defaults | ✅ Verified | ζ=0.727, 3.6% overshoot |
-| `install.sh` into an empty dir | ✅ Verified | 49 `SKILL.md` files installed |
+| `install.sh` into an empty dir | ✅ Verified | 53 `SKILL.md` files installed |
 | All three lite skills load | ✅ Verified | Returned full text when invoked |
 | Real-device jank / Safari quirks | ❌ Unverified | No device |
 | `scroll-world` end to end | ❌ Unverified | No Higgsfield account |
@@ -372,6 +376,7 @@ Fetched 2026-12-06. Upstream keeps moving; this pack does not follow automatical
 
 | Date | Change |
 | --- | --- |
+| 2026-12-17 | Rebranded as a workflow: tagline, intro, pipeline diagram, 53 total skills |
 | 2026-12-17 | English is now the default README (README.md); Chinese moved to README.zh-CN.md |
 | 2026-12-16 | Added `bootstrap.md`: send it to an AI and it installs, indexes and wires the system prompt |
 | 2026-12-16 | Added `workflow` (clarify → plan → build → check → deliver); dropped `dual-draft` and 9 peripheral jakub skills |

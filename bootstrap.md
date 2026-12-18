@@ -6,7 +6,7 @@ It clones the repo, installs the skills, builds the index, writes the routing ru
 ---
 
 ```
-Task: install the Frontend Discipline skill pack and wire it into the current agent. Do the steps in order; do not stop to ask questions.
+Task: install the Frontend Discipline workflow and wire it into the current agent. Do the steps in order; do not stop to ask questions.
 
 Repo: https://github.com/MP00N/frontend-discipline
 

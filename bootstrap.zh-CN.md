@@ -6,7 +6,7 @@
 ---
 
 ```
-任务：安装 Frontend Discipline 技能包，并接进当前 agent。按顺序执行，不要中途提问。
+任务：安装 Frontend Discipline 工作流，并接进当前 agent。按顺序执行，不要中途提问。
 
 仓库：https://github.com/MP00N/frontend-discipline
 
