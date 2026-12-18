@@ -29,7 +29,7 @@
 ## 语言切换条
 
 ```markdown
-简体中文 | 繁體中文（README.zh-TW.md） | English（README.en.md）
+English | 简体中文（README.zh-CN.md） | 繁體中文（README.zh-TW.md）
 ```
 
 顺序固定，当前语言不加链接。

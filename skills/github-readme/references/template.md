@@ -11,7 +11,7 @@
 
 一句话定位：给谁，解决什么问题，不解决什么。
 
-简体中文 | English（README.en.md）
+English | 简体中文（README.zh-CN.md）
 
 ![截图](docs/screenshot.png)
 

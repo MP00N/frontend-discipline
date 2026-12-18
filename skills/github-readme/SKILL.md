@@ -60,14 +60,14 @@ README 不是文档的目录，是**这个项目唯一一次自我介绍的机�
 固定写法，位置在标题下方、徽章之上或之下都行，但**必须在首屏可见**。
 
 ```markdown
-简体中文 | 繁體中文（README.zh-TW.md） | English（README.en.md）
+English | 简体中文（README.zh-CN.md） | 繁體中文（README.zh-TW.md）
 ```
 
 规则：
 
 - 当前语言的**不加链接**，其余加链接。
-- 顺序固定：简体 → 繁體 → English → 其他。
-- 主文件永远是 `README.md`，其余是 `README.<lang>.md`：`README.en.md`、`README.zh-TW.md`、`README.ja.md`。
+- 顺序固定：English → 简体 → 繁體 → 其他。
+- **`README.md` 用英文**（默认语言），其余是 `README.<lang>.md`：`README.zh-CN.md`、`README.zh-TW.md`、`README.ja.md`。中文是副文件，不占主位。
 - **同步是硬要求**：改了主文件的结构（加区块、改表格列），其余语言必须同批改。
   只改一页比不写多语言更糟——读者会以为另一版是旧的。
 - 翻译不是直译：术语表要先定（例如 "skill" 不翻成"技术"），否则三版术语各自飞。

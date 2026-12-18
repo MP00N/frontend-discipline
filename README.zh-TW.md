@@ -9,7 +9,7 @@
 
 **給 AI 編碼代理裝一套前端規範：讓它不只「能寫」，還寫得像人做的。**
 
-[简体中文](README.md) | 繁體中文 | [English](README.en.md)
+[English](README.md) | [简体中文](README.zh-CN.md) | 繁體中文
 
 ---
 
@@ -233,11 +233,11 @@ no structural motion problems found.
 
 ```
 frontend-discipline/
-├── README.md                 簡體中文（主檔案）
+├── README.md                 English（預設）
+├── README.zh-CN.md           簡體中文
 ├── README.zh-TW.md           繁體中文
-├── README.en.md              English
-├── bootstrap.md              給 AI 的安裝指令（直接複製）
-├── bootstrap.en.md           English version
+├── bootstrap.md              給 AI 的安裝指令（英文，直接複製）
+├── bootstrap.zh-CN.md        中文版
 ├── LICENSE                   本倉庫自己的文字（MIT）
 │
 ├── skills/                   13 個自建技能（唯一副本）
@@ -371,10 +371,11 @@ A：可以，每份檔案都標了來源與許可，單獨取用不受本倉庫�
 
 | 日期 | 變更 |
 | --- | --- |
-| 2026-12-16 | 新增 `bootstrap.md`：複製給 AI 就能自動裝技能、建索引、寫系統提示詞 |
-| 2026-12-16 | 新增 `workflow`（澄清→方案→實現→檢查→交付）；裁掉 `dual-draft` 與 9 個外圍 jakub 技能 |
-| 2026-12-12 | 壓縮上下文：13 個技能 22.4k → 18.7k tokens；長清單移入 references；新增 `cost.py` 與衝突裁決表 |
-| 2026-12-11 | 整合為一個包：自建 13 個存 `skills/`，上游 49 個存 `vendors/`；`install.sh --lite/--full` 兩檔；裝完自動重建索引 |
-| 2026-12-11 | 精簡版收錄全部 13 個自建技能（98 檔案 / 926 KB）；加圖示 |
-| 2026-12-11 | 加 `jakub-skills`（17）、`scroll-world`、`diagram-design`；補 `install.sh`；README 改為多語言 + 徽章 + 圖表格式 |
-| 2026-12-06 | 首版：精簡版三個技能 + 完整版七個來源 |
+| 2026-12-17 | English is now the default README (README.md); Chinese moved to README.zh-CN.md |
+| 2026-12-16 | Added `bootstrap.md`: send it to an AI and it installs, indexes and wires the system prompt |
+| 2026-12-16 | Added `workflow` (clarify → plan → build → check → deliver); dropped `dual-draft` and 9 peripheral jakub skills |
+| 2026-12-12 | Context cost cut: 22.4k → 18.7k tokens across 13 skills; long lists moved to references; added `cost.py` and a precedence table |
+| 2026-12-11 | Merged into one package: 13 authored skills in `skills/`, 49 upstream in `vendors/`; `install.sh --lite/--full`; index rebuilt on install |
+| 2026-12-11 | Lite now carries all 13 self-authored skills (98 files / 926 KB); added logo |
+| 2026-12-11 | Added `jakub-skills` (17), `scroll-world`, `diagram-design`; added `install.sh`; README moved to multilingual + badges + diagrams |
+| 2026-12-06 | First release: three lite skills + seven full sources |
