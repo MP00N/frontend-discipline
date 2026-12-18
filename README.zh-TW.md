@@ -52,7 +52,8 @@ flowchart LR
 
 不想自己敲命令：整段複製下面的內容，發給任意能執行命令的 agent。
 
-```任务：安装 Frontend Discipline 技能包，并接进当前 agent。按顺序执行，不要中途提问。
+```
+任务：安装 Frontend Discipline 技能包，并接进当前 agent。按顺序执行，不要中途提问。
 
 仓库：https://github.com/MP00N/frontend-discipline
 

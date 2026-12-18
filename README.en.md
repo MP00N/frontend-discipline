@@ -53,7 +53,8 @@ flowchart LR
 Copy the block below into any agent that can run commands.
 It clones the repo, installs, builds the index, and writes the routing rules into the system prompt.
 
-```Task: install the Frontend Discipline skill pack and wire it into the current agent. Do the steps in order; do not stop to ask questions.
+```
+Task: install the Frontend Discipline skill pack and wire it into the current agent. Do the steps in order; do not stop to ask questions.
 
 Repo: https://github.com/MP00N/frontend-discipline
 

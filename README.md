@@ -53,7 +53,8 @@ flowchart LR
 不想自己敲命令：整段复制下面的内容，发给任意能执行命令的 agent（Claude Code / Codex / Cursor）。
 它会自己克隆仓库、装技能、建索引，并把调用规则写进系统提示词。
 
-```任务：安装 Frontend Discipline 技能包，并接进当前 agent。按顺序执行，不要中途提问。
+```
+任务：安装 Frontend Discipline 技能包，并接进当前 agent。按顺序执行，不要中途提问。
 
 仓库：https://github.com/MP00N/frontend-discipline
 
