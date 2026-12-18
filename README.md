@@ -48,6 +48,13 @@ flowchart LR
 
 ---
 
+## 交给 AI 装
+
+不想自己敲命令：把 [bootstrap.md](bootstrap.md) 里的指令块整段复制，发给任意能执行命令的 agent。
+它会自己克隆仓库、装技能、建索引，并把调用规则写进系统提示词。
+
+---
+
 ## 快速开始
 
 ```bash
@@ -174,6 +181,8 @@ frontend-discipline/
 ├── README.md                 简体中文（主文件）
 ├── README.zh-TW.md           繁體中文
 ├── README.en.md              English
+├── bootstrap.md              给 AI 的安装指令（直接复制）
+├── bootstrap.en.md           English version
 ├── LICENSE                   本仓库自己的文字（MIT）
 │
 ├── skills/                   13 个自建技能（唯一副本）
@@ -307,6 +316,7 @@ A：可以，每份文件都标了来源与许可，单独取用不受本仓库�
 
 | 日期 | 变更 |
 | --- | --- |
+| 2026-12-16 | 新增 `bootstrap.md`：复制给 AI 就能自动装技能、建索引、写系统提示词 |
 | 2026-12-16 | 新增 `workflow`（澄清→方案→实现→检查→交付）；裁掉 `dual-draft` 与 9 个外围 jakub 技能 |
 | 2026-12-12 | 压缩上下文：13 个技能 22.4k → 18.7k tokens；长清单移入 references；新增 `cost.py` 与冲突裁决表 |
 | 2026-12-11 | 整合为一个包：自建 13 个存 `skills/`，上游 49 个存 `vendors/`；`install.sh --lite/--full` 两档；装完自动重建索引 |

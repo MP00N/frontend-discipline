@@ -48,6 +48,13 @@ flowchart LR
 
 ---
 
+## Let the AI install it
+
+Rather not type commands: copy the whole block from [bootstrap.en.md](bootstrap.en.md) and send it to any agent that can run commands.
+It clones the repo, installs, builds the index, and writes the routing rules into the system prompt.
+
+---
+
 ## Quick start
 
 ```bash
@@ -174,6 +181,8 @@ frontend-discipline/
 ├── README.md                 Simplified Chinese (default)
 ├── README.zh-TW.md           Traditional Chinese
 ├── README.en.md              English
+├── bootstrap.md               installer prompt (copy as-is)
+├── bootstrap.en.md           English version
 ├── LICENSE                   Our own text (MIT)
 │
 ├── skills/                   13 self-authored skills (single copy)
@@ -307,6 +316,7 @@ Fetched 2026-12-06. Upstream keeps moving; this pack does not follow automatical
 
 | Date | Change |
 | --- | --- |
+| 2026-12-16 | Added `bootstrap.md`: send it to an AI and it installs, indexes and wires the system prompt |
 | 2026-12-16 | Added `workflow` (clarify → plan → build → check → deliver); dropped `dual-draft` and 9 peripheral jakub skills |
 | 2026-12-12 | Context cost cut: 22.4k → 18.7k tokens across 13 skills; long lists moved to references; added `cost.py` and a precedence table |
 | 2026-12-11 | Merged into one package: 13 authored skills in `skills/`, 49 upstream in `vendors/`; `install.sh --lite/--full`; index rebuilt on install |
