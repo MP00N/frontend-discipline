@@ -79,9 +79,9 @@ no structural motion problems found.
 
 | | **lite** 精简版 | **full** 完全版 |
 | --- | --- | --- |
-| 体积 | 930 KB | 约 16 MB |
-| 文件数 | 103 | 887 |
-| 技能数 | 13 | 62 |
+| 体积 | 891 KB | 约 15 MB |
+| 文件数 | 98 | 885 |
+| 技能数 | 13 | 53 |
 | 语言 | 中文 | 原语言（英文为主） |
 | 运行时依赖 | 无（python3 可选） | 部分需 node / npx / 浏览器 / API key |
 | 内容性质 | 自建技能，重写的规则 + 可执行脚本 | 自建 + 上游原文件，一字未改 |
@@ -94,14 +94,14 @@ no structural motion problems found.
 
 ## 精简版里有什么
 
-十三个技能，共 103 个文件，全部是自建内容——**不含任何一个上游文件**。
+十三个技能，共 98 个文件，全部是自建内容——**不含任何一个上游文件**。
 
 | 技能 | 管什么 | 分类 |
 | --- | --- | --- |
 | `prompt-enhancer` | 话太短、太糊、有错别字、前后矛盾时，先清理再动手 | 需求 |
 | `coding-standard` | 拆需求、判范围、什么时候问什么时候猜、诚实汇报 | 需求 |
 | `code-guardian` | 写完代码七维自检 + 静态检查，错误沉淀成规则 | 实现 |
-| `dual-draft` | 小产出、高风险时写两稿，逐维打分再合并 | 实现 |
+| `workflow` | 默认流水线：澄清 → 方案 → 实现 → 检查 → 交付 | 流程 |
 | `ui-polish` | 圆角、阴影、命中区、时长表 | 前端 |
 | `ui-a11y-rules` | 无障碍与交互硬规则，二值判断 | 前端 |
 | `web-motion` | 24 个动作 + 时序语法 + 审计脚本 | 前端 |
@@ -136,7 +136,7 @@ no structural motion problems found.
 
 三个值得单独说的：
 
-**`jakub-skills` 最值得装。** 17 个技能里 `better-motion`、`better-typography`、`better-colors`、`better-layout`、`better-accessibility` 正好补齐精简版覆盖不到的层，而且每条给具体数值，不说"应该更好看"。
+**`jakub-skills` 最值得装。** 8 个 better-* 里 `better-motion`、`better-typography`、`better-colors`、`better-layout`、`better-accessibility` 正好补齐精简版覆盖不到的层，而且每条给具体数值，不说"应该更好看"。
 
 **`emil-skills` 是动效权威。** 作者是前 Linear / Vercel 的设计工程师。注意其中 `remove-animations`——**删动效**也是一个技能。
 
@@ -181,7 +181,7 @@ frontend-discipline/
 │   ├── prompt-enhancer/          提示词清理与补全
 │   ├── coding-standard/          拆需求、判范围、诚实汇报
 │   ├── code-guardian/            写完自检 + 静态检查
-│   ├── dual-draft/               两稿对比再合并
+│   ├── workflow/                 默认流水线：五阶段 + 出口条件
 │   ├── ui-polish/                手感：圆角 / 阴影 / 命中区 / 时长
 │   ├── ui-a11y-rules/            无障碍与交互硬规则
 │   ├── web-motion/               动效：24 个动作 + 两个脚本
@@ -193,7 +193,7 @@ frontend-discipline/
 │   └── skill-guard/              防篡改与哈希清单
 │
 ├── vendors/                  10 个上游仓库，49 个技能，原文件
-│   ├── jakub-skills/             17 个技能
+│   ├── jakub-skills/             8 个技能
 │   ├── emil-skills/              21 个技能
 │   ├── uizze/                    5 个技能
 │   ├── diagram-design/           54 类图表
@@ -307,6 +307,7 @@ A：可以，每份文件都标了来源与许可，单独取用不受本仓库�
 
 | 日期 | 变更 |
 | --- | --- |
+| 2026-12-16 | 新增 `workflow`（澄清→方案→实现→检查→交付）；裁掉 `dual-draft` 与 9 个外围 jakub 技能 |
 | 2026-12-12 | 压缩上下文：13 个技能 22.4k → 18.7k tokens；长清单移入 references；新增 `cost.py` 与冲突裁决表 |
 | 2026-12-11 | 整合为一个包：自建 13 个存 `skills/`，上游 49 个存 `vendors/`；`install.sh --lite/--full` 两档；装完自动重建索引 |
 | 2026-12-11 | 精简版收录全部 13 个自建技能（98 文件 / 926 KB）；加图标 |

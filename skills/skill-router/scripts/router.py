@@ -62,6 +62,7 @@ WHEN = {
     "scroll-world": "做滚动运镜（飞行穿越式）落地页，需要 Higgsfield 出图",
     "diagram-design": "出架构 / 流程 / 时序 / ER / 甘特 / Sankey 等 54 类图表",
     "github-readme": "写或重写 GitHub README、加徽章 / 架构图 / 多语言、或审现有 README 结构",
+    "workflow": "任何要动代码 / 改文档 / 交付产品的任务——先走这张表，再按阶段加载别的技能",
     "ai-slop-zh": "文字一眼是 AI 写的、满篇「我记住了 / 比刚才稳 / 心跳漏了一拍」，或要写人话文案",
     "motion-quality": "写或改前端动效实现、动效验收、拖拽/吸附手感问题、CSS-JS 质量体检、静态资源交付策略",
 }

@@ -79,9 +79,9 @@ no structural motion problems found.
 
 | | **lite** | **full** |
 | --- | --- | --- |
-| Size | 930 KB | ~16 MB |
-| Files | 103 | 887 |
-| Skills | 13 | 62 |
+| Size | 891 KB | ~15 MB |
+| Files | 98 | 885 |
+| Skills | 13 | 53 |
 | Language | Chinese | Upstream (mostly English) |
 | Runtime deps | None (python3 optional) | Some need node / npx / browser / API key |
 | Nature | Authored rules + runnable scripts | Authored + upstream, unmodified |
@@ -94,14 +94,14 @@ Both can be installed side by side. **If unsure, start with lite.**
 
 ## What is in lite
 
-Thirteen skills, 103 files, all authored here — **no upstream files at all**.
+Thirteen skills, 98 files, all authored here — **no upstream files at all**.
 
 | Skill | Does | Group |
 | --- | --- | --- |
 | `prompt-enhancer` | Cleans up a prompt that is too short, vague, typo-ridden or self-contradictory | Scoping |
 | `coding-standard` | Decompose, scope, decide what to ask vs assume, report honestly | Scoping |
 | `code-guardian` | Seven-dimension self-review + static checks, mistakes become rules | Build |
-| `dual-draft` | Two blind drafts, scored dimension by dimension, then merged | Build |
+| `workflow` | Default pipeline: clarify → plan → build → check → deliver | Flow |
 | `ui-polish` | Radii, shadows, hit areas, timing table | Frontend |
 | `ui-a11y-rules` | Accessibility and interaction floors, binary checks | Frontend |
 | `web-motion` | 24 moves + timing grammar + audit script | Frontend |
@@ -181,7 +181,7 @@ frontend-discipline/
 │   ├── prompt-enhancer/          prompt cleanup and expansion
 │   ├── coding-standard/          scope, decompose, honest reporting
 │   ├── code-guardian/            self-review + static checks
-│   ├── dual-draft/               two drafts, then merge
+│   ├── workflow/                 five stages with exit conditions
 │   ├── ui-polish/                craft: radii / shadows / hit areas / timing
 │   ├── ui-a11y-rules/            accessibility and interaction floors
 │   ├── web-motion/               motion: 24 moves + two scripts
@@ -193,7 +193,7 @@ frontend-discipline/
 │   └── skill-guard/              tamper evidence and hashes
 │
 ├── vendors/                  10 upstream repos, 49 skills, untouched
-│   ├── jakub-skills/             17 skills
+│   ├── jakub-skills/             8 skills
 │   ├── emil-skills/              21 skills
 │   ├── uizze/                    5 skills
 │   ├── diagram-design/           54 diagram types
@@ -307,6 +307,7 @@ Fetched 2026-12-06. Upstream keeps moving; this pack does not follow automatical
 
 | Date | Change |
 | --- | --- |
+| 2026-12-16 | Added `workflow` (clarify → plan → build → check → deliver); dropped `dual-draft` and 9 peripheral jakub skills |
 | 2026-12-12 | Context cost cut: 22.4k → 18.7k tokens across 13 skills; long lists moved to references; added `cost.py` and a precedence table |
 | 2026-12-11 | Merged into one package: 13 authored skills in `skills/`, 49 upstream in `vendors/`; `install.sh --lite/--full`; index rebuilt on install |
 | 2026-12-11 | Lite now carries all 13 self-authored skills (98 files / 926 KB); added logo |
