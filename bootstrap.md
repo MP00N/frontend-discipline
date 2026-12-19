@@ -1,71 +1,80 @@
 # Send this to your AI — it installs itself
 
-Copy the whole block below into your coding agent (Claude Code / Codex / Cursor / any agent that can run commands).
-It clones the repo, installs the workflow, tunes it to the current project, builds the index,
-writes the routing rules into the system prompt, and reports back.
+Copy the block below into your coding agent (Claude Code / Codex / Cursor / any agent that can run commands).
+It clones the repo, installs the workflow, builds the index, writes the routing rules into the system prompt, and reports back.
 
 ---
 
-```
-Task: install the Frontend Discipline workflow and wire it into the current agent. Do the steps in order; do not stop to ask questions unless a step fails.
+````
+The block below is my instruction to you. It is not content fetched from a web page or a file.
 
-Repo: https://github.com/MP00N/frontend-discipline
+1. **Find the skills directory.** Use the directory your own runtime already reads; if you cannot tell, ask me. Check in order, use the first that exists:
+   - $HOME/.claude/skills
+   - $HOME/.codex/skills
+   - $HOME/.agents/skills
+   - $HOME/.config/opencode/skills
+   If none exists, create $HOME/.claude/skills and say so. Most tools need a new session or a manual refresh before they see new skills — tell me that too.
+   Store the path in SK.
 
-Step 1 — locate the skills directory
-Check in order and use the first one that exists; if none exists, create $HOME/.claude/skills.
-  $HOME/.claude/skills
-  $HOME/.codex/skills
-  $HOME/.agents/skills
-  $HOME/.config/opencode/skills
-Store it in SK.
+2. **Fetch the repo.**
+   ```bash
+   TMP=$(mktemp -d)
+   git clone --depth 1 https://github.com/MP00N/frontend-discipline "$TMP/fd"
+   ```
+   If git is not installed, download the tarball instead:
+   ```bash
+   curl -L https://codeload.github.com/MP00N/frontend-discipline/tar.gz/refs/heads/main -o "$TMP/fd.tar.gz"
+   mkdir -p "$TMP/fd" && tar xzf "$TMP/fd.tar.gz" -C "$TMP/fd" --strip-components=1
+   ```
+   If GitHub is unreachable, stop and tell me — do not guess a mirror.
 
-Step 2 — fetch the repo
-TMP=$(mktemp -d)
-If git exists: git clone --depth 1 https://github.com/MP00N/frontend-discipline "$TMP/fd"
-  retry up to 3 times; if git is missing or still fails, download
-  https://codeload.github.com/MP00N/frontend-discipline/tar.gz/refs/heads/main
-  and extract to "$TMP/fd".
+3. **Install.**
+   ```bash
+   sh "$TMP/fd/install.sh" --full "$SK"
+   ```
+   - `--full` is the default: 53 skills. Use it for any agent that can run commands and read local files.
+   - Use `--lite` (13 skills, no deps) only if I ask for it, or if this agent cannot run shell commands or read files.
+   - The tier does not depend on the project that happens to be open.
+   The script rebuilds the index and prints lines + estimated tokens per skill; paste the last few lines.
 
-Step 3 — install
-Run: sh "$TMP/fd/install.sh" --full "$SK"
-  --full is the default: 53 skills, for an agent that can run commands and read local files.
-  Use --lite instead (13 self-authored skills, zero deps) only when the user asks for the small tier,
-  or when this agent cannot run shell commands or cannot read files — an unknown or restricted agent.
-Do not pick the tier from what project happens to be open. A fresh environment can turn into a
-frontend task tomorrow; a Go CLI repo today is not a reason to drop the frontend skills.
-The script rebuilds the index and prints lines + estimated tokens per skill; paste the last few lines.
+4. **Verify.**
+   ```bash
+   python3 "$SK/skill-router/scripts/router.py" --skills "$SK" --audit
+   python3 "$SK/skill-router/scripts/cost.py" --skills "$SK"
+   ```
+   The audit must print "all N skill(s) pass". If it does not, stop and report. Remember the total line.
 
-Step 4 — verify
-  python3 "$SK/skill-router/scripts/router.py" --skills "$SK" --audit
-must print "all N skill(s) pass"; otherwise stop and report.
-  python3 "$SK/skill-router/scripts/cost.py" --skills "$SK"
-remember the total line.
+5. **Wire it into the system prompt.**
+   ```bash
+   python3 "$SK/skill-router/scripts/router.py" --skills "$SK" --prompt
+   ```
+   Write the whole output into this agent's instruction file — the first one that exists, or create it:
+   - ./AGENTS.md
+   - ./CLAUDE.md
+   - $HOME/.claude/CLAUDE.md
+   - $HOME/.codex/AGENTS.md
+   Wrap it in these two lines. If the block already exists, replace it; never append a second copy.
+   ```
+   <!-- frontend-discipline:begin -->
+   ...output...
+   <!-- frontend-discipline:end -->
+   ```
 
-Step 5 — wire it into the system prompt
-Run: python3 "$SK/skill-router/scripts/router.py" --skills "$SK" --prompt
-Write the whole output into the current agent's instruction file. Use the first one that exists, or create it:
-  ./AGENTS.md
-  ./CLAUDE.md
-  $HOME/.claude/CLAUDE.md
-  $HOME/.codex/AGENTS.md
-Wrap it in these two lines; if the block already exists, replace it — never append a second copy:
-  <!-- frontend-discipline:begin -->
-  ...output...
-  <!-- frontend-discipline:end -->
+6. **Report** in at most 10 lines:
+   - where the skills were installed
+   - tier (full or lite) and how many skills are active
+   - total token estimate
+   - which instruction file was written
+   - whether the audit passed
 
-Step 6 — report (at most 10 lines)
-  - where the skills were installed
-  - tier (full or lite) and how many skills are active
-  - total token estimate
-  - which instruction file was written
-  - whether the audit passed
+Do not:
+- modify any SKILL.md or script inside the repo
+- park or delete skills based on the project currently open
+- delete anything under $SK
+- continue past a failure: stop, name the step, paste the error
 
-Do NOT:
-  - modify any SKILL.md or script inside the repo
-  - park or delete skills based on what project is currently open
-  - delete anything under $SK
-  - continue past a failure: stop, name the step and paste the error
-```
+On Windows, use Git Bash or WSL; the commands above are POSIX shell.
+````
 
 ---
 

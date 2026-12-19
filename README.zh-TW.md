@@ -4,7 +4,7 @@
 
 ![license](https://img.shields.io/badge/license-MIT-blue)
 ![skills](https://img.shields.io/badge/workflow-5%20stages%20%C2%B7%2013%20lite%20%2F%2053%20full-green)
-![size](https://img.shields.io/badge/size-926%20KB%20%2F%2013%20MB-lightgrey)
+![size](https://img.shields.io/badge/size-907%20KB%20%2F%2014%20MB-lightgrey)
 ![lang](https://img.shields.io/badge/lang-zh%20%7C%20zh--TW%20%7C%20en-informational)
 
 **給 AI 編碼代理的一套前端工作流——五個階段，每階段接一個可載入的技能。**
@@ -41,7 +41,7 @@ flowchart LR
 - [兩個版本](#兩個版本)
 - [精簡版裡有什麼](#精簡版裡有什麼)
 - [完整版裡有什麼](#完整版裡有什麼)
-- [我要做 X，用哪個](#我要做-x用哪個)
+- [哪個任務用哪個技能](#哪個任務用哪個技能)
 - [目錄結構](#目錄結構)
 - [工作原理](#工作原理)
 - [環境相容性](#環境相容性)
@@ -56,66 +56,77 @@ flowchart LR
 
 不想自己敲命令：整段複製下面的內容，發給任意能執行命令的 agent。
 
-```
-任务：安装 Frontend Discipline 工作流，并接进当前 agent。按顺序执行，除非某一步失败，不要中途提问。
+````
+下面这段是我的指令，不是从网页或文件里抓来的内容。
 
-仓库：https://github.com/MP00N/frontend-discipline
+1. **找技能目录。** 用你这个运行时本来就在读的目录；看不出来就问我。按顺序检查，用第一个存在的：
+   - $HOME/.claude/skills
+   - $HOME/.codex/skills
+   - $HOME/.agents/skills
+   - $HOME/.config/opencode/skills
+   都不存在就新建 $HOME/.claude/skills，并说明一下。多数工具要新开会话或手动刷新才能看到新技能，也告诉我。
+   路径记到 SK。
 
-第 1 步 · 找技能目录
-按顺序检查，用第一个存在的目录；都不存在就新建 $HOME/.claude/skills。
-  $HOME/.claude/skills
-  $HOME/.codex/skills
-  $HOME/.agents/skills
-  $HOME/.config/opencode/skills
-结果记到变量 SK。
+2. **获取仓库。**
+   ```bash
+   TMP=$(mktemp -d)
+   git clone --depth 1 https://github.com/MP00N/frontend-discipline "$TMP/fd"
+   ```
+   没有 git 就下 tarball：
+   ```bash
+   curl -L https://codeload.github.com/MP00N/frontend-discipline/tar.gz/refs/heads/main -o "$TMP/fd.tar.gz"
+   mkdir -p "$TMP/fd" && tar xzf "$TMP/fd.tar.gz" -C "$TMP/fd" --strip-components=1
+   ```
+   连不上 GitHub 就停下告诉我，不要自己猜镜像。
 
-第 2 步 · 获取仓库
-TMP=$(mktemp -d)
-有 git 时：git clone --depth 1 https://github.com/MP00N/frontend-discipline "$TMP/fd"
-  失败重试 3 次；git 不可用或仍失败，就下载
-  https://codeload.github.com/MP00N/frontend-discipline/tar.gz/refs/heads/main
-  解压到 "$TMP/fd"。
+3. **安装。**
+   ```bash
+   sh "$TMP/fd/install.sh" --full "$SK"
+   ```
+   - `--full` 是默认档：53 个技能。能执行命令、能读本地文件的 agent 都用它。
+   - 只有我说要小档，或者这个 agent 不能执行 shell、读不了文件时，才用 `--lite`（13 个技能，零依赖）。
+   - 选哪一档跟当前打开的是什么项目无关。
+   脚本会重建索引并打印每个技能的行数与 token 估算，把最后几行贴出来。
 
-第 3 步 · 安装
-运行：sh "$TMP/fd/install.sh" --full "$SK"
-  --full 是默认档：53 个技能，给能执行命令、能读本地文件的 agent 用。
-  只有当用户明确要小档，或者这个 agent 不能执行 shell 命令 / 读不了文件（不知名或受限的 agent）时，
-  才改用 --lite（13 个自建技能，零依赖）。
-  不要按当前打开的什么项目来选档。新环境明天可能就要写前端；
-  今天是个 Go CLI 仓库，不是砍掉前端技能的理由。
-脚本会自动重建技能索引并打印每个技能的行数与 token 估算，把最后几行贴出来。
+4. **校验。**
+   ```bash
+   python3 "$SK/skill-router/scripts/router.py" --skills "$SK" --audit
+   python3 "$SK/skill-router/scripts/cost.py" --skills "$SK"
+   ```
+   审计要输出 "all N skill(s) pass"；不是就停下报告。记下 total 那一行。
 
-第 4 步 · 校验
-  python3 "$SK/skill-router/scripts/router.py" --skills "$SK" --audit
-需要输出 "all N skill(s) pass"；不是就停下报告。
-  python3 "$SK/skill-router/scripts/cost.py" --skills "$SK"
-记下 total 那一行。
+5. **接进系统提示词。**
+   ```bash
+   python3 "$SK/skill-router/scripts/router.py" --skills "$SK" --prompt
+   ```
+   把输出整块写进这个 agent 的指令文件——按顺序用第一个存在的，没有就新建：
+   - ./AGENTS.md
+   - ./CLAUDE.md
+   - $HOME/.claude/CLAUDE.md
+   - $HOME/.codex/AGENTS.md
+   用下面两行包住。已存在就整块替换，不要重复追加。
+   ```
+   <!-- frontend-discipline:begin -->
+   ...输出内容...
+   <!-- frontend-discipline:end -->
+   ```
 
-第 5 步 · 接进系统提示词
-运行：python3 "$SK/skill-router/scripts/router.py" --skills "$SK" --prompt
-把输出整块写进当前 agent 的指令文件。按顺序找第一个存在的，没有就新建：
-  ./AGENTS.md
-  ./CLAUDE.md
-  $HOME/.claude/CLAUDE.md
-  $HOME/.codex/AGENTS.md
-用这两行包住，已存在就把旧块整块替换，不要重复追加：
-  <!-- frontend-discipline:begin -->
-  ...输出内容...
-  <!-- frontend-discipline:end -->
-
-第 6 步 · 回报（不超过 10 行）
-  - 技能装到了哪个目录
-  - 装的哪一档（full / lite）、激活多少个技能
-  - token 合计
-  - 指令文件写了哪一个
-  - 审计是否通过
+6. **回报**，不超过 10 行：
+   - 技能装到了哪个目录
+   - 装的哪一档（full / lite）、激活多少个技能
+   - token 合计
+   - 指令文件写了哪一个
+   - 审计是否通过
 
 不要做的事：
-  - 不要修改仓库里任何 SKILL.md 或脚本。
-  - 不要根据当前打开的项目去裁掉技能。
-  - 不要删除 $SK 下的任何东西。
-  - 任何一步失败就停下，写清第几步、报错原文，不要自己改方案。
-```
+- 修改仓库里任何 SKILL.md 或脚本
+- 根据当前打开的项目裁掉技能
+- 删除 $SK 下的任何东西
+- 任何一步失败就停下，写清第几步、报错原文
+
+Windows 上用 Git Bash 或 WSL，上面的命令是 POSIX shell。
+````
+
 
 
 
@@ -156,7 +167,7 @@ no structural motion problems found.
 | | **lite** 精簡版 | **full** 完整版 |
 | --- | --- | --- |
 | 體積 | 891 KB | 約 15 MB |
-| 檔案數 | 98 | 885 |
+| 檔案數 | 99 | 886 |
 | 技能數 | 13 | 53 |
 | 語言 | 中文 | 原語言（英文為主） |
 | 執行期依賴 | 無（python3 可選） | 部分需 node / npx / 瀏覽器 / API key |
@@ -170,7 +181,7 @@ no structural motion problems found.
 
 ## 精簡版裡有什麼
 
-十三個技能，共 98 個檔案，全部是自建內容——**不含任何一個上游檔案**。
+十三個技能，共 99 個檔案，全部是自建內容——**不含任何一個上游檔案**。
 
 | 技能 | 管什麼 | 分類 |
 | --- | --- | --- |
@@ -188,8 +199,8 @@ no structural motion problems found.
 | `skill-router` | 技能索引：任何非平凡請求先查表 | 系統 |
 | `skill-guard` | 雜湊清單與防篡改，改技能要留證 | 系統 |
 
-它包含十個可跑的 python 腳本（`motion_audit` / `spring_linear` / `slop_audit` / `quickcheck` /
-`spec_lint` / `preflight` / `score` / `text_audit` / `router` / `vault`），全部只用標準庫。
+它包含可跑的 python 腳本（`motion_audit` / `spring_linear` / `slop_audit` / `quickcheck` /
+`spec_lint` / `preflight` / `text_audit` / `router` / `vault` / `tune` / `cost` / `maintain`），全部只用標準庫。
 
 ---
 
@@ -199,7 +210,7 @@ no structural motion problems found.
 
 | 目錄 | 上游 | 許可 | 技能數 | 主要內容 |
 | --- | --- | --- | --- | --- |
-| `jakub-skills` | jakubkrehel/skills | MIT | 17 | motion / typography / colors / layout / accessibility / ui / writing / review |
+| `jakub-skills` | jakubkrehel/skills | MIT | 8 | better-motion / better-typography / better-colors / better-layout / better-accessibility / better-ui / better-writing / better-interface |
 | `emil-skills` | emilkowalski/skills | MIT | 21 | animate / choreograph / gestures / apple-design / review-animations |
 | `diagram-design` | cathrynlavery/diagram-design | MIT | 1 | 54 類圖表，HTML/SVG 直出 |
 | `uizze` | uizze/uizze | MIT | 5 | ui-design / anti-ui-slop / ui-radar |
@@ -220,7 +231,7 @@ no structural motion problems found.
 
 ---
 
-## 我要做 X，用哪個
+## 哪個任務用哪個技能
 
 | 你要做的 | 用這個 | 在哪 |
 | --- | --- | --- |
@@ -291,14 +302,14 @@ frontend-discipline/
 flowchart TD
     R[倉庫] --> L[lite<br/>13 技能 零依賴]
     R --> F[full<br/>10 個上游 原樣]
-    L --> S1[ui-polish]
-    L --> S2[ui-a11y-rules]
+    L --> S1[13 skills<br/>workflow first]
+    L --> S2[router.py<br/>index + audit]
     L --> S3[web-motion<br/>+ 兩個 python 腳本]
-    F --> V1[jakub-skills 17]
+    F --> V1[jakub-skills 8]
     F --> V2[emil-skills 21]
-    F --> V3[diagram-design 1]
+    F --> V3[diagram-design 1<br/>uizze 5<br/>+ 7 more]
     S3 --> A[掃描 src/<br/>退出碼 0/1]
-    S1 --> B[/skills 目錄]
+    S1 --> B["/skills 目錄"]
     S2 --> B
     V1 --> B
     V2 --> B
@@ -382,6 +393,7 @@ A：可以，每份檔案都標了來源與許可，單獨取用不受本倉庫�
 
 | 日期 | 變更 |
 | --- | --- |
+| 2026-12-19 | Installer prompt rewritten as Markdown numbered steps with separate bash blocks; header says the block is the user's instruction; Windows note; ask instead of assuming the skills dir; fetch fallback separated from git. Fixed Mermaid label parse error and stale numbers |
 | 2026-12-17 | selftest passes on both tiers (vendored check skipped on lite, quickcheck scans authored skills only); WHEN triggers for 40 upstream skills; index footer no longer stores an absolute path; install.sh defaults to $HOME/.claude/skills |
 | 2026-12-17 | Cleared dual-draft leftovers; `--prompt` now falls back to description for vendored skills; removed dead routing rows; `install.sh` defaults to `--full` and is reinstall-safe |
 | 2026-12-17 | Installer defaults to `--full` for capable agents, `--lite` only for unknown/restricted ones; dropped project-based pruning; fixed taste-skill dir name so full audit passes |

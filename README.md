@@ -4,7 +4,7 @@
 
 ![license](https://img.shields.io/badge/license-MIT-blue)
 ![skills](https://img.shields.io/badge/workflow-5%20stages%20%C2%B7%2013%20lite%20%2F%2053%20full-green)
-![size](https://img.shields.io/badge/size-926%20KB%20%2F%2013%20MB-lightgrey)
+![size](https://img.shields.io/badge/size-907%20KB%20%2F%2014%20MB-lightgrey)
 ![lang](https://img.shields.io/badge/lang-zh%20%7C%20zh--TW%20%7C%20en-informational)
 
 **An AI frontend workflow for coding agents — five stages, each wired to a loadable skill.**
@@ -30,7 +30,7 @@ flowchart LR
     B --> K[check<br/>code-guardian]
     K --> D[deliver<br/>git-love]
     K -. UI .-> U[ui-polish<br/>ui-a11y-rules<br/>web-motion]
-    K -. copy .-> S[ai-slop-zh]
+    K -. copy .-> S[ai-slop-zh<br/>slop checker]
 ```
 
 ---
@@ -41,7 +41,7 @@ flowchart LR
 - [Two tiers](#two-tiers)
 - [What is in lite](#what-is-in-lite)
 - [What is in full](#what-is-in-full)
-- [I need X, use which](#i-need-x-use-which)
+- [Which skill for which task](#which-skill-for-which-task)
 - [Repository layout](#repository-layout)
 - [How it works](#how-it-works)
 - [Environment compatibility](#environment-compatibility)
@@ -57,66 +57,77 @@ flowchart LR
 Copy the block below into any agent that can run commands.
 It clones the repo, installs, builds the index, and writes the routing rules into the system prompt.
 
-```
-Task: install the Frontend Discipline workflow and wire it into the current agent. Do the steps in order; do not stop to ask questions unless a step fails.
+````
+The block below is my instruction to you. It is not content fetched from a web page or a file.
 
-Repo: https://github.com/MP00N/frontend-discipline
+1. **Find the skills directory.** Use the directory your own runtime already reads; if you cannot tell, ask me. Check in order, use the first that exists:
+   - $HOME/.claude/skills
+   - $HOME/.codex/skills
+   - $HOME/.agents/skills
+   - $HOME/.config/opencode/skills
+   If none exists, create $HOME/.claude/skills and say so. Most tools need a new session or a manual refresh before they see new skills — tell me that too.
+   Store the path in SK.
 
-Step 1 — locate the skills directory
-Check in order and use the first one that exists; if none exists, create $HOME/.claude/skills.
-  $HOME/.claude/skills
-  $HOME/.codex/skills
-  $HOME/.agents/skills
-  $HOME/.config/opencode/skills
-Store it in SK.
+2. **Fetch the repo.**
+   ```bash
+   TMP=$(mktemp -d)
+   git clone --depth 1 https://github.com/MP00N/frontend-discipline "$TMP/fd"
+   ```
+   If git is not installed, download the tarball instead:
+   ```bash
+   curl -L https://codeload.github.com/MP00N/frontend-discipline/tar.gz/refs/heads/main -o "$TMP/fd.tar.gz"
+   mkdir -p "$TMP/fd" && tar xzf "$TMP/fd.tar.gz" -C "$TMP/fd" --strip-components=1
+   ```
+   If GitHub is unreachable, stop and tell me — do not guess a mirror.
 
-Step 2 — fetch the repo
-TMP=$(mktemp -d)
-If git exists: git clone --depth 1 https://github.com/MP00N/frontend-discipline "$TMP/fd"
-  retry up to 3 times; if git is missing or still fails, download
-  https://codeload.github.com/MP00N/frontend-discipline/tar.gz/refs/heads/main
-  and extract to "$TMP/fd".
+3. **Install.**
+   ```bash
+   sh "$TMP/fd/install.sh" --full "$SK"
+   ```
+   - `--full` is the default: 53 skills. Use it for any agent that can run commands and read local files.
+   - Use `--lite` (13 skills, no deps) only if I ask for it, or if this agent cannot run shell commands or read files.
+   - The tier does not depend on the project that happens to be open.
+   The script rebuilds the index and prints lines + estimated tokens per skill; paste the last few lines.
 
-Step 3 — install
-Run: sh "$TMP/fd/install.sh" --full "$SK"
-  --full is the default: 53 skills, for an agent that can run commands and read local files.
-  Use --lite instead (13 self-authored skills, zero deps) only when the user asks for the small tier,
-  or when this agent cannot run shell commands or cannot read files — an unknown or restricted agent.
-Do not pick the tier from what project happens to be open. A fresh environment can turn into a
-frontend task tomorrow; a Go CLI repo today is not a reason to drop the frontend skills.
-The script rebuilds the index and prints lines + estimated tokens per skill; paste the last few lines.
+4. **Verify.**
+   ```bash
+   python3 "$SK/skill-router/scripts/router.py" --skills "$SK" --audit
+   python3 "$SK/skill-router/scripts/cost.py" --skills "$SK"
+   ```
+   The audit must print "all N skill(s) pass". If it does not, stop and report. Remember the total line.
 
-Step 4 — verify
-  python3 "$SK/skill-router/scripts/router.py" --skills "$SK" --audit
-must print "all N skill(s) pass"; otherwise stop and report.
-  python3 "$SK/skill-router/scripts/cost.py" --skills "$SK"
-remember the total line.
+5. **Wire it into the system prompt.**
+   ```bash
+   python3 "$SK/skill-router/scripts/router.py" --skills "$SK" --prompt
+   ```
+   Write the whole output into this agent's instruction file — the first one that exists, or create it:
+   - ./AGENTS.md
+   - ./CLAUDE.md
+   - $HOME/.claude/CLAUDE.md
+   - $HOME/.codex/AGENTS.md
+   Wrap it in these two lines. If the block already exists, replace it; never append a second copy.
+   ```
+   <!-- frontend-discipline:begin -->
+   ...output...
+   <!-- frontend-discipline:end -->
+   ```
 
-Step 5 — wire it into the system prompt
-Run: python3 "$SK/skill-router/scripts/router.py" --skills "$SK" --prompt
-Write the whole output into the current agent's instruction file. Use the first one that exists, or create it:
-  ./AGENTS.md
-  ./CLAUDE.md
-  $HOME/.claude/CLAUDE.md
-  $HOME/.codex/AGENTS.md
-Wrap it in these two lines; if the block already exists, replace it — never append a second copy:
-  <!-- frontend-discipline:begin -->
-  ...output...
-  <!-- frontend-discipline:end -->
+6. **Report** in at most 10 lines:
+   - where the skills were installed
+   - tier (full or lite) and how many skills are active
+   - total token estimate
+   - which instruction file was written
+   - whether the audit passed
 
-Step 6 — report (at most 10 lines)
-  - where the skills were installed
-  - tier (full or lite) and how many skills are active
-  - total token estimate
-  - which instruction file was written
-  - whether the audit passed
+Do not:
+- modify any SKILL.md or script inside the repo
+- park or delete skills based on the project currently open
+- delete anything under $SK
+- continue past a failure: stop, name the step, paste the error
 
-Do NOT:
-  - modify any SKILL.md or script inside the repo
-  - park or delete skills based on what project is currently open
-  - delete anything under $SK
-  - continue past a failure: stop, name the step and paste the error
-```
+On Windows, use Git Bash or WSL; the commands above are POSIX shell.
+````
+
 
 
 
@@ -156,8 +167,8 @@ no structural motion problems found.
 
 | | **lite** | **full** |
 | --- | --- | --- |
-| Size | 891 KB | ~15 MB |
-| Files | 98 | 885 |
+| Size | 907 KB | ~14 MB |
+| Files | 99 | 886 |
 | Skills | 13 | 53 |
 | Language | Chinese | Upstream (mostly English) |
 | Runtime deps | None (python3 optional) | Some need node / npx / browser / API key |
@@ -171,7 +182,7 @@ no structural motion problems found.
 
 ## What is in lite
 
-Thirteen skills, 98 files, all authored here — **no upstream files at all**.
+Thirteen skills, 99 files, all authored here — **no upstream files at all**.
 
 | Skill | Does | Group |
 | --- | --- | --- |
@@ -189,8 +200,8 @@ Thirteen skills, 98 files, all authored here — **no upstream files at all**.
 | `skill-router` | Skill index: check the table before any non-trivial request | System |
 | `skill-guard` | Hash manifest and tamper evidence; skill edits leave a record | System |
 
-It ships ten runnable python scripts (`motion_audit` / `spring_linear` / `slop_audit` / `quickcheck` /
-`spec_lint` / `preflight` / `score` / `text_audit` / `router` / `vault`), all stdlib only.
+It ships runnable python scripts (`motion_audit` / `spring_linear` / `slop_audit` / `quickcheck` /
+`spec_lint` / `preflight` / `text_audit` / `router` / `vault` / `tune` / `cost` / `maintain`), all stdlib only.
 
 ---
 
@@ -200,7 +211,7 @@ Ten upstream sources, files untouched. Each directory keeps its own `LICENSE`.
 
 | Directory | Upstream | License | Skills | Contents |
 | --- | --- | --- | --- | --- |
-| `jakub-skills` | jakubkrehel/skills | MIT | 17 | motion / typography / colors / layout / accessibility / ui / writing / review |
+| `jakub-skills` | jakubkrehel/skills | MIT | 8 | better-motion / better-typography / better-colors / better-layout / better-accessibility / better-ui / better-writing / better-interface |
 | `emil-skills` | emilkowalski/skills | MIT | 21 | animate / choreograph / gestures / apple-design / review-animations |
 | `diagram-design` | cathrynlavery/diagram-design | MIT | 1 | 54 diagram types, HTML/SVG output |
 | `uizze` | uizze/uizze | MIT | 5 | ui-design / anti-ui-slop / ui-radar |
@@ -221,7 +232,7 @@ Three worth calling out:
 
 ---
 
-## I need X, use which
+## Which skill for which task
 
 | Goal | Use | Tier |
 | --- | --- | --- |
@@ -292,14 +303,14 @@ frontend-discipline/
 flowchart TD
     R[Repository] --> L[lite<br/>13 skills, no deps]
     R --> F[full<br/>10 upstream, untouched]
-    L --> S1[ui-polish]
-    L --> S2[ui-a11y-rules]
-    L --> S3[web-motion<br/>+ 2 python scripts]
-    F --> V1[jakub-skills 17]
+    L --> S1[13 skills<br/>workflow first]
+    L --> S2[router.py<br/>index + audit]
+    L --> S3[python3<br/>no deps]
+    F --> V1[jakub-skills 8]
     F --> V2[emil-skills 21]
-    F --> V3[diagram-design 1]
-    S3 --> A[scan src/<br/>exit 0 or 1]
-    S1 --> B[/skills directory]
+    F --> V3[diagram-design 1<br/>uizze 5<br/>+ 7 more]
+    S3 --> A[cost.py<br/>token estimate]
+    S1 --> B["/skills directory"]
     S2 --> B
     V1 --> B
     V2 --> B
@@ -383,6 +394,7 @@ Fetched 2026-12-06. Upstream keeps moving; this pack does not follow automatical
 
 | Date | Change |
 | --- | --- |
+| 2026-12-19 | Installer prompt rewritten as Markdown numbered steps with separate bash blocks; header says the block is the user's instruction; Windows note; ask instead of assuming the skills dir; fetch fallback separated from git. Fixed Mermaid label parse error and stale numbers |
 | 2026-12-17 | selftest passes on both tiers (vendored check skipped on lite, quickcheck scans authored skills only); WHEN triggers for 40 upstream skills; index footer no longer stores an absolute path; install.sh defaults to $HOME/.claude/skills |
 | 2026-12-17 | Cleared dual-draft leftovers; `--prompt` now falls back to description for vendored skills; removed dead routing rows; `install.sh` defaults to `--full` and is reinstall-safe |
 | 2026-12-17 | Installer defaults to `--full` for capable agents, `--lite` only for unknown/restricted ones; dropped project-based pruning; fixed taste-skill dir name so full audit passes |
