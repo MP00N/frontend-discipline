@@ -307,6 +307,10 @@ def main():
     parser.add_argument("--fail-under", type=int, default=None)
     args = parser.parse_args()
 
+    if not os.path.isdir(args.dir):
+        print("no such directory: %s" % args.dir, file=sys.stderr)
+        return 2
+
     report = analyze(args.dir)
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))

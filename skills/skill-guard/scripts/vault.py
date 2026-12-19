@@ -425,15 +425,21 @@ def cmd_restore(args):
 
     wanted = args.paths or sorted(tracked)
     restored, failed = [], []
+    base = os.path.abspath(args.skills)
     for rel in wanted:
         if rel not in tracked:
             failed.append((rel, "not in the manifest"))
+            continue
+        # A manifest entry is data, not a path you can trust. `../` in a tampered manifest
+        # would write outside the skills root - the one place restore must never reach.
+        dst = os.path.abspath(os.path.join(base, rel))
+        if os.path.commonpath([base, dst]) != base or dst == base:
+            failed.append((rel, "path escapes the skills root"))
             continue
         src = os.path.join(root, rel)
         if not os.path.isfile(src):
             failed.append((rel, "not in the mirror"))
             continue
-        dst = os.path.join(args.skills, rel)
         try:
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             shutil.copy2(src, dst)

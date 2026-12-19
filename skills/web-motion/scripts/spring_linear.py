@@ -53,13 +53,33 @@ def main(argv):
         k, c, m = PRESETS[args[0]]
         rest = args[1:]
     else:
-        nums = [float(a) for a in args[:3]]
+        try:
+            nums = [float(a) for a in args[:3]]
+        except ValueError:
+            print("spring_linear: numbers expected, got %r" % " ".join(args[:3]), file=sys.stderr)
+            return 2
         nums += [1.0] * (3 - len(nums))
         k, c, m = nums
         rest = args[3:]
 
-    steps = int(rest[1]) if len(rest) > 1 else 24
-    dur_s = float(rest[0]) / 1000 if rest else settle_time(k, c, m)
+    if k <= 0 or c < 0 or m <= 0:
+        print("spring_linear: need stiffness > 0, damping >= 0, mass > 0 (got %g %g %g)"
+              % (k, c, m), file=sys.stderr)
+        return 2
+
+    try:
+        steps = int(rest[1]) if len(rest) > 1 else 24
+        dur_ms = float(rest[0]) if rest else None
+    except ValueError:
+        print("spring_linear: duration/steps must be numbers, got %r" % " ".join(rest), file=sys.stderr)
+        return 2
+    if steps < 1 or steps > 1000:
+        print("spring_linear: steps must be 1..1000 (got %d)" % steps, file=sys.stderr)
+        return 2
+    if dur_ms is not None and dur_ms <= 0:
+        print("spring_linear: duration must be > 0 ms (got %g)" % dur_ms, file=sys.stderr)
+        return 2
+    dur_s = dur_ms / 1000 if dur_ms is not None else settle_time(k, c, m)
 
     zeta = c / (2 * math.sqrt(k * m))
     if zeta >= 1:

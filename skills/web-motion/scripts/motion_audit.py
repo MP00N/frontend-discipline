@@ -144,6 +144,12 @@ def main(argv):
         print("usage: motion_audit.py <file-or-dir> [...]")
         return 2
 
+    missing = [a for a in argv[1:] if not os.path.exists(a)]
+    if missing:
+        for a in missing:
+            print("no such path: %s" % a, file=sys.stderr)
+        return 2
+
     findings = []
     files = list(iter_files(argv[1:]))
     for path in files:

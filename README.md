@@ -346,7 +346,7 @@ Vendored skills carry a `.vendored` marker (JSON: source, path, license, fetch d
 | `motion_audit.py` on a clean sample | ✅ Verified | 0 ERROR, exit 0 |
 | `spring_linear.py` defaults | ✅ Verified | ζ=0.727, 3.6% overshoot |
 | `install.sh` into an empty dir | ✅ Verified | 53 `SKILL.md` files installed |
-| All three lite skills load | ✅ Verified | Returned full text when invoked |
+| All 13 lite skills load | ✅ Verified | Returned full text when invoked |
 | Real-device jank / Safari quirks | ❌ Unverified | No device |
 | `scroll-world` end to end | ❌ Unverified | No Higgsfield account |
 | `diagram-design` PNG/PDF export | ❌ Unverified | No playwright / inkscape |

@@ -19,7 +19,13 @@ def estimate(text):
     return int(cjk * 1.1 + other / 4)
 
 
+ONDEMAND_DIRS = ("references", "ledger", "modules", "fixtures", "probe")
+SKIP_DIRS = {"scripts", "__pycache__", "state", ".vault"}
+
+
 def skill_rows(root):
+    if not os.path.isdir(root):
+        return None
     rows = []
     for name in sorted(os.listdir(root)):
         path = os.path.join(root, name, "SKILL.md")
@@ -30,15 +36,18 @@ def skill_rows(root):
         except OSError:
             continue
         refs = 0
-        refdir = os.path.join(root, name, "references")
-        if os.path.isdir(refdir):
-            for entry in sorted(os.listdir(refdir)):
-                p = os.path.join(refdir, entry)
-                if os.path.isfile(p):
-                    try:
-                        refs += estimate(open(p, encoding="utf-8").read())
-                    except OSError:
-                        pass
+        # every on-demand file in the skill, not just references/: ledger, modules,
+        # fixtures and probe all load when the skill asks for them
+        for dirpath, dirnames, filenames in os.walk(os.path.join(root, name)):
+            dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
+            for fn in filenames:
+                p = os.path.join(dirpath, fn)
+                if p == path or not fn.endswith((".md", ".json", ".txt")):
+                    continue
+                try:
+                    refs += estimate(open(p, encoding="utf-8", errors="ignore").read())
+                except OSError:
+                    pass
         rows.append({
             "skill": name,
             "lines": text.count("\n") + 1,
@@ -56,6 +65,12 @@ def main(argv=None):
     args = ap.parse_args(argv)
 
     rows = skill_rows(args.skills)
+    if rows is None:
+        print("no such skills directory: %s" % args.skills, file=sys.stderr)
+        return 2
+    if not rows:
+        print("no skills found under %s" % args.skills, file=sys.stderr)
+        return 2
     if args.json:
         print(json.dumps(rows, ensure_ascii=False))
         return 0

@@ -4,7 +4,7 @@
 #   sh install.sh [--full|--lite] [目标目录]      默认 --full，目标 $HOME/.claude/skills
 #
 #   --full   默认：skills/ 13 个自建 + vendors/ 40 个上游 = 53 个技能
-#   --lite   只装 skills/：13 个自建技能，98 文件，零第三方依赖（受限环境用）
+#   --lite   只装 skills/：13 个自建技能，100 文件，零第三方依赖（受限环境用）
 #
 # 装完会自动重建技能索引（skill-router），这样 agent 才知道有哪些技能可用。
 set -e
@@ -34,7 +34,11 @@ S=$HERE/skills
 V=$HERE/vendors
 say() { printf '  %s\n' "$1"; }
 
-mkdir -p "$DEST"
+if [ -e "$DEST" ] && [ ! -d "$DEST" ]; then
+  echo "目标不是目录：$DEST" >&2
+  exit 2
+fi
+mkdir -p "$DEST" || exit 2
 
 # 幂等拷贝：覆盖同名目录但不往里面再套一层（重复 install 不会变成 x/x/x）
 copydir() {
@@ -51,6 +55,10 @@ say "ui-polish ui-a11y-rules web-motion motion-quality ai-slop-zh"
 say "git-love github-readme skill-router skill-guard"
 
 if [ "$MODE" = full ]; then
+  if [ ! -d "$V" ]; then
+    echo "找不到 vendors/（$V）。用 git clone 拿完整仓库，或改用 --lite。" >&2
+    exit 2
+  fi
   echo "▸ 上游技能（40 个）"
 
   for name in scroll-world diagram-design video-shotcraft; do

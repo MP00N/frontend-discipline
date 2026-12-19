@@ -114,6 +114,12 @@ def build_fixtures(root):
           "# Title\n\n- [gone](#nope)\n- [ok](#title)\n")
     write(os.path.join(root, "table_bad.md"),
           "# T\n\n| a | b |\n| --- | --- |\n| 1 | 2 | 3 |\n")
+    write(os.path.join(root, "dup_heading.md"),
+          "# Same\n\n## Same\n\n- [b](#same-1)\n")
+    write(os.path.join(root, "table_pipe_code.md"),
+          "# T\n\n| a | b |\n| --- | --- |\n| `x | y` | z |\n")
+    write(os.path.join(root, "fence_table.md"),
+          "# T\n\n```\n| a | b |\n| --- | --- |\n| 1 | 2 | 3 |\n```\n")
     write(os.path.join(root, "prose.md"),  # quickcheck:ignore — fixture, not a real marker
           "# Title\n\n- " + "TO" + "DO: quoted as an example\n")
     write(os.path.join(root, "clean.txt"), "这是一段干净的中文。\n")
@@ -218,6 +224,35 @@ def build_cases(tmp):
         [MD_CHECK, fx + "/dead_anchor.md"], 1, "dead-anchor")
     add("md_check", "table row with extra cell is flagged",
         [MD_CHECK, fx + "/table_bad.md"], 1, "table-cols")
+    add("md_check", "missing path is an error, not a clean scan",
+        [MD_CHECK, fx + "/nope.md"], 2, "no such path")
+    add("md_check", "duplicate heading anchors follow GitHub numbering",
+        [MD_CHECK, fx + "/dup_heading.md"], 0, "0 finding")
+    add("md_check", "pipe inside inline code is not a column",
+        [MD_CHECK, fx + "/table_pipe_code.md"], 0, "0 finding")
+    add("md_check", "table inside a fence is ignored",
+        [MD_CHECK, fx + "/fence_table.md"], 0, "0 finding")
+
+    add("slop", "missing path is an error",
+        [SLOP, fx + "/nope.txt"], 2, "no such path")
+    add("motion", "missing path is an error",
+        [MOTION_AUDIT, fx + "/nope.css"], 2, "no such path")
+    add("cost", "missing skills dir is an error",
+        [COST, "--skills", fx + "/nope"], 2, "no such skills")
+    add("quickcheck", "unknown --only rule id is an error",
+        [QUICKCHECK, "--only", "bogus", fx + "/clean.py"], 2, "unknown rule id")
+    add("spring", "non-numeric arg is rejected",
+        [SPRING, "ui", "abc"], 2, "must be numbers")
+    add("spring", "zero duration is rejected",
+        [SPRING, "ui", "0"], 2, "duration must be > 0")
+    add("spring", "negative stiffness is rejected",
+        [SPRING, "-1"], 2, "stiffness > 0")
+    add("spring", "zero mass is rejected",
+        [SPRING, "400", "40", "0"], 2, "mass > 0")
+    add("spring", "zero steps is rejected",
+        [SPRING, "pop", "300", "0"], 2, "steps must be")
+    add("router", "two commands at once is rejected",
+        [ROUTER, "--skills", SKILLS, "--audit", "--list"], 2, "pick one command")
 
     # ---- vendored ---------------------------------------------------
     # lite 档不带 vendors/：缺文件时跳过，不把「没装」当成「坏了」。

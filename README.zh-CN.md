@@ -346,7 +346,7 @@ flowchart TD
 | `motion_audit.py` 对好样例 | ✅ 已验证 | 0 ERROR，退出码 0 |
 | `spring_linear.py` 默认参数 | ✅ 已验证 | ζ=0.727，过冲 3.6% |
 | `install.sh` 装到空目录 | ✅ 已验证 | 得到 53 个 `SKILL.md` |
-| 三个 lite 技能可被加载 | ✅ 已验证 | 实际调用返回全文 |
+| 13 个 lite 技能可被加载 | ✅ 已验证 | 实际调用返回全文 |
 | 真机掉帧 / Safari 差异 | ❌ 未验证 | 无设备 |
 | `scroll-world` 端到端出片 | ❌ 未验证 | 无 Higgsfield 账号 |
 | `diagram-design` PNG/PDF 导出 | ❌ 未验证 | 无 playwright / inkscape |

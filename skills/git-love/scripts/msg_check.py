@@ -71,8 +71,12 @@ def main():
     args = parser.parse_args()
 
     if args.file:
-        with open(args.file, encoding="utf-8", errors="replace") as fh:
-            text = fh.read()
+        try:
+            with open(args.file, encoding="utf-8", errors="replace") as fh:
+                text = fh.read()
+        except OSError as exc:
+            print("cannot read %s: %s" % (args.file, exc), file=sys.stderr)
+            return 2
     elif args.message:
         text = args.message
     else:

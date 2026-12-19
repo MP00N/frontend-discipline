@@ -31,6 +31,11 @@ def git(cwd, *args):
 def inspect(path, commit_intent=False):
     out = {"dir": os.path.abspath(path), "checks": {}, "notes": [], "suggest": []}
 
+    if not os.path.isdir(path):
+        out["verdict"] = "NO_DIR"
+        out["notes"].append("no such directory: %s" % path)
+        return out, 2
+
     if subprocess.run(["sh", "-c", "command -v git"], capture_output=True).returncode != 0:
         out["verdict"] = "NO_GIT"
         out["notes"].append("git is not on PATH; report that instead of claiming any commit happened")

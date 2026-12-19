@@ -21,7 +21,7 @@ import re
 import sys
 
 EXTS = {".md", ".markdown"}
-SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", "dist", "build"}
+SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", "dist", "build", ".vault"}
 
 FENCE = re.compile(r"^(\s*)(`{3,}|~{3,})(.*)$")
 HEADING = re.compile(r"^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$")
@@ -43,7 +43,7 @@ def slugify(text):
 
 def scan(path):
     try:
-        with open(path, encoding="utf-8") as fh:
+        with open(path, encoding="utf-8", errors="ignore") as fh:
             lines = fh.read().split("\n")
     except OSError:
         return []
@@ -52,8 +52,10 @@ def scan(path):
     anchors = set()
     in_fence = None  # (char, count, lang, start_line)
 
-    # pass 1: collect headings (the TOC sits above the headings it points at)
+    # pass 1: collect headings (the TOC sits above the headings it points at).
+    # GitHub numbers duplicate headings: same, same-1, same-2 ...
     fence = None
+    seen = {}
     for line in lines:
         fm = FENCE.match(line)
         if fm:
@@ -66,7 +68,10 @@ def scan(path):
         if fence is None:
             hm = HEADING.match(line)
             if hm:
-                anchors.add(slugify(hm.group(2)))
+                base = slugify(hm.group(2))
+                n = seen.get(base, 0)
+                anchors.add(base if n == 0 else "%s-%d" % (base, n))
+                seen[base] = n + 1
 
     for i, line in enumerate(lines, 1):
         m = FENCE.match(line)
@@ -102,7 +107,9 @@ def scan(path):
         if HEADING.match(line):
             continue
 
-        for lm in LINK.finditer(line):
+        # inline code is not a link: strip `...` before scanning
+        scan_line = re.sub(r"`[^`]*`", "", line)
+        for lm in LINK.finditer(scan_line):
             if lm.group(1) not in anchors and lm.group(1) not in ("",):
                 findings.append(("dead-anchor", i,
                                  "](#%s) — no such heading" % lm.group(1)))
@@ -111,8 +118,28 @@ def scan(path):
     return findings
 
 
+def strip_fences(lines):
+    """Blank out fenced blocks so a table example inside code is not linted."""
+    out, fence = [], None
+    for line in lines:
+        fm = FENCE.match(line)
+        if fm:
+            ticks, info = fm.group(2), fm.group(3).strip()
+            if fence is None:
+                fence = (ticks[0], len(ticks))
+                out.append("")
+                continue
+            if ticks[0] == fence[0] and len(ticks) >= fence[1] and not info:
+                fence = None
+                out.append("")
+                continue
+        out.append("" if fence else line)
+    return out
+
+
 def check_tables(lines):
     """Every row of a table must have the same cell count as its header."""
+    lines = strip_fences(lines)
     out = []
     i = 0
     while i < len(lines):
@@ -133,7 +160,14 @@ def check_tables(lines):
 
 
 def cells(line):
-    return [c for c in line.strip().strip("|").split("|")]
+    body = line.strip()
+    if body.startswith("|"):
+        body = body[1:]
+    if body.endswith("|"):
+        body = body[:-1]
+    # a pipe inside inline code (`a | b`) is not a column separator
+    body = re.sub(r"`[^`]*`", lambda m: m.group(0).replace("|", "\x00"), body)
+    return [c.replace("\x00", "|") for c in body.split("|")]
 
 
 def iter_files(targets):
@@ -143,6 +177,8 @@ def iter_files(targets):
         elif os.path.isdir(t):
             for root, dirs, files in os.walk(t):
                 dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+                if os.path.isfile(os.path.join(root, ".vendored")):
+                    continue
                 for f in sorted(files):
                     if os.path.splitext(f)[1].lower() in EXTS:
                         yield os.path.join(root, f)
@@ -153,6 +189,12 @@ def main():
     ap.add_argument("paths", nargs="+")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
+
+    missing = [p for p in args.paths if not os.path.exists(p)]
+    if missing:
+        for p in missing:
+            print("no such path: %s" % p, file=sys.stderr)
+        return 2
 
     all_findings = []
     scanned = 0

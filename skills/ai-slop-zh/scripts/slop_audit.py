@@ -74,6 +74,12 @@ def main(argv):
         print("usage: slop_audit.py <file-or-dir> [...] [--warn]")
         return 2
 
+    missing = [a for a in args if not os.path.exists(a)]
+    if missing:
+        for a in missing:
+            print("no such path: %s" % a, file=sys.stderr)
+        return 2
+
     hits = []
     files = list(iter_files(args))
     for path in files:

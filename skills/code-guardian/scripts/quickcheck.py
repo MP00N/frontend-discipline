@@ -114,6 +114,14 @@ MAX_SHOWN_PER_RULE = 5
 
 PROSE_EXTS = {".md", ".markdown", ".rst", ".txt"}
 
+# Rule ids emitted by the AST path. Listed so `--only` can reject a typo instead of
+# silently matching nothing (a filter that matches nothing reports a clean scan).
+AST_RULE_IDS = {
+    "syntax", "bare_except", "except_pass", "eq_none", "type_compare", "open_no_with",
+    "undefined_name", "unused_import", "useless_fstring", "long_function", "many_args",
+    "shadow_builtin", "assert",
+}
+
 # Suppress findings on a single line. Use it where a defect is quoted on purpose -
 # documentation showing bad code, or this file's own rule definitions.
 IGNORE_MARKER = re.compile(r"quickcheck:\s*ignore")
@@ -464,6 +472,15 @@ def main():  # quickcheck:ignore — a CLI entry point is a dispatcher by nature
     args = ap.parse_args()
 
     only = set(args.only.split(",")) if args.only else None
+
+    # A typo'd rule id must not look like a clean scan either.
+    if only:
+        known = {r["id"] for r in RULES} | AST_RULE_IDS | {"indent"}
+        unknown = sorted(only - known)
+        if unknown:
+            print("unknown rule id(s): %s" % ", ".join(unknown), file=sys.stderr)
+            print("known: %s" % ", ".join(sorted(known)), file=sys.stderr)
+            return 2
 
     # A typo'd path must not look like a clean scan. Returning 0 for a path that does
     # not exist means CI goes green on a mistake.

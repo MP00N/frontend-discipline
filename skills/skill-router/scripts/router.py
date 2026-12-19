@@ -105,6 +105,7 @@ PROMPT_ORDER = [
 
 def parse_frontmatter(text):
     """Minimal YAML frontmatter reader. Handles `key: value` and `key: >-` folded blocks."""
+    text = text.replace("\r\n", "\n")
     if not text.startswith("---\n"):
         return {}
     m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
@@ -336,6 +337,8 @@ def audit_frontmatter(skill, text):
         problems.append("description missing")
     elif len(desc) > 1024:
         problems.append("description is %d chars (limit 1024)" % len(desc))
+    elif len(desc) < 20:
+        problems.append("description is %d chars (too short to route on)" % len(desc))
 
     if skill["dir"] not in WHEN and not os.path.isfile(
             os.path.join(os.path.dirname(skill["path"]), ".vendored")):
@@ -468,6 +471,17 @@ def cmd_audit(args, skills):
     print()
 
     failed = 0
+    by_name = {}
+    for s in skills:
+        by_name.setdefault(s["name"], []).append(s["dir"])
+    dupes = {k: v for k, v in by_name.items() if len(v) > 1}
+    if dupes:
+        failed += 1
+        print("[FAIL] duplicate skill names")
+        for k, v in sorted(dupes.items()):
+            print("   - %s: %s" % (k, ", ".join(v)))
+        print()
+
     for s in sorted(skills, key=lambda x: x["name"]):
         problems = audit_skill(s)
         if problems:
@@ -521,6 +535,10 @@ def main():
         print("no skills found under %s" % args.skills, file=sys.stderr)
         return 2
 
+    chosen = [n for n in ("audit", "prompt", "refresh", "check", "list") if getattr(args, n)]
+    if len(chosen) > 1:
+        print("pick one command, got: %s" % ", ".join("--" + c for c in chosen), file=sys.stderr)
+        return 2
     if args.audit:
         return cmd_audit(args, skills)
     if args.prompt:

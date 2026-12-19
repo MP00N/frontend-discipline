@@ -211,6 +211,10 @@ def main():
     parser.add_argument("--solo", action="store_true")
     args = parser.parse_args()
 
+    if not os.path.isdir(args.skills_dir):
+        print("no such skills directory: %s" % args.skills_dir, file=sys.stderr)
+        return 2
+
     cfg = load_roles()
     mode = mode_from(args)
     rows = scan(args.skills_dir, cfg)
