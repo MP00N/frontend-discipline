@@ -167,7 +167,13 @@ def fingerprint(skills):
 # ---------------------------------------------------------------- rendering
 
 def trigger_for(skill):
-    """手写的触发行；上游技能没写时退回它的 description 首句（只对 .vendored 放宽）。"""
+    """手写的触发行；上游技能没写时退回它的 description 首句（只对 .vendored 放宽）。
+
+    2026-12-19: every shipped skill (13 authored + 40 vendored) now has a WHEN entry, so
+    the vendored fallback below is unreachable for the current set. It stays as a safety
+    net for a newly added upstream skill - if it ever starts firing, `--audit` reports it
+    via audit_when_coverage() instead of silently showing a truncated description.
+    """
     when = WHEN.get(skill["name"])
     if when:
         return when
@@ -176,6 +182,13 @@ def trigger_for(skill):
         text = " ".join(skill["description"].split())
         return (text[:78] + "…") if len(text) > 78 else text
     return None
+
+
+def audit_when_coverage(skills):
+    """Skills that would fall back to a truncated description because they have no WHEN."""
+    return sorted(s["name"] for s in skills
+                  if WHEN.get(s["name"]) is None
+                  and os.path.isfile(os.path.join(os.path.dirname(s["path"]), ".vendored")))
 
 
 def render_index(skills, root):
@@ -312,6 +325,7 @@ def cmd_prompt(args, skills):
     print("调用规则：请求命中下列任一条件时，先 use_skill 再回答；都不命中就直接回答。")
     print("顺序硬规则：多文件/写代码 → 先 coding-standard（preflight）；涉及动效实现或验收 → motion-quality")
     print("冲突规则：动效实现归 motion-quality，ui-polish 只做细节手感；两者都命中时先加载 motion-quality。")
+    print("动效分工：写法归 web-motion（动作库 / 时序语法），门禁归 motion-quality（先写后验，不许拿门禁当写法）；两者都命中时先 web-motion 再 motion-quality。")
     width = max(len(n) for n in ordered) + 2
     by_name = {s["name"]: s for s in skills}
     for n in ordered:
@@ -442,6 +456,12 @@ def audit_coverage(skills, selftest_name="selftest.py"):
 BUILTIN_MAYBE = {"frontend-design", "canvas-design", "theme-factory"}
 
 
+def builtin_absent(skills):
+    """Built-in keys that are exempt from the dead-key check but are not installed here."""
+    present = {s["name"] for s in skills}
+    return sorted(k for k in BUILTIN_MAYBE if k not in present)
+
+
 def audit_dead_when(skills):
     """WHEN keys pointing at skills that are not installed. Warning only."""
     present = {s["name"] for s in skills}
@@ -498,6 +518,20 @@ def cmd_audit(args, skills):
         print("[FAIL] coverage")
         for p in coverage:
             print("   - %s" % p)
+
+    # 兜底分支被触发的技能：不是错，但说明 WHEN 该补了（现在应为空）
+    fallback = audit_when_coverage(skills)
+    if fallback:
+        print()
+        print("[NOTE] no WHEN entry, falling back to truncated description: %s"
+              % ", ".join(fallback))
+
+    # 豁免也要看得见：这三条是宿主内置技能，不在本包内；没装就明说，不要静默跳过。
+    absent = builtin_absent(skills)
+    if absent:
+        print()
+        print("[NOTE] built-in skills not installed here (exempt from dead-key check): %s"
+              % ", ".join(absent))
 
     # 死键只在仓库布局里查得到（有同级 vendors/）。装在别处的树不知道上游有哪些，跳过。
     vnames = vendored_names(args.skills)

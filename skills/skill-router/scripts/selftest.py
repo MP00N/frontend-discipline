@@ -253,6 +253,25 @@ def build_cases(tmp):
         [SPRING, "pop", "300", "0"], 2, "steps must be")
     add("router", "two commands at once is rejected",
         [ROUTER, "--skills", SKILLS, "--audit", "--list"], 2, "pick one command")
+    add("router", "every BUILTIN_MAYBE key is installed or reported as absent",
+        [sys.executable, "-c",
+         "import sys; sys.path.insert(0, %r); import router; "
+         "sk=router.scan_skills(%r); "
+         "present={s['name'] for s in sk}; absent=router.builtin_absent(sk); "
+         "assert not (set(absent) & present), 'absent list overlaps installed'; "
+         "assert set(absent) | (router.BUILTIN_MAYBE & present) == router.BUILTIN_MAYBE, "
+         "'a BUILTIN_MAYBE key is neither installed nor reported'; "
+         "print('builtin accounted:', len(present & router.BUILTIN_MAYBE), 'installed,', "
+         "len(absent), 'reported absent')"
+         % (os.path.dirname(ROUTER), SKILLS)], 0, "builtin accounted")
+    add("router", "no installed skill relies on the trigger fallback",
+        [sys.executable, "-c",
+         "import sys; sys.path.insert(0, %r); import router; "
+         "sk=router.scan_skills(%r); miss=router.audit_when_coverage(sk); "
+         "assert not miss, 'no WHEN: %%s' %% miss; print('all have WHEN')"
+         % (os.path.dirname(ROUTER), SKILLS)], 0, "all have WHEN")
+    add("router", "prompt block splits web-motion and motion-quality",
+        [ROUTER, "--skills", SKILLS, "--prompt"], 0, "写法归 web-motion")
 
     # ---- vendored ---------------------------------------------------
     # lite 档不带 vendors/：缺文件时跳过，不把「没装」当成「坏了」。

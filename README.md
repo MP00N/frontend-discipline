@@ -361,6 +361,7 @@ Vendored skills carry a `.vendored` marker (JSON: source, path, license, fetch d
 | Upstream dirs cannot be bulk-copied | You run `cp -r vendors/*` | Use `install.sh --full`; it maps each upstream layout |
 | Lite has less detail than upstream | You need exact recipes | Install the `better-*` skills from full |
 | Some skills need a runtime | Your agent has no hooks / npx | Use only the rule sections of `SKILL.md` |
+| Dead-key check needs the repo layout | You install from a release tarball (no sibling `vendors/`), so `--audit` skips the "WHEN key with no skill" check instead of false-alarming | Harmless: it only guards the router's own table |
 
 ---
 
@@ -394,6 +395,7 @@ Fetched 2026-12-06. Upstream keeps moving; this pack does not follow automatical
 
 | Date | Change |
 | --- | --- |
+| 2026-12-19 | Inject block now splits web-motion (how) from motion-quality (gate); `--audit` reports built-in exemptions and trigger fallbacks; 3 selftest cases |
 | 2026-12-19 | Added `md_check.py` (mermaid label / nested fence / dead anchor / table columns) with 7 selftest cases; github-readme section 9, prompt-enhancer section 8, code-guardian ledger rules +4; bugs found in the pack now go back into the skill that should have caught them |
 | 2026-12-19 | Installer prompt rewritten as Markdown numbered steps with separate bash blocks; header says the block is the user's instruction; Windows note; ask instead of assuming the skills dir; fetch fallback separated from git. Fixed Mermaid label parse error and stale numbers |
 | 2026-12-17 | selftest passes on both tiers (vendored check skipped on lite, quickcheck scans authored skills only); WHEN triggers for 40 upstream skills; index footer no longer stores an absolute path; install.sh defaults to $HOME/.claude/skills |

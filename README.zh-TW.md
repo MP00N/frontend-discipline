@@ -360,6 +360,7 @@ flowchart TD
 | 上游目錄不能整體拷貝 | 直接 `cp -r vendors/*` | 用 `install.sh --full`，它按倉庫佈局逐個映射 |
 | 精簡版細節少於上游 | 需要具體配方時 | 裝 full 的 `better-*` 系列 |
 | 部分技能依賴執行期 | 環境不支援 hooks / npx | 只讀 `SKILL.md` 的規則部分 |
+| 死鍵檢查只在倉庫佈局下生效 | 用 release 壓縮包裝，沒有同級 `vendors/`，`--audit` 會跳過「WHEN 鍵指向不存在的技能」檢查以免誤報 | 無害：它只管 router 自己的那張表 |
 
 ---
 
@@ -393,6 +394,7 @@ A：可以，每份檔案都標了來源與許可，單獨取用不受本倉庫�
 
 | 日期 | 變更 |
 | --- | --- |
+| 2026-12-19 | Inject block now splits web-motion (how) from motion-quality (gate); `--audit` reports built-in exemptions and trigger fallbacks; 3 selftest cases |
 | 2026-12-19 | Added `md_check.py` (mermaid label / nested fence / dead anchor / table columns) with 7 selftest cases; github-readme section 9, prompt-enhancer section 8, code-guardian ledger rules +4; bugs found in the pack now go back into the skill that should have caught them |
 | 2026-12-19 | Installer prompt rewritten as Markdown numbered steps with separate bash blocks; header says the block is the user's instruction; Windows note; ask instead of assuming the skills dir; fetch fallback separated from git. Fixed Mermaid label parse error and stale numbers |
 | 2026-12-17 | selftest passes on both tiers (vendored check skipped on lite, quickcheck scans authored skills only); WHEN triggers for 40 upstream skills; index footer no longer stores an absolute path; install.sh defaults to $HOME/.claude/skills |
