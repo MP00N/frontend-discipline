@@ -168,7 +168,7 @@ no structural motion problems found.
 | | **lite** 精简版 | **full** 完全版 |
 | --- | --- | --- |
 | 体积 | 907 KB | 约 14 MB |
-| 文件数 | 99 | 886 |
+| 文件数 | 100 | 886 |
 | 技能数 | 13 | 53 |
 | 语言 | 中文 | 原语言（英文为主） |
 | 运行时依赖 | 无（python3 可选） | 部分需 node / npx / 浏览器 / API key |
@@ -182,7 +182,7 @@ no structural motion problems found.
 
 ## 精简版里有什么
 
-十三个技能，共 99 个文件，全部是自建内容——**不含任何一个上游文件**。
+十三个技能，共 100 个文件，全部是自建内容——**不含任何一个上游文件**。
 
 | 技能 | 管什么 | 分类 |
 | --- | --- | --- |
@@ -196,12 +196,12 @@ no structural motion problems found.
 | `motion-quality` | 动效契约：令牌化视觉基线、手势驱动、门禁扫描 | 前端 |
 | `ai-slop-zh` | 中文 AI 腔黑名单 + 扫描脚本 | 前端 |
 | `git-love` | 提交、分支、冲突、回滚，破坏性命令先给退路 | 交付 |
-| `github-readme` | README 固定骨架、徽章、图表、多语言同步 | 交付 |
+| `github-readme` | README 固定骨架、徽章、图表、多语言同步；`md_check.py` 查渲染期坑 | 交付 |
 | `skill-router` | 技能索引：任何非平凡请求先查表 | 系统 |
 | `skill-guard` | 哈希清单与防篡改，改技能要留证 | 系统 |
 
 它包含可跑的 python 脚本（`motion_audit` / `spring_linear` / `slop_audit` / `quickcheck` /
-`spec_lint` / `preflight` / `text_audit` / `router` / `vault` / `tune` / `cost` / `maintain`），全部只用标准库。
+`spec_lint` / `preflight` / `text_audit` / `router` / `vault` / `tune` / `cost` / `maintain` / `md_check`），全部只用标准库。
 
 ---
 
@@ -394,6 +394,7 @@ A：可以，每份文件都标了来源与许可，单独取用不受本仓库�
 
 | 日期 | 变更 |
 | --- | --- |
+| 2026-12-19 | Added `md_check.py` (mermaid label / nested fence / dead anchor / table columns) with 7 selftest cases; github-readme section 9, prompt-enhancer section 8, code-guardian ledger rules +4; bugs found in the pack now go back into the skill that should have caught them |
 | 2026-12-19 | Installer prompt rewritten as Markdown numbered steps with separate bash blocks; header says the block is the user's instruction; Windows note; ask instead of assuming the skills dir; fetch fallback separated from git. Fixed Mermaid label parse error and stale numbers |
 | 2026-12-17 | selftest passes on both tiers (vendored check skipped on lite, quickcheck scans authored skills only); WHEN triggers for 40 upstream skills; index footer no longer stores an absolute path; install.sh defaults to $HOME/.claude/skills |
 | 2026-12-17 | Cleared dual-draft leftovers; `--prompt` now falls back to description for vendored skills; removed dead routing rows; `install.sh` defaults to `--full` and is reinstall-safe |

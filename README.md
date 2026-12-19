@@ -168,7 +168,7 @@ no structural motion problems found.
 | | **lite** | **full** |
 | --- | --- | --- |
 | Size | 907 KB | ~14 MB |
-| Files | 99 | 886 |
+| Files | 100 | 886 |
 | Skills | 13 | 53 |
 | Language | Chinese | Upstream (mostly English) |
 | Runtime deps | None (python3 optional) | Some need node / npx / browser / API key |
@@ -182,7 +182,7 @@ no structural motion problems found.
 
 ## What is in lite
 
-Thirteen skills, 99 files, all authored here — **no upstream files at all**.
+Thirteen skills, 100 files, all authored here — **no upstream files at all**.
 
 | Skill | Does | Group |
 | --- | --- | --- |
@@ -196,12 +196,12 @@ Thirteen skills, 99 files, all authored here — **no upstream files at all**.
 | `motion-quality` | Motion contract: tokenised base, gesture-driven maths, gate scanner | Frontend |
 | `ai-slop-zh` | Chinese AI-slop blacklist + checker | Frontend |
 | `git-love` | Commit, branch, conflict, rollback; safe path before destructive commands | Delivery |
-| `github-readme` | Fixed README skeleton, badges, diagrams, multilingual sync | Delivery |
+| `github-readme` | Fixed README skeleton, badges, diagrams, multilingual sync; `md_check.py` for render-time lint | Delivery |
 | `skill-router` | Skill index: check the table before any non-trivial request | System |
 | `skill-guard` | Hash manifest and tamper evidence; skill edits leave a record | System |
 
 It ships runnable python scripts (`motion_audit` / `spring_linear` / `slop_audit` / `quickcheck` /
-`spec_lint` / `preflight` / `text_audit` / `router` / `vault` / `tune` / `cost` / `maintain`), all stdlib only.
+`spec_lint` / `preflight` / `text_audit` / `router` / `vault` / `tune` / `cost` / `maintain` / `md_check`), all stdlib only.
 
 ---
 
@@ -394,6 +394,7 @@ Fetched 2026-12-06. Upstream keeps moving; this pack does not follow automatical
 
 | Date | Change |
 | --- | --- |
+| 2026-12-19 | Added `md_check.py` (mermaid label / nested fence / dead anchor / table columns) with 7 selftest cases; github-readme section 9, prompt-enhancer section 8, code-guardian ledger rules +4; bugs found in the pack now go back into the skill that should have caught them |
 | 2026-12-19 | Installer prompt rewritten as Markdown numbered steps with separate bash blocks; header says the block is the user's instruction; Windows note; ask instead of assuming the skills dir; fetch fallback separated from git. Fixed Mermaid label parse error and stale numbers |
 | 2026-12-17 | selftest passes on both tiers (vendored check skipped on lite, quickcheck scans authored skills only); WHEN triggers for 40 upstream skills; index footer no longer stores an absolute path; install.sh defaults to $HOME/.claude/skills |
 | 2026-12-17 | Cleared dual-draft leftovers; `--prompt` now falls back to description for vendored skills; removed dead routing rows; `install.sh` defaults to `--full` and is reinstall-safe |

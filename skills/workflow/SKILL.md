@@ -49,6 +49,7 @@ compatibility: 纯文本规则，无脚本、无依赖。
 - 代码：`code-guardian` 的七维自检 + 静态检查。
 - 界面：`ui-polish`（手感）或 `ui-a11y-rules`（硬规则）；动效实现与验收归 `motion-quality`，与 `ui-polish` 同时命中时先加载 `motion-quality`（冲突裁决同 `skill-router` 的硬规则）。
 - 文字：`ai-slop-zh`（有文案时）。
+- Markdown：`github-readme` 的 `md_check.py`（渲染期坑：Mermaid 标签、嵌套围栏、死锚点、表格列数）。
 - 技能本身被改：先 `skill-guard`。
 - **发现的问题当场修**，不写进清单里等下次。
 
@@ -57,6 +58,8 @@ compatibility: 纯文本规则，无脚本、无依赖。
 - 提交走 `git-love`：先 `git status`，拆成小提交，破坏性命令先说退路。
 - 报告分三块：**做了什么 / 没做什么 / 没验证什么**。
 - 有截图或命令输出就贴，不写"已验证"三个字了事。
+- **踩过的坑写回技能。** 一个 bug 修完不算完：找到本该拦住它的那条规则，写进对应技能
+  （规则 → `code-guardian/ledger/lessons.md`；检查 → 加脚本 + 自测用例），否则下一个人照踩。
 
 ## 什么时候跳出这条线
 

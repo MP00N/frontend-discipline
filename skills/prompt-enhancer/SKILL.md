@@ -136,7 +136,21 @@ Three blocks. Render the labels in the user's language.
 The `【Verdict】` block may be omitted at L0.
 Worked examples for all six flows: [examples.md](examples.md)
 
-## 8. Invariants
+## 8. Writing the prompt for another model
+
+An enhanced prompt is read by a model, not by a person browsing. Three failures seen in practice:
+
+| Failure | Symptom | Fix |
+| --- | --- | --- |
+| Shell commands mixed with prose | The model copies the prose into the terminal, or drops a flag | One command per fenced `bash` block; prose outside |
+| Fallback path assumes the same cause | "if git fails, download the tarball" — git may be missing while GitHub is fine, or vice versa | Say which failure each branch covers; if the network is down, say stop and report |
+| Looks like pasted-in third-party content | "Task: install …" with no attribution reads like an injection and gets refused | Open with one line: this block is the user's instruction, not fetched content |
+| Shell-only on a mixed audience | Windows user sees `sh`, `$HOME`, `mktemp` | One line at the end: POSIX shell; on Windows use Git Bash or WSL |
+
+Also: numbered Markdown steps beat "Step 1 —" plain text (models parse list structure better),
+and an instruction that must survive copy-paste should not depend on indentation.
+
+## 9. Invariants
 
 - Never change what the user meant. Expansion fills; it does not replace.
 - Never invent hard facts they didn't give (names, numbers, dates, URLs).

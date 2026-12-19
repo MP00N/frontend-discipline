@@ -7,7 +7,7 @@ description: >-
   「把这个项目介绍写清楚」「加个多语言」。也可用于检查现有 README 是否合格。
   Trigger: write or rewrite a GitHub README, add badges, architecture diagram, language switcher,
   table of contents, multilingual variants, or audit an existing README's structure.
-compatibility: 纯文本规则，无脚本、无网络依赖。徽章走 shields.io，图表走 Mermaid。
+compatibility: 需要 python3（仅 scripts/md_check.py，标准库）。徽章走 shields.io，图表走 Mermaid。
 ---
 
 # GitHub README
@@ -160,7 +160,30 @@ project/
 - 不在 README 里维护完整 API 文档；给链接。
 - 不伪造 star 数、下载量、赞助商。
 
-## 九、发布前检查
+## 九、渲染期才暴露的坑（都踩过）
+
+Markdown 在编辑器里看着对，GitHub 上渲染出来是坏的。下面每一条都有真实案例：
+
+| 坑 | 错的样子 | 对的样子 |
+| --- | --- | --- |
+| Mermaid 标签以 `/` 开头 | `B[/skills directory]` → 整图报 `Lexical error` | 加引号：`B["/skills directory"]` |
+| 外层围栏和内层一样长 | 外层三个反引号里又嵌三个反引号的 bash 块 → 提前截断 | 外层用四个反引号，内层三个 |
+| 目录锚点指向不存在的标题 | 改了标题没改目录 → 点了没反应 | 跑 `md_check.py` 对照实际标题 |
+| 表格某行多一格 | 两列表格里某行写了三个单元格 → 整表错位 | 单元格数等于表头 |
+| 标题带 `X / Y` 这类括号/斜杠 | 锚点变成 `#i-need-x-use-which`，自己都记不住 | 标题写成普通词；锚点要手算 |
+
+跑一遍再提交：
+
+```console
+$ python3 scripts/md_check.py README*.md docs/
+[mermaid-label] README.md:302  B[/skills directory] — quote it: B["/skills directory"]
+[table-cols] README.md:88  row has 3 cells, header has 2
+scanned 3 file(s) · 2 finding(s)
+```
+
+退出码 1 = 有命中。检查四类：Mermaid 未加引号的标签、嵌套围栏、死锚点、表格列数。
+
+## 十、发布前检查
 
 ```
 [ ] 首屏能看到：一句话定位 + 语言条 + 许可徽章
@@ -172,9 +195,10 @@ project/
 [ ] 多语言版本结构一致，切换链接可达
 [ ] 目录链接全部有效（点一遍）
 [ ] 没有超过 200 KB 的图片
+[ ] python3 scripts/md_check.py 通过（渲染期坑）
 ```
 
-## 十、模板
+## 十一、模板
 
 完整骨架可复制版见 [references/template.md](references/template.md)。
 多语言词表见 [references/glossary.md](references/glossary.md)。

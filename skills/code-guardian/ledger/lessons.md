@@ -10,10 +10,9 @@
 
 **Python**
 
-- Mutable default arguments must be `None`, assigned inside the body — seeded
-- No bare `except`; catch specific exceptions and preserve context (`raise ... from exc`) — seeded
-- `open()` always in a `with` block — seeded
-- Compare to `None` with `is` / `is not` — seeded
+- Mutable defaults are `None`, assigned in the body; `open()` in a `with` block; compare
+  to `None` with `is`; no bare `except` — catch the specific one and chain with
+  `raise ... from exc` — seeded
 - A name used as a module must be imported. `ast.parse` accepts `re.search(...)` without the
   import; the `NameError` fires only at runtime — 2026-10-01
 
@@ -29,51 +28,75 @@
 
 **Data**
 
-- Always parameterised queries, never string concatenation — seeded
-- Floating point is not exact. Compare with a tolerance (`abs(a - b) < 1e-9`), never `==` —
-  and a cache key must not transform the value it caches: rounding a float parameter for
-  lookup (`Math.round(tone * 1000) / 1000`) silently changes the result, and the loss stays
-  invisible until something compares against a reference — 2026-10-01
+- Always parameterised queries, never string concatenation. Floating point is not exact:
+  compare with a tolerance (`abs(a - b) < 1e-9`), never `==`; a cache key must not transform
+  the value it caches (rounding a float for lookup silently changes the result) — seeded / 2026-10-01
 
 **Security**
 
-- Secrets come from environment variables; no literals in source — seeded
-- User-controlled paths: `basename` first, then verify the prefix — blocks traversal — seeded
+- Secrets come from environment variables, never literals; user-controlled paths:
+  `basename` first, then verify the prefix — blocks traversal — seeded
 
 **Process**
 
-- Verify, don't assume. Run a script after editing it and before deploying it — syntax
-  checking is not execution. Read a file back from a different process after writing it —
-  a tool reporting success is not evidence the bytes reached the disk — 2026-10-01
-- When a reference implementation exists, read it instead of reconstructing its constants
-  from memory. Formally equivalent formulas are not identical in floating point: operation
-  order and grouping must match literally, or a boundary decision flips and the output is a
-  different result rather than a slightly different one — 2026-10-01
+- Verify, don't assume. Run a script after editing it — syntax checking is not execution;
+  read a file back from another process — a tool reporting success is not proof the bytes
+  landed. When a reference implementation exists, read it rather than reconstructing its
+  constants from memory: formally equivalent formulas are not identical in floating point,
+  and a flipped boundary decision is a different result, not a slightly different one — 2026-10-01
 - Never reseal over unexplained drift. Resealing destroys the only evidence that existed,
   and the cost is permanent — 2026-10-01
 - An assertion that receives a `Promise` must fail loudly. A truthy Promise turns a broken
   check into a silent pass, and a suite full of silent passes is worse than no suite — 2026-10-01
+- Nothing committed may name a path on the machine that built it. A doc, an index footer or
+  a script default that says `/workspace/...` or `/skills` breaks on every other clone; derive
+  the root from `__file__`, default to `$HOME`, or write a relative link — 2026-12-19
+- Removing a thing means grepping for its name. A pruned skill, a renamed section, a changed
+  count leaves dead references behind: routing rows, examples, install lists, table cells.
+  Grep the old name and the old number before calling the change done — 2026-12-19
 
 **Tooling**
 
-- A tool's output is only read if the signal survives it. Suppress findings that fire on
-  legitimate names with an explicit marker; collapse repeats; downgrade content rules in
-  prose. Noise that buries the signal means the tool gets ignored — 2026-10-01
-- An artefact a tool generates must not carry a value that changes on its own — a timestamp
-  makes it compare unequal to itself a minute later. Likewise, data the tool maintains
-  during normal use must not be hashed alongside its own definitions, or every legitimate
-  write reads as tampering — 2026-10-01
+- A tool's output is only read if the signal survives it: suppress findings on legitimate
+  names with an explicit marker, collapse repeats, downgrade content rules in prose. And an
+  artefact a tool generates must not carry a value that changes on its own — a timestamp
+  makes it compare unequal to itself a minute later; state the tool maintains must not be
+  hashed alongside its own definitions, or every legitimate write reads as tampering — 2026-10-01
 
 **Delivery**
 
 - Ship no `TODO`, unimplemented stubs, or debug statements — seeded
 
+- A check that only passes in one install shape is not a check. Gate each assertion on what
+  is actually present (skip the vendored compile when `vendors/` is absent; scan authored
+  skills only), so both tiers go green and a red result always means a real defect — 2026-12-19
+
+**Docs / Markdown**
+
+- A page is not done when the source looks right — it is done when the renderer accepts it.
+  Mermaid node labels that start with `/` need quotes (`B["/a b"]`, not `B[/a b]`); a fence
+  containing another fence must use more backticks than the inner one; anchors and table
+  cell counts are checked against the actual headings and header row. Run `md_check.py`
+  before committing — 2026-12-19
+
 **UI**
 
 - Restraint: no emoji by default; at most one primary button per screen; spacing only in
   multiples of 4; the primary colour appears only in primary buttons, links, current
-  selection, and errors — seeded
-- Before naming any identifier, check the banned-names list (data/temp/foo/bar...) in copy-and-naming; innocent words like `header-bar` trip the placeholder checker — 2026-12-06
+  selection, and errors. Before naming any identifier, check the banned-names list
+  (data/temp/foo/bar...) in copy-and-naming — innocent words like `header-bar` trip the
+  placeholder checker — seeded / 2026-12-06
+
+### 2026-12-19 · frontend-discipline README (GitHub render)
+- Mistake: three defects that only appeared after publishing. (1) a Mermaid label
+  `B[/skills directory]` produced `Lexical error on line 11` and the whole diagram failed;
+  (2) the installer prompt nested a ```bash fence inside a ``` fence, so the outer block
+  ended early and the rest rendered as prose; (3) the index footer stored the build
+  machine's absolute path, so every clone reported the index stale.
+- Root cause: the page was verified by reading the source, not by rendering it; a path
+  that is correct on one machine was written into a portable artefact.
+- Rule: the Docs/Markdown rule above, plus `md_check.py` (mermaid label, nested fence,
+  dead anchor, table columns) wired into the self-test.
 
 ## History (newest first)
 

@@ -45,6 +45,7 @@ SPEC_LINT = script("coding-standard", "spec_lint.py")
 MOTION_AUDIT = script("web-motion", "motion_audit.py")
 SPRING = script("web-motion", "spring_linear.py")
 SLOP = script("ai-slop-zh", "slop_audit.py")
+MD_CHECK = script("github-readme", "md_check.py")
 COST = script("skill-router", "cost.py")
 
 
@@ -101,6 +102,18 @@ def build_fixtures(root):
     write(os.path.join(root, "ignored.py"),
           "def f(x=[]):  # quickcheck:ignore\n    return x\n")
     write(os.path.join(root, "clean.md"), "# Title\n\nOrdinary prose with no defects.\n")
+    write(os.path.join(root, "mermaid_bad.md"),
+          "# T\n\n```mermaid\nflowchart TD\n    A[/skills dir] --> B\n```\n")
+    write(os.path.join(root, "mermaid_ok.md"),
+          "# T\n\n```mermaid\nflowchart TD\n    A[\"/skills dir\"] --> B\n```\n")
+    write(os.path.join(root, "nested_fence.md"),
+          "# T\n\n```\n1. step\n   ```bash\n   echo hi\n   ```\n```\n")
+    write(os.path.join(root, "nested_ok.md"),
+          "# T\n\n````\n1. step\n   ```bash\n   echo hi\n   ```\n````\n")
+    write(os.path.join(root, "dead_anchor.md"),
+          "# Title\n\n- [gone](#nope)\n- [ok](#title)\n")
+    write(os.path.join(root, "table_bad.md"),
+          "# T\n\n| a | b |\n| --- | --- |\n| 1 | 2 | 3 |\n")
     write(os.path.join(root, "prose.md"),  # quickcheck:ignore — fixture, not a real marker
           "# Title\n\n- " + "TO" + "DO: quoted as an example\n")
     write(os.path.join(root, "clean.txt"), "这是一段干净的中文。\n")
@@ -190,6 +203,21 @@ def build_cases(tmp):
     # ---- slop ---------------------------------------------------------
     add("slop", "中文 AI 腔命中", [SLOP, fx + "/slop.txt"], 1, "echo")
     add("slop", "确切的数字不算 AI 腔", [SLOP, fx + "/clean_prose.txt"], 0, "no cliché patterns")
+
+    # ---- md_check ----------------------------------------------------
+    add("md_check", "clean markdown passes", [MD_CHECK, fx + "/clean.md"], 0, "0 finding")
+    add("md_check", "mermaid label starting with / is flagged",
+        [MD_CHECK, fx + "/mermaid_bad.md"], 1, "mermaid-label")
+    add("md_check", "quoted mermaid label passes",
+        [MD_CHECK, fx + "/mermaid_ok.md"], 0, "0 finding")
+    add("md_check", "nested fence is flagged",
+        [MD_CHECK, fx + "/nested_fence.md"], 1, "nested-fence")
+    add("md_check", "four-backtick outer fence passes",
+        [MD_CHECK, fx + "/nested_ok.md"], 0, "0 finding")
+    add("md_check", "dead anchor is flagged",
+        [MD_CHECK, fx + "/dead_anchor.md"], 1, "dead-anchor")
+    add("md_check", "table row with extra cell is flagged",
+        [MD_CHECK, fx + "/table_bad.md"], 1, "table-cols")
 
     # ---- vendored ---------------------------------------------------
     # lite 档不带 vendors/：缺文件时跳过，不把「没装」当成「坏了」。

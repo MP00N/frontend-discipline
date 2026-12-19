@@ -19,8 +19,9 @@ Write → self-review → ledger → never repeat. The point is the **loop**: a 
 ## 0. Load memory (before writing anything)
 
 Read the **Effective rules** section of `ledger/lessons.md` and treat
-every entry as a hard constraint for this task. The ledger ships with 16 seeded rules across
-Python / JS / SQL / security / delivery / UI. Read them before the first line of code.
+every entry as a hard constraint for this task. The ledger ships with 17 rules across
+Python / JS / SQL / security / process / tooling / docs / delivery / UI. Read them before
+the first line of code.
 
 ## 1. Write
 
