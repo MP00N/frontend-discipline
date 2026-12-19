@@ -78,34 +78,21 @@ TMP=$(mktemp -d)
   解压到 "$TMP/fd"。
 
 第 3 步 · 安装
-运行：sh "$TMP/fd/install.sh" --lite "$SK"
-（只有用户明确说"要完整版"才用 --full 代替 --lite）
+运行：sh "$TMP/fd/install.sh" --full "$SK"
+  --full 是默认档：53 个技能，给能执行命令、能读本地文件的 agent 用。
+  只有当用户明确要小档，或者这个 agent 不能执行 shell 命令 / 读不了文件（不知名或受限的 agent）时，
+  才改用 --lite（13 个自建技能，零依赖）。
+  不要按当前打开的什么项目来选档。新环境明天可能就要写前端；
+  今天是个 Go CLI 仓库，不是砍掉前端技能的理由。
 脚本会自动重建技能索引并打印每个技能的行数与 token 估算，把最后几行贴出来。
 
-第 4 步 · 按当前项目裁剪（你自己决定，不用先问）
-看当前工作目录里实际有什么文件，决定这个项目会用上哪些技能，不要凭印象猜。
-被裁掉的目录移到 "$SK/.parked/"，不删除，一条命令就能恢复。
-  - 有 HTML / CSS / JS / TS / TSX / Vue / Svelte / Astro 文件，或前端配置
-      → 全部保留
-  - 后端 / CLI / 脚本项目，没有界面文件
-      → 裁掉 ui-polish、ui-a11y-rules、web-motion、motion-quality、
-         better-ui、better-typography、better-colors、better-layout、
-         better-motion、better-accessibility
-  - 只有文档或写作
-      → 只留 skill-router、skill-guard、workflow、ai-slop-zh、github-readme、prompt-enhancer，其余裁掉
-  - 拿不准 → 全部保留
-永远不裁：skill-router、skill-guard、workflow。
-一次跑完（没装过的名字会自动跳过）：
-  python3 "$SK/skill-router/scripts/tune.py" --skills "$SK" --park 名字1,名字2,...
-用两行告诉用户裁了哪些、为什么。
-
-第 5 步 · 校验
+第 4 步 · 校验
   python3 "$SK/skill-router/scripts/router.py" --skills "$SK" --audit
 需要输出 "all N skill(s) pass"；不是就停下报告。
   python3 "$SK/skill-router/scripts/cost.py" --skills "$SK"
 记下 total 那一行。
 
-第 6 步 · 接进系统提示词
+第 5 步 · 接进系统提示词
 运行：python3 "$SK/skill-router/scripts/router.py" --skills "$SK" --prompt
 把输出整块写进当前 agent 的指令文件。按顺序找第一个存在的，没有就新建：
   ./AGENTS.md
@@ -117,19 +104,20 @@ TMP=$(mktemp -d)
   ...输出内容...
   <!-- frontend-discipline:end -->
 
-第 7 步 · 回报（不超过 10 行）
+第 6 步 · 回报（不超过 10 行）
   - 技能装到了哪个目录
-  - 激活多少个、裁掉多少个（为什么）
+  - 装的哪一档（full / lite）、激活多少个技能
   - token 合计
   - 指令文件写了哪一个
   - 审计是否通过
 
 不要做的事：
   - 不要修改仓库里任何 SKILL.md 或脚本。
-  - 不要装 --full，除非用户明确要求。
-  - 不要删除 $SK 下的任何东西（用 --park；--restore 能恢复）。
+  - 不要根据当前打开的项目去裁掉技能。
+  - 不要删除 $SK 下的任何东西。
   - 任何一步失败就停下，写清第几步、报错原文，不要自己改方案。
 ```
+
 
 
 ---
@@ -171,11 +159,10 @@ no structural motion problems found.
 | 语言 | 中文 | 原语言（英文为主） |
 | 运行时依赖 | 无（python3 可选） | 部分需 node / npx / 浏览器 / API key |
 | 内容性质 | 自建技能，重写的规则 + 可执行脚本 | 自建 + 上游原文件，一字未改 |
-| 适合 | 默认安装：任何项目、任何环境 | 想要上游原配方、环境齐全时另装 |
+| 适合 | 不知名或受限的 agent、零依赖环境 | 功能齐全的 agent 的默认档：任何项目、任何环境 |
 | 短板 | 细节密度不如上游 | 一半技能在受限环境跑不动 |
 
-**精简版就是完整工作流**——五个阶段每个都有对应技能，零依赖，哪儿都能跑；安装脚本第 4 步会按项目自动裁剪（用不上的移进 `.parked/`，`--restore` 可恢复）。
-完全版是可选加料，不是能力门槛。两者可以同时装，目录名不冲突。
+**默认装的是完全版**——53 个技能，给能执行命令、能读本地文件的 agent。**精简版**（13 个自建技能，零依赖）是给不知名或受限 agent 的退路，不是默认档。两者可以同时装，目录名不冲突。
 
 ---
 
@@ -396,6 +383,7 @@ A：可以，每份文件都标了来源与许可，单独取用不受本仓库�
 
 | 日期 | 变更 |
 | --- | --- |
+| 2026-12-17 | Installer defaults to `--full` for capable agents, `--lite` only for unknown/restricted ones; dropped project-based pruning; fixed taste-skill dir name so full audit passes |
 | 2026-12-17 | Installer Step 4 auto-tunes skills to the project via `tune.py --park` (reversible); README reframes lite as the complete workflow |
 | 2026-12-17 | Rebranded as a workflow: tagline, intro, pipeline diagram, 53 total skills |
 | 2026-12-17 | English is now the default README (README.md); Chinese moved to README.zh-CN.md |

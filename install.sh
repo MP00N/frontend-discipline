@@ -1,10 +1,10 @@
 #!/bin/sh
 # 装技能。
 #
-#   sh install.sh [--lite|--full] [目标目录]      默认 --lite，目标 /skills
+#   sh install.sh [--lite|--full] [目标目录]      不传时默认 --lite（受限环境用）；能跑命令的 agent 用 --full；目标 /skills
 #
 #   --lite   只装 skills/：13 个自建技能，98 文件，零第三方依赖
-#   --full   再装 vendors/：10 个上游仓库，49 个技能（各仓库布局不同，逐个映射）
+#   --full   再装 vendors/：10 个上游仓库，40 个技能（各仓库布局不同，逐个映射）
 #
 # 装完会自动重建技能索引（skill-router），这样 agent 才知道有哪些技能可用。
 set -e
@@ -47,7 +47,7 @@ if [ "$MODE" = full ]; then
   say "emil-skills → 21 个"
   cp -r "$V"/uizze/skills/* "$DEST/"
   say "uizze → 5 个"
-  cp -r "$V"/taste-skill/skills/taste-skill "$DEST/taste-skill"
+  cp -r "$V"/taste-skill/skills/design-taste-frontend "$DEST/design-taste-frontend"
   cp -r "$V"/make-interfaces-feel-better/skills/make-interfaces-feel-better "$DEST/make-interfaces-feel-better"
   cp -r "$V"/impeccable/.agent/skills/impeccable "$DEST/impeccable"
   say "taste-skill / make-interfaces-feel-better / impeccable"

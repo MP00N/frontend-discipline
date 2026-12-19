@@ -27,35 +27,21 @@ If git exists: git clone --depth 1 https://github.com/MP00N/frontend-discipline 
   and extract to "$TMP/fd".
 
 Step 3 — install
-Run: sh "$TMP/fd/install.sh" --lite "$SK"
-(use --full instead of --lite only if the user explicitly asked for the full tier)
+Run: sh "$TMP/fd/install.sh" --full "$SK"
+  --full is the default: 53 skills, for an agent that can run commands and read local files.
+  Use --lite instead (13 self-authored skills, zero deps) only when the user asks for the small tier,
+  or when this agent cannot run shell commands or cannot read files — an unknown or restricted agent.
+Do not pick the tier from what project happens to be open. A fresh environment can turn into a
+frontend task tomorrow; a Go CLI repo today is not a reason to drop the frontend skills.
 The script rebuilds the index and prints lines + estimated tokens per skill; paste the last few lines.
 
-Step 4 — tune to this project (do it yourself, do not ask first)
-Decide which skills this working directory will actually use, based on the files present, not on guesses.
-Parking moves a folder to "$SK/.parked/" — nothing is deleted, one command brings it back.
-  - Any HTML / CSS / JS / TS / TSX / Vue / Svelte / Astro file or UI config
-      -> keep everything
-  - Backend / CLI / script project, no UI files
-      -> park ui-polish, ui-a11y-rules, web-motion, motion-quality,
-         better-ui, better-typography, better-colors, better-layout,
-         better-motion, better-accessibility
-  - Docs or writing only
-      -> keep only skill-router, skill-guard, workflow, ai-slop-zh, github-readme, prompt-enhancer;
-         park the rest
-  - Not sure -> keep everything
-Never park: skill-router, skill-guard, workflow.
-Run it in one call (names that are not installed are skipped automatically):
-  python3 "$SK/skill-router/scripts/tune.py" --skills "$SK" --park name1,name2,...
-Tell the user in 2 lines which skills were parked and why.
-
-Step 5 — verify
+Step 4 — verify
   python3 "$SK/skill-router/scripts/router.py" --skills "$SK" --audit
 must print "all N skill(s) pass"; otherwise stop and report.
   python3 "$SK/skill-router/scripts/cost.py" --skills "$SK"
 remember the total line.
 
-Step 6 — wire it into the system prompt
+Step 5 — wire it into the system prompt
 Run: python3 "$SK/skill-router/scripts/router.py" --skills "$SK" --prompt
 Write the whole output into the current agent's instruction file. Use the first one that exists, or create it:
   ./AGENTS.md
@@ -67,17 +53,17 @@ Wrap it in these two lines; if the block already exists, replace it — never ap
   ...output...
   <!-- frontend-discipline:end -->
 
-Step 7 — report (at most 10 lines)
+Step 6 — report (at most 10 lines)
   - where the skills were installed
-  - how many skills are active, how many parked (and why)
+  - tier (full or lite) and how many skills are active
   - total token estimate
   - which instruction file was written
   - whether the audit passed
 
 Do NOT:
   - modify any SKILL.md or script inside the repo
-  - install --full unless the user asked for it
-  - delete anything under $SK (use --park; --restore brings it back)
+  - park or delete skills based on what project is currently open
+  - delete anything under $SK
   - continue past a failure: stop, name the step and paste the error
 ```
 
@@ -86,5 +72,5 @@ Do NOT:
 After install, the agent checks the index first and loads only what matches.
 Start a new chat for it to take effect.
 
-Default install is **lite** (the complete workflow, 13 authored skills, zero deps).
-The full tier adds 40 upstream skills; change `--lite` to `--full`.
+Default install is **full** (53 skills) for a capable agent.
+Use **lite** (13 authored skills, zero deps) only for unknown or restricted agents.
