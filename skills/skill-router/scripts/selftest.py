@@ -39,7 +39,7 @@ QUICKCHECK = script("code-guardian", "quickcheck.py")
 VAULT = script("skill-guard", "vault.py")
 ROUTER = script("skill-router", "router.py")
 MAINTAIN = script("skill-router", "maintain.py")
-SCORE = script("dual-draft", "score.py")
+TUNE = script("skill-router", "tune.py")
 TEXT_AUDIT = script("prompt-enhancer", "text_audit.py")
 SPEC_LINT = script("coding-standard", "spec_lint.py")
 MOTION_AUDIT = script("web-motion", "motion_audit.py")
@@ -292,18 +292,21 @@ def build_cases(tmp):
     add("router", "maintain runs end to end",
         [MAINTAIN, "--quick", "--no-seal"], 0, "all steps passed")
 
-    # ---- score ------------------------------------------------------
-    tie = json.dumps({k: [4, 4] for k in
-                      ("correctness", "constraints", "edges", "security",
-                       "simplicity", "readability", "delivery")})
-    add("score", "identical scores tie", [SCORE, "--scores", tie], 0, "TIE")
-    add("score", "list-rubrics works", [SCORE, "--list-rubrics"], 0, "correctness")
-    add("score", "missing dimensions error",
-        [SCORE, "--scores", '{"correctness":[5,4]}'], 1, "missing")
-    add("score", "malformed JSON errors",
-        [SCORE, "--scores", "not json"], 1, "could not parse")
-    add("score", "out of range errors",
-        [SCORE, "--scores", '{"correctness":[99,0]}'], 1, "out of range")
+    # ---- tune --------------------------------------------------------
+    tw = os.path.join(tmp, "tune-root"); os.makedirs(tw, exist_ok=True)
+    for name in ("alpha", "beta"):
+        os.makedirs(os.path.join(tw, name))
+        with open(os.path.join(tw, name, "SKILL.md"), "w", encoding="utf-8") as fh:
+            fh.write("---\nname: %s\ndescription: d\n---\n\nbody\n" % name)
+    add("tune", "list shows both", [TUNE, "--skills", tw, "--list"], 0, "active (2)")
+    add("tune", "park moves one out of root",
+        [TUNE, "--skills", tw, "--park", "beta"], 0, "parked: beta")
+    add("tune", "parked skill is no longer active",
+        [TUNE, "--skills", tw, "--list"], 0, "active (1): alpha")
+    add("tune", "restore brings it back",
+        [TUNE, "--skills", tw, "--restore", "beta"], 0, "restored: beta")
+    add("tune", "parking an unknown name changes nothing",
+        [TUNE, "--skills", tw, "--park", "nope"], 1, "skipped: nope")
 
     # ---- text_audit -------------------------------------------------
     add("text_audit", "clean text passes",
@@ -391,7 +394,7 @@ def main():
     ap.add_argument("--list", action="store_true", help="list cases and exit")
     args = ap.parse_args()
 
-    missing = [p for p in (QUICKCHECK, VAULT, ROUTER, MAINTAIN, SCORE,
+    missing = [p for p in (QUICKCHECK, VAULT, ROUTER, MAINTAIN, TUNE,
                            TEXT_AUDIT, SPEC_LINT) if not os.path.isfile(p)]
     if missing:
         for path in missing:
