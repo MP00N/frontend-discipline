@@ -131,7 +131,7 @@ cd frontend-discipline
 # 精简版：13 个自建技能
 sh install.sh --lite /skills/
 
-# 完全版：13 自建 + 49 上游 = 62 个技能
+# 完全版：13 自建 + 40 上游 = 53 个技能
 sh install.sh --full /skills/
 
 # 装完会打印每个技能的行数与 token 估算，以及合计
@@ -232,12 +232,9 @@ no structural motion problems found.
 | 布局分组 / 响应式 | `better-layout` | full |
 | 界面文案（报错、空状态） | `better-writing` | full |
 | 整体评审，要排序报告 | `better-interface` | full |
-| 只审这个 PR 引入的问题 | `interface-review` | full |
-| 手机到桌面逐宽度审 | `viewport-audit` | full |
-| 按 Figma 还原 | `build-design` | full |
 | 画架构图 / 甘特图 | `diagram-design` | full |
 | 3D 飞行式滚动落地页 | `scroll-world` | full（需账号） |
-| 做公司官网 | `taste-skill` | full |
+| 做公司官网 | `design-taste-frontend` | full |
 
 ---
 
@@ -383,6 +380,7 @@ A：可以，每份文件都标了来源与许可，单独取用不受本仓库�
 
 | 日期 | 变更 |
 | --- | --- |
+| 2026-12-17 | Cleared dual-draft leftovers; `--prompt` now falls back to description for vendored skills; removed dead routing rows; `install.sh` defaults to `--full` and is reinstall-safe |
 | 2026-12-17 | Installer defaults to `--full` for capable agents, `--lite` only for unknown/restricted ones; dropped project-based pruning; fixed taste-skill dir name so full audit passes |
 | 2026-12-17 | Installer Step 4 auto-tunes skills to the project via `tune.py --park` (reversible); README reframes lite as the complete workflow |
 | 2026-12-17 | Rebranded as a workflow: tagline, intro, pipeline diagram, 53 total skills |

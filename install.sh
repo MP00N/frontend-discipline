@@ -1,15 +1,15 @@
 #!/bin/sh
 # 装技能。
 #
-#   sh install.sh [--lite|--full] [目标目录]      不传时默认 --lite（受限环境用）；能跑命令的 agent 用 --full；目标 /skills
+#   sh install.sh [--full|--lite] [目标目录]      默认 --full，目标 /skills
 #
-#   --lite   只装 skills/：13 个自建技能，98 文件，零第三方依赖
-#   --full   再装 vendors/：10 个上游仓库，40 个技能（各仓库布局不同，逐个映射）
+#   --full   默认：skills/ 13 个自建 + vendors/ 40 个上游 = 53 个技能
+#   --lite   只装 skills/：13 个自建技能，98 文件，零第三方依赖（受限环境用）
 #
 # 装完会自动重建技能索引（skill-router），这样 agent 才知道有哪些技能可用。
 set -e
 
-MODE=lite
+MODE=full
 DEST=/skills
 for arg in "$@"; do
   case "$arg" in
@@ -27,29 +27,37 @@ say() { printf '  %s\n' "$1"; }
 
 mkdir -p "$DEST"
 
+# 幂等拷贝：覆盖同名目录但不往里面再套一层（重复 install 不会变成 x/x/x）
+copydir() {
+  mkdir -p "$2"
+  cp -a "$1"/. "$2"/
+}
+
 echo "▸ 自建技能（13 个）"
-for d in "$S"/*/; do cp -r "$d" "$DEST/"; done
-say "prompt-enhancer coding-standard code-guardian dual-draft"
+for d in "$S"/*/; do
+  copydir "$d" "$DEST/$(basename "$d")"
+done
+say "prompt-enhancer coding-standard code-guardian workflow"
 say "ui-polish ui-a11y-rules web-motion motion-quality ai-slop-zh"
 say "git-love github-readme skill-router skill-guard"
 
 if [ "$MODE" = full ]; then
-  echo "▸ 上游技能（49 个）"
+  echo "▸ 上游技能（40 个）"
 
   for name in scroll-world diagram-design video-shotcraft; do
-    cp -r "$V/$name" "$DEST/$name"
+    copydir "$V/$name" "$DEST/$name"
     say "$name"
   done
 
-  for d in "$V"/jakub-skills/*/; do cp -r "$d" "$DEST/"; done
-  say "jakub-skills → 17 个"
-  cp -r "$V"/emil-skills/skills/* "$DEST/"
+  for d in "$V"/jakub-skills/*/; do copydir "$d" "$DEST/$(basename "$d")"; done
+  say "jakub-skills → 8 个"
+  for d in "$V"/emil-skills/skills/*/; do copydir "$d" "$DEST/$(basename "$d")"; done
   say "emil-skills → 21 个"
-  cp -r "$V"/uizze/skills/* "$DEST/"
+  for d in "$V"/uizze/skills/*/; do copydir "$d" "$DEST/$(basename "$d")"; done
   say "uizze → 5 个"
-  cp -r "$V"/taste-skill/skills/design-taste-frontend "$DEST/design-taste-frontend"
-  cp -r "$V"/make-interfaces-feel-better/skills/make-interfaces-feel-better "$DEST/make-interfaces-feel-better"
-  cp -r "$V"/impeccable/.agent/skills/impeccable "$DEST/impeccable"
+  copydir "$V"/taste-skill/skills/design-taste-frontend "$DEST/design-taste-frontend"
+  copydir "$V"/make-interfaces-feel-better/skills/make-interfaces-feel-better "$DEST/make-interfaces-feel-better"
+  copydir "$V"/impeccable/.agent/skills/impeccable "$DEST/impeccable"
   say "taste-skill / make-interfaces-feel-better / impeccable"
   say "vercel-web-interface-guidelines 是规则清单，没有 SKILL.md，不装：$V/vercel-web-interface-guidelines"
 fi

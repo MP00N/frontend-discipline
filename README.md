@@ -232,12 +232,9 @@ Three worth calling out:
 | Layout grouping / responsive | `better-layout` | full |
 | UI copy (errors, empty states) | `better-writing` | full |
 | Full review with ranked report | `better-interface` | full |
-| Review only what this PR changed | `interface-review` | full |
-| Phone → desktop width sweep | `viewport-audit` | full |
-| Build from a Figma file | `build-design` | full |
 | Architecture / Gantt diagrams | `diagram-design` | full |
 | 3D scroll landing page | `scroll-world` | full (paid account) |
-| Company marketing site | `taste-skill` | full |
+| Company marketing site | `design-taste-frontend` | full |
 
 ---
 
@@ -383,6 +380,7 @@ Fetched 2026-12-06. Upstream keeps moving; this pack does not follow automatical
 
 | Date | Change |
 | --- | --- |
+| 2026-12-17 | Cleared dual-draft leftovers; `--prompt` now falls back to description for vendored skills; removed dead routing rows; `install.sh` defaults to `--full` and is reinstall-safe |
 | 2026-12-17 | Installer defaults to `--full` for capable agents, `--lite` only for unknown/restricted ones; dropped project-based pruning; fixed taste-skill dir name so full audit passes |
 | 2026-12-17 | Installer Step 4 auto-tunes skills to the project via `tune.py --park` (reversible); README reframes lite as the complete workflow |
 | 2026-12-17 | Rebranded as a workflow: tagline, intro, pipeline diagram, 53 total skills |

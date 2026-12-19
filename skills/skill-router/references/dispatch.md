@@ -13,7 +13,7 @@
 | 帮我看看这句话有没有说错 | 是 — prompt-enhancer | 纠错 |
 | 今天几号 | 否 | 一次查询 |
 | 写完自己检查一下 | 是 — code-guardian | 明确自检 |
-| 这两种写法哪个好 | 是 — dual-draft | 比较 |
+| 帮我看看这张卡片的阴影 | 是 — ui-polish | 细节手感 |
 
 ## 多个命中时按链走
 
@@ -21,7 +21,6 @@
 | --- | --- |
 | 需求含糊的编码任务 | `coding-standard` → 写 → `code-guardian` |
 | 提示词有病句 | `prompt-enhancer` → 再看清理后要什么 |
-| 小产出、高风险 | `coding-standard` → `dual-draft` |
 | 做页面 / UI | `coding-standard` → 写 → `code-guardian`（细节再上 `ui-polish`） |
 | 要改 `/skills` 下任何东西 | `skill-guard` **先** |
 

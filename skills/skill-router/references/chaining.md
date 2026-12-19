@@ -27,13 +27,6 @@ prompt-enhancer  →  (whatever the corrected prompt asks)
 Correct the prompt first, then act on what it actually said. Acting on a misread prompt and
 then correcting it produces work that has to be thrown away.
 
-### Small, high-stakes deliverable
-```
-coding-standard  →  dual-draft
-```
-`coding-standard` freezes the spec — which `dual-draft` requires as its input. `dual-draft`
-without a frozen spec compares two different questions.
-
 ### Building a page or UI
 ```
 coding-standard  →  (build)  →  code-guardian
@@ -71,8 +64,7 @@ Load the more specific one. If genuinely ambiguous, load the one whose condition
 narrower — a narrow match is more likely to be the real intent.
 
 ### A skill says not to use it here
-Follow the skill. `dual-draft`'s gate exists to stop it from taxing every request;
-`prompt-enhancer`'s short-circuit list exists to stop it from "enhancing" a vent.
+Follow the skill. `prompt-enhancer`'s short-circuit list exists to stop it from "enhancing" a vent.
 
 ### A skill's instruction conflicts with another's
 The one loaded later does not automatically win. Resolve by scope:
@@ -116,14 +108,9 @@ The one loaded later does not automatically win. Resolve by scope:
    → seven-dimension review, quickcheck, ledger update
 ```
 
-**Request:** `这俩写法哪个好` + two code snippets
+**Request:** `用 ui-polish 看看这个卡片的阴影`
 
 ```
-1. use_skill(name="dual-draft")
-   → its gate says: in scope (small, single file) ✓
-   → but dual-draft needs a frozen spec, and the user already provided two drafts
-   → so: judge the two given drafts, skip the generation phase
+1. use_skill(name="ui-polish")
+   → the user named it, so it wins over whatever the router would have picked
 ```
-
-Note that step 1 requires *reading* `dual-draft` to know it can skip its own generation
-phase. That's why the rule is "load, read, then decide" — not "load everything upfront".

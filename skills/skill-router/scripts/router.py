@@ -32,7 +32,6 @@ WHEN = {
     "prompt-enhancer": "用户的话太短 / 太模糊 / 有错别字 / 句子读不通 / 需求啰嗦",
     "coding-standard": "写代码前先理清需求：需求含糊、空词、要动两个以上文件；任何多文件任务的起点",
     "code-guardian": "写完或改完代码、做页面或 UI，需要自检",
-    "dual-draft": "要比较两种做法，或要第二意见",
     "skill-guard": "有人要改 / 删 / 审计 skill",
     "skill-router": "（本 skill，已在上下文中 —— 不需要再加载）",
     "frontend-design": "做页面 / UI / 前端视觉，需要审美方向、字体层级与配色决策",
@@ -77,7 +76,7 @@ PROMPT_WHEN = {
 # Display order for the generated prompt: router first, then the rest.
 PROMPT_ORDER = [
     "skill-router", "prompt-enhancer", "coding-standard",
-    "code-guardian", "dual-draft", "skill-guard",
+    "code-guardian", "skill-guard",
 ]
 
 
@@ -292,8 +291,11 @@ def cmd_prompt(args, skills):
     print("顺序硬规则：多文件/写代码 → 先 coding-standard（preflight）；涉及动效实现或验收 → motion-quality")
     print("冲突规则：动效实现归 motion-quality，ui-polish 只做细节手感；两者都命中时先加载 motion-quality。")
     width = max(len(n) for n in ordered) + 2
+    by_name = {s["name"]: s for s in skills}
     for n in ordered:
-        when = PROMPT_WHEN.get(n) or WHEN.get(n) or "**UNMAPPED — add a WHEN entry**"
+        when = PROMPT_WHEN.get(n) or WHEN.get(n)
+        if not when:
+            when = trigger_for(by_name[n]) or "**UNMAPPED — add a WHEN entry**"
         print("- %s%s" % (n.ljust(width), when))
     return 0
 

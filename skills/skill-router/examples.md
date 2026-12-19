@@ -74,9 +74,9 @@ One load, not two. The chain says `coding-standard` → write → `code-guardian
 
 ## 3. User names a skill → they win
 
-**Request:** `用 dual-draft 比较一下这两个排序实现`
+**Request:** `用 ui-polish 看看这个卡片的阴影`
 
-The router might have said: small, single file, comparison → `dual-draft`. Same answer.
+The router might have said: radius / shadow detail → `ui-polish`. Same answer.
 
 But consider:
 

@@ -18,7 +18,7 @@ cp -r skills/* "$SK"/
 
 ```
 需求不清楚  →  prompt-enhancer / coding-standard
-写代码      →  code-guardian（自检）/ dual-draft（两稿对比）
+写代码      →  code-guardian（自检）/ workflow（五阶段流水线）
 做界面      →  ui-polish / ui-a11y-rules / web-motion / motion-quality / ai-slop-zh
 交付        →  git-love / github-readme
 技能自己    →  skill-router / skill-guard
@@ -29,7 +29,7 @@ cp -r skills/* "$SK"/
 | `prompt-enhancer` | 话太短、太糊、有错别字、前后矛盾：先清理再动手 | 需求 |
 | `coding-standard` | 拆需求、判范围、什么时候问什么时候猜、诚实汇报 | 需求 |
 | `code-guardian` | 七维自检 + 静态检查（可变默认参数、裸 except、硬编码密钥…） | 实现 |
-| `dual-draft` | 小产出、高风险时写两盲稿，逐维打分再合并 | 实现 |
+| `workflow` | 默认流水线：澄清 → 方案 → 实现 → 检查 → 交付 | 流程 |
 | `ui-polish` | 圆角、阴影、命中区、时长表、光学对齐 | 前端 |
 | `ui-a11y-rules` | 无障碍与交互硬规则，二值判断，输出 `文件:行 / 规则 / 改法` | 前端 |
 | `web-motion` | 24 个动作 + 时序语法 + 两个脚本 | 前端 |
@@ -52,7 +52,6 @@ cp -r skills/* "$SK"/
 | `code-guardian/quickcheck.py` | 代码静态检查 | python3 |
 | `coding-standard/spec_lint.py` | 需求里的空话词（数据/系统/模块…） | python3 |
 | `coding-standard/preflight.py` | 动手前的范围检查 | python3 |
-| `dual-draft/score.py` | 两稿逐维打分 | python3 |
 | `prompt-enhancer/text_audit.py` | 提示词病句与错别字 | python3 |
 | `skill-router/router.py` | 技能索引生成与审计 | python3 |
 | `skill-guard/vault.py` | 哈希清单、封存、校验 | python3 |

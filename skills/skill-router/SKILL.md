@@ -25,19 +25,19 @@ compatibility: 需要 python3（scripts/router.py）。没有也能用，索引�
 | --- | --- |
 | `ai-slop-zh` | 文字一眼是 AI 写的、满篇「我记住了 / 比刚才稳 / 心跳漏了一拍」，或要写人话文案 |
 | `code-guardian` | 写完或改完代码、做页面或 UI，需要自检 |
-| `coding-standard` | 要写代码但需求不清楚，或要动两个以上文件 |
-| `dual-draft` | 要比较两种做法，或要第二意见 |
+| `coding-standard` | 写代码前先理清需求：需求含糊、空词、要动两个以上文件；任何多文件任务的起点 |
 | `git-love` | 写代码要提交、写 commit message、开分支、解冲突、回滚 / 撤销 |
 | `github-readme` | 写或重写 GitHub README、加徽章 / 架构图 / 多语言、或审现有 README 结构 |
-| `motion-quality` | 动效实现要过机器可查的门禁，或要审动效质量 |
+| `motion-quality` | 写或改前端动效实现、动效验收、拖拽/吸附手感问题、CSS-JS 质量体检、静态资源交付策略 |
 | `prompt-enhancer` | 用户的话太短 / 太模糊 / 有错别字 / 句子读不通 / 需求啰嗦 |
 | `skill-guard` | 有人要改 / 删 / 审计 skill |
 | `skill-router` | （本 skill，已在上下文中 —— 不需要再加载） |
 | `ui-a11y-rules` | 写完或改完前端要过一遍无障碍与交互硬规则，或上线前审查 |
-| `ui-polish` | 页面能用但说不出哪里别扭、要调 hover / 按压 / 动效 / 圆角 / 阴影细节 |
+| `ui-polish` | 页面能用但说不出哪里别扭；只调圆角 / 阴影 / 按压态 / 命中区等细节手感（不写动效实现） |
 | `web-motion` | 要写动效 / 入场 / 转场 / 滚动联动 / 拖拽惯性，或页面动起来像 PPT |
+| `workflow` | 任何要动代码 / 改文档 / 交付产品的任务——先走这张表，再按阶段加载别的技能 |
 
-_13 skill(s) · 装完上游后跑 `router.py --refresh` 会自动补全_
+_13 skill(s) · fingerprint c24bc8891d96e31c · root `/workspace/pack/skills`_
 <!-- END INDEX -->
 
 ## 命令

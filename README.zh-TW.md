@@ -130,7 +130,7 @@ cd frontend-discipline
 # 精簡版：13 個自建技能
 sh install.sh --lite /skills/
 
-# 完整版：13 自建 + 49 上游 = 62 個技能
+# 完整版：13 自建 + 40 上游 = 53 個技能
 sh install.sh --full /skills/
 
 # 裝完會印出每個技能的行數與 token 估算，以及合計
@@ -231,12 +231,9 @@ no structural motion problems found.
 | 佈局分組 / 響應式 | `better-layout` | full |
 | 介面文案（報錯、空狀態） | `better-writing` | full |
 | 整體評審，要排序報告 | `better-interface` | full |
-| 只審這個 PR 引入的問題 | `interface-review` | full |
-| 手機到桌面逐寬度審 | `viewport-audit` | full |
-| 按 Figma 還原 | `build-design` | full |
 | 畫架構圖 / 甘特圖 | `diagram-design` | full |
 | 3D 飛行式滾動落地頁 | `scroll-world` | full（需帳號） |
-| 做公司官網 | `taste-skill` | full |
+| 做公司官網 | `design-taste-frontend` | full |
 
 ---
 
@@ -333,7 +330,7 @@ flowchart TD
 | `motion_audit.py` 對壞樣本 | ✅ 已驗證 | 4 ERROR / 5 WARN，退出碼 1 |
 | `motion_audit.py` 對好樣本 | ✅ 已驗證 | 0 ERROR，退出碼 0 |
 | `spring_linear.py` 預設參數 | ✅ 已驗證 | ζ=0.727，過衝 3.6% |
-| `install.sh` 裝到空目錄 | ✅ 已驗證 | 得到 49 個 `SKILL.md` |
+| `install.sh` 裝到空目錄 | ✅ 已驗證 | 得到 53 個 `SKILL.md` |
 | 三個 lite 技能可被載入 | ✅ 已驗證 | 實際呼叫返回全文 |
 | 真機掉幀 / Safari 差異 | ❌ 未驗證 | 無裝置 |
 | `scroll-world` 端到端出片 | ❌ 未驗證 | 無 Higgsfield 帳號 |
@@ -382,6 +379,7 @@ A：可以，每份檔案都標了來源與許可，單獨取用不受本倉庫�
 
 | 日期 | 變更 |
 | --- | --- |
+| 2026-12-17 | Cleared dual-draft leftovers; `--prompt` now falls back to description for vendored skills; removed dead routing rows; `install.sh` defaults to `--full` and is reinstall-safe |
 | 2026-12-17 | Installer defaults to `--full` for capable agents, `--lite` only for unknown/restricted ones; dropped project-based pruning; fixed taste-skill dir name so full audit passes |
 | 2026-12-17 | Installer Step 4 auto-tunes skills to the project via `tune.py --park` (reversible); README reframes lite as the complete workflow |
 | 2026-12-17 | Rebranded as a workflow: tagline, intro, pipeline diagram, 53 total skills |
