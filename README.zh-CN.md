@@ -128,14 +128,17 @@ TMP=$(mktemp -d)
 git clone https://github.com/MP00N/frontend-discipline.git
 cd frontend-discipline
 
-# 精简版：13 个自建技能
-sh install.sh --lite /skills/
+# default: full, 13 + 40 upstream = 53 skills, into $HOME/.claude/skills
+sh install.sh
 
-# 完全版：13 自建 + 40 上游 = 53 个技能
+# lite: 13 self-authored skills, zero deps
+sh install.sh --lite
+
+# or name the target explicitly
 sh install.sh --full /skills/
 
-# 装完会打印每个技能的行数与 token 估算，以及合计
-python3 /skills/skill-router/scripts/cost.py
+# install prints lines and estimated tokens per skill, plus the total
+python3 ~/.claude/skills/skill-router/scripts/cost.py
 ```
 
 装完验证，退出码非 0 说明有问题：
@@ -380,6 +383,7 @@ A：可以，每份文件都标了来源与许可，单独取用不受本仓库�
 
 | 日期 | 变更 |
 | --- | --- |
+| 2026-12-17 | selftest passes on both tiers (vendored check skipped on lite, quickcheck scans authored skills only); WHEN triggers for 40 upstream skills; index footer no longer stores an absolute path; install.sh defaults to $HOME/.claude/skills |
 | 2026-12-17 | Cleared dual-draft leftovers; `--prompt` now falls back to description for vendored skills; removed dead routing rows; `install.sh` defaults to `--full` and is reinstall-safe |
 | 2026-12-17 | Installer defaults to `--full` for capable agents, `--lite` only for unknown/restricted ones; dropped project-based pruning; fixed taste-skill dir name so full audit passes |
 | 2026-12-17 | Installer Step 4 auto-tunes skills to the project via `tune.py --park` (reversible); README reframes lite as the complete workflow |

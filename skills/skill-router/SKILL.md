@@ -37,7 +37,7 @@ compatibility: 需要 python3（scripts/router.py）。没有也能用，索引�
 | `web-motion` | 要写动效 / 入场 / 转场 / 滚动联动 / 拖拽惯性，或页面动起来像 PPT |
 | `workflow` | 任何要动代码 / 改文档 / 交付产品的任务——先走这张表，再按阶段加载别的技能 |
 
-_13 skill(s) · fingerprint c24bc8891d96e31c · root `/workspace/pack/skills`_
+_13 skill(s) · fingerprint c24bc8891d96e31c_
 <!-- END INDEX -->
 
 ## 命令

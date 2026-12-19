@@ -47,7 +47,7 @@ compatibility: 纯文本规则，无脚本、无依赖。
 ## 阶段 3：检查
 
 - 代码：`code-guardian` 的七维自检 + 静态检查。
-- 界面：`ui-polish`（手感）或 `ui-a11y-rules`（硬规则）或 `web-motion`（动效）。
+- 界面：`ui-polish`（手感）或 `ui-a11y-rules`（硬规则）；动效实现与验收归 `motion-quality`，与 `ui-polish` 同时命中时先加载 `motion-quality`（冲突裁决同 `skill-router` 的硬规则）。
 - 文字：`ai-slop-zh`（有文案时）。
 - 技能本身被改：先 `skill-guard`。
 - **发现的问题当场修**，不写进清单里等下次。

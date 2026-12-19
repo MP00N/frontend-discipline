@@ -1,7 +1,7 @@
 #!/bin/sh
 # 装技能。
 #
-#   sh install.sh [--full|--lite] [目标目录]      默认 --full，目标 /skills
+#   sh install.sh [--full|--lite] [目标目录]      默认 --full，目标 $HOME/.claude/skills
 #
 #   --full   默认：skills/ 13 个自建 + vendors/ 40 个上游 = 53 个技能
 #   --lite   只装 skills/：13 个自建技能，98 文件，零第三方依赖（受限环境用）
@@ -10,7 +10,7 @@
 set -e
 
 MODE=full
-DEST=/skills
+DEST=""
 for arg in "$@"; do
   case "$arg" in
     --lite) MODE=lite ;;
@@ -19,6 +19,15 @@ for arg in "$@"; do
     *) DEST=$arg ;;
   esac
 done
+
+if [ -z "$DEST" ]; then
+  if [ -d "$HOME/.claude/skills" ] || [ -w "$HOME" ]; then
+    DEST="$HOME/.claude/skills"
+  else
+    echo "请指定目标目录：sh install.sh --full <目录>" >&2
+    exit 2
+  fi
+fi
 
 HERE=$(cd "$(dirname "$0")" && pwd)
 S=$HERE/skills

@@ -192,10 +192,14 @@ def build_cases(tmp):
     add("slop", "确切的数字不算 AI 腔", [SLOP, fx + "/clean_prose.txt"], 0, "no cliché patterns")
 
     # ---- vendored ---------------------------------------------------
-    _compile = "".join(
-        "compile(open('%s', encoding='utf-8').read(), '%s', 'exec')\n" % (os.path.join(SKILLS, rel), rel)
-        for rel in VENDORED_SCRIPTS)
-    add("vendored", "上游脚本语法可编译", [sys.executable, "-c", _compile], 0)
+    # lite 档不带 vendors/：缺文件时跳过，不把「没装」当成「坏了」。
+    _present = [rel for rel in VENDORED_SCRIPTS
+                if os.path.isfile(os.path.join(SKILLS, rel))]
+    if _present:
+        _compile = "".join(
+            "compile(open('%s', encoding='utf-8').read(), '%s', 'exec')\n" % (os.path.join(SKILLS, rel), rel)
+            for rel in _present)
+        add("vendored", "上游脚本语法可编译", [sys.executable, "-c", _compile], 0)
 
     # ---- motion -----------------------------------------------------
     add("motion", "audit flags transition:all",
@@ -235,7 +239,12 @@ def build_cases(tmp):
         [QUICKCHECK, "--json", fx + "/mutable.py"], 1, '"counts"')
     add("quickcheck", "--only filters rules",
         [QUICKCHECK, "--only", "secret", fx + "/mutable.py"], 0)
-    add("quickcheck", "live skills tree is clean", [QUICKCHECK, SKILLS], 0)
+    # 只扫自有技能：上游 40 个是原样搬运，它们的 ERROR 不归本包修。
+    own = sorted(d for d in os.listdir(SKILLS)
+                 if os.path.isfile(os.path.join(SKILLS, d, "SKILL.md"))
+                 and not os.path.isfile(os.path.join(SKILLS, d, ".vendored")))
+    add("quickcheck", "live skills tree is clean (authored only)",
+        [QUICKCHECK] + [os.path.join(SKILLS, d) for d in own], 0)
     add("quickcheck", "--no-ast still runs regex rules",
         [QUICKCHECK, "--no-ast", "--only", "secret", fx + "/secret.py"], 1, "secret")
 

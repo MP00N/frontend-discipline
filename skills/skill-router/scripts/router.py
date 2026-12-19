@@ -41,7 +41,6 @@ WHEN = {
     "ui-polish": "页面能用但说不出哪里别扭；只调圆角 / 阴影 / 按压态 / 命中区等细节手感（不写动效实现）",
     "ui-a11y-rules": "写完或改完前端要过一遍无障碍与交互硬规则，或上线前审查",
     "web-motion": "要写动效 / 入场 / 转场 / 滚动联动 / 拖拽惯性，或页面动起来像 PPT",
-    "afk": "人不在时让 agent 自己推进改进并留下报告",
     "better-accessibility": "审并修键盘 / 焦点 / ARIA / 表单 / 读屏 / 缩放，对齐 WCAG 2.2",
     "better-colors": "生成调色板、命名语义 token、格式转换、核算对比度",
     "better-interface": "对一个屏幕 / 流程 / 整站做综合评审，出一份排序报告",
@@ -50,20 +49,42 @@ WHEN = {
     "better-typography": "字阶、间距、字体特性、换行截断与标点",
     "better-ui": "圆角、光学对齐、阴影、图标状态的具体取值",
     "better-writing": "界面文案：标签、报错、空状态、确认语",
-    "break": "把组件放进所有能触达的场景做压力测试",
-    "build-design": "按 Figma 或设计图还原界面，复用项目已有 token 与组件",
-    "explain-interface": "解释某个网站 / 特效 / 动效是怎么做出来的",
-    "interface-review": "审一个分支 / PR / 未提交改动引入的界面问题",
-    "state-machine": "把组件的每个状态铺在一页上，带假数据和切换器",
-    "upskill": "复盘项目与历史会话，提出并落地能省时间的 skill / hook",
-    "variant": "给正在做的组件出多个变体并帮着挑",
-    "viewport-audit": "从手机到桌面逐个宽度审并修，存带标注的前后对比图",
     "scroll-world": "做滚动运镜（飞行穿越式）落地页，需要 Higgsfield 出图",
     "diagram-design": "出架构 / 流程 / 时序 / ER / 甘特 / Sankey 等 54 类图表",
     "github-readme": "写或重写 GitHub README、加徽章 / 架构图 / 多语言、或审现有 README 结构",
     "workflow": "任何要动代码 / 改文档 / 交付产品的任务——先走这张表，再按阶段加载别的技能",
     "ai-slop-zh": "文字一眼是 AI 写的、满篇「我记住了 / 比刚才稳 / 心跳漏了一拍」，或要写人话文案",
     "motion-quality": "写或改前端动效实现、动效验收、拖拽/吸附手感问题、CSS-JS 质量体检、静态资源交付策略",
+    "animate": "从零写一个动画，决定要不要动 / 用哪条曲线和时长 / 怎么被打断",
+    "animate-expo": "在 React Native / Expo 里做动画（同一套决策顺序，Expo 版）",
+    "animation-performance": "动画卡顿 / 掉帧 / 抖动，要查清原因并留在帧预算内",
+    "animation-vocabulary": "问「这个动效叫什么」：把模糊描述换成标准术语",
+    "anti-ui-slop": "要防住模板化 AI 界面：定设计契约、补状态、跑收尾门禁",
+    "apple-design": "做或审手势驱动界面：弹簧、拖拽 / 滑动 / 底部弹层、可中断转场",
+    "ask-emil": "在 emil 那组技能里不知道用哪个时（只限 emil 组，不替代 skill-router）",
+    "ask-sonner": "用 Sonner 的 React toast：安装接线、promise / loading toast、样式与定位",
+    "break-ui": "用最坏数据压测界面：超长名字、不可断邮箱、缺字段、零条、非拉丁文、emoji",
+    "choreograph": "多个元素一起动：谁先谁后、重叠多少、什么不动",
+    "design-taste-frontend": "做公司官网 / 落地页，要一套完整审美与文案体系",
+    "emil-design-eng": "UI 组件的交互与打磨：按压 / hover、弹层、细节手感",
+    "find-animation-opportunities": "找哪些地方该动而没动（只提建议，不改代码）",
+    "fix-layout-shift": "内容跳动、字体加载闪、图片占位缺失、数字变化挤宽度",
+    "gestures": "做拖拽 / 滑动 / 弹层手势：1:1 跟手、可中断",
+    "image-to-ui": "照着截图 / 设计稿 1:1 还原成界面，渲染对比再修",
+    "impeccable": "设计 / 重做 / 评审 / 打磨一个前端界面：落地页、仪表盘、表单、空状态",
+    "improve-animations": "把现有动效代码做一次有优先级的审计与改进计划（只读）",
+    "learn-taste": "把这次设计上的纠正沉淀成规则：DESIGN.md、项目技能或 lint",
+    "make-interfaces-feel-better": "界面能用但手感不对：圆角、阴影、光学对齐、按压态",
+    "mobile-native": "网页在手机上要像原生应用：粘滞 hover、点击高亮、100vh、输入缩放",
+    "pick-ui-library": "给前端任务挑库：组件原语、toast、抽屉、命令面板、图表、拖拽、状态",
+    "prototype": "要几个真正不同的版本并排对比，挑一个留下来",
+    "remove-animations": "找出不该有的动效并删掉（键盘操作、高频界面、纯装饰）",
+    "review-animations": "审动画代码够不够好，默认挑刺，不轻易放行",
+    "ui-design": "用真实产品截图做 UI / UX 设计、布局、设计系统与改版",
+    "ui-radar": "找真实 UI 参考：同类应用、流程、布局、组件、交互状态",
+    "uizze-ui": "用 Uizze 的案例与资源做 UI/UX：设计系统、字体、图标、交互",
+    "video-shotcraft": "做产品视频：Remotion、真实页面录制、分镜卡、节拍与音效",
+    "write-swift": "写现代 Swift：值类型、Swift 6 并发安全、协议与泛型、Swift Testing",
 }
 
 # Overrides used when generating the paste-ready injection prompt. The index row for
@@ -175,8 +196,8 @@ def render_index(skills, root):
     # No timestamp here on purpose. The fingerprint already identifies the content, and a
     # timestamp makes the index compare unequal to itself one minute later - a check that
     # always reports stale is a check that gets ignored.
-    out.append("_%d skill(s) · fingerprint %s · root `%s`_"
-               % (len(skills), fingerprint(skills), root))
+    out.append("_%d skill(s) · fingerprint %s_"
+               % (len(skills), fingerprint(skills)))
     if unmapped:
         out.append("")
         out.append("> **UNMAPPED:** %s — present in `%s` but has no trigger line."
@@ -414,6 +435,33 @@ def audit_coverage(skills, selftest_name="selftest.py"):
     return problems
 
 
+# Built-in Anthropic skills that may be present in the host but are not shipped here.
+BUILTIN_MAYBE = {"frontend-design", "canvas-design", "theme-factory"}
+
+
+def audit_dead_when(skills):
+    """WHEN keys pointing at skills that are not installed. Warning only."""
+    present = {s["name"] for s in skills}
+    return sorted(k for k in WHEN if k not in present and k not in BUILTIN_MAYBE)
+
+
+def vendored_names(skills_root):
+    """Skill names that exist in a sibling vendors/ tree (repo layout), by frontmatter name."""
+    vendors = os.path.join(os.path.dirname(os.path.abspath(skills_root)), "vendors")
+    names = set()
+    if not os.path.isdir(vendors):
+        return None
+    for dirpath, _, files in os.walk(vendors):
+        if "SKILL.md" in files:
+            try:
+                fm = parse_frontmatter(open(os.path.join(dirpath, "SKILL.md"),
+                                            encoding="utf-8").read())
+            except OSError:
+                continue
+            names.add(fm.get("name") or os.path.basename(dirpath))
+    return names
+
+
 def cmd_audit(args, skills):
     print("=== skill audit ===")
     print("root %s · %d skill(s)" % (args.skills, len(skills)))
@@ -436,6 +484,16 @@ def cmd_audit(args, skills):
         print("[FAIL] coverage")
         for p in coverage:
             print("   - %s" % p)
+
+    # 死键只在仓库布局里查得到（有同级 vendors/）。装在别处的树不知道上游有哪些，跳过。
+    vnames = vendored_names(args.skills)
+    if vnames is not None:
+        known = {s["name"] for s in skills} | vnames
+        dead = sorted(k for k in WHEN if k not in known and k not in BUILTIN_MAYBE)
+        if dead:
+            print()
+            print("[FAIL] WHEN keys with no skill anywhere: %s" % ", ".join(dead))
+            failed += 1
 
     print()
     if failed:
