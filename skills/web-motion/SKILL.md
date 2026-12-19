@@ -70,7 +70,7 @@ compatibility: 纯文本规则 + python3 脚本（静态审计与弹簧曲线生
 
 见 [references/verify.md](references/verify.md)。三层：
 
-1. **静态**：`python3 /skills/web-motion/scripts/motion_audit.py <路径>` 查反模式（布局属性动画、
+1. **静态**：`python3 scripts/motion_audit.py <路径>` 查反模式（布局属性动画、
    `transition: all`、缺减动效、时长越界、无限装饰动画）。
 2. **时间采样**：关键帧的起止时刻、位移量、是否可中断，用数字对一遍。
 3. **真机**：手机上看一遍，中低端安卓 + 省电模式。模拟器不算。

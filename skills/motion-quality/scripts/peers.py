@@ -202,7 +202,7 @@ def plan(rows, mode, cfg):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--skills-dir", default="/skills")
+    parser.add_argument("--skills-dir", default=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--handoff", action="store_true")
     parser.add_argument("--missing", action="store_true")

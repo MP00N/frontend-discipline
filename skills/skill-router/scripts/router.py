@@ -21,7 +21,7 @@ import os
 import re
 import sys
 
-DEFAULT_SKILLS = "/skills"
+DEFAULT_SKILLS = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SELF = "skill-router"
 BEGIN = "<!-- BEGIN INDEX -->"
 END = "<!-- END INDEX -->"
@@ -334,11 +334,14 @@ def audit_links(skill, body):
         if not os.path.exists(os.path.join(base, target)):
             problems.append("broken link: %s" % link)
 
-    for spath in sorted(set(re.findall(r"/skills/[\w-]+/scripts/[\w.]+", body))):
+    if os.path.isfile(os.path.join(base, ".vendored")):
+        return problems  # upstream files are unmodified; their links are not ours to enforce
+    for name in sorted(set(re.findall(r"scripts/[\w-]+\.py", body))):
+        spath = os.path.join(base, name)
         if not os.path.exists(spath):
-            problems.append("missing script: %s" % spath)
+            problems.append("missing script: %s" % name)
         elif not os.access(spath, os.X_OK):
-            problems.append("script not executable: %s" % spath)
+            problems.append("script not executable: %s" % name)
     return problems
 
 

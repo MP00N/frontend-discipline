@@ -116,7 +116,7 @@ Render the labels in the user's language.
 Lint a written spec before coding (the empty-word check; preflight.py checks the shape):
 
 ```
-python3 /skills/coding-standard/scripts/spec_lint.py <spec.md>
+python3 scripts/spec_lint.py <spec.md>
 ```
 
 Full walkthrough: [examples.md](examples.md)

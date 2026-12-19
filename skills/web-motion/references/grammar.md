@@ -52,7 +52,7 @@
 用 CSS 表达弹簧，把它采样成 `linear()`：
 
 ```
-python3 /skills/web-motion/scripts/spring_linear.py 320 26 1 350
+python3 scripts/spring_linear.py 320 26 1 350
 ```
 
 输出一段 `linear(...)` 和推荐时长，直接贴进 `transition-timing-function`。

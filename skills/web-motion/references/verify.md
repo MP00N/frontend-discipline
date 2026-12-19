@@ -5,7 +5,7 @@
 ## 第一层 · 静态（总能做）
 
 ```
-python3 /skills/web-motion/scripts/motion_audit.py src/
+python3 scripts/motion_audit.py src/
 ```
 
 查的是**结构性问题**，不是审美：

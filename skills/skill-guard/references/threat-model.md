@@ -35,7 +35,7 @@ The realistic threats are the first three. The design targets those.
 **Status: unavailable on this machine.**
 
 ```
-$ chattr +i /skills/.probe
+$ chattr +i <skills-root>/.probe
 chattr: Operation not supported
 ```
 

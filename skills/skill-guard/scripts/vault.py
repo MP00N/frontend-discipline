@@ -30,7 +30,7 @@ import shutil
 import sys
 import time
 
-DEFAULT_SKILLS = "/skills"
+DEFAULT_SKILLS = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 # The vault lives inside the skills root because that is the only path that survives.
 #
 # It was originally under /workspace, which turned out to be a bind mount keyed to a
@@ -41,7 +41,7 @@ DEFAULT_SKILLS = "/skills"
 # Putting it inside the protected directory is a real weakening - a coordinated rewrite can
 # take both - which is exactly why the off-device fingerprint exists. It is excluded from
 # the scan so the manifest cannot try to hash its own mirror.
-DEFAULT_VAULT = "/skills/.vault"
+DEFAULT_VAULT = os.path.join(DEFAULT_SKILLS, ".vault")
 SKIP_DIRS = {"__pycache__", ".git", ".vault"}
 
 # A skill contains two kinds of file.

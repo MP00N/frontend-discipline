@@ -81,7 +81,7 @@ Chinese word table (data, stays Chinese): [zh-typos.md](references/zh-typos.md).
 **Objective checks go to the script; semantic judgement stays with you.**
 
 ```
-python3 /skills/prompt-enhancer/scripts/text_audit.py "<text>"
+python3 scripts/text_audit.py "<text>"
 ```
 
 It reports only what needs no understanding: rare characters, repeated punctuation, missing

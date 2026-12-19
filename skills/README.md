@@ -7,10 +7,10 @@
 ## 装
 
 ```bash
-cp -r skills/* /skills/
+cp -r skills/* "$SK"/
 ```
 
-`sh install.sh --lite /skills` 等价于 `cp -r skills/* /skills/`，装完多出十三个目录。
+`sh install.sh --lite /skills` 等价于 `cp -r skills/* "$SK"/`，装完多出十三个目录。
 
 ## 为什么是这十三个
 
@@ -61,9 +61,9 @@ cp -r skills/* /skills/
 
 ```bash
 # 最常用的三条
-python3 /skills/web-motion/scripts/motion_audit.py src/
-python3 /skills/ai-slop-zh/scripts/slop_audit.py README.md docs/
-python3 /skills/code-guardian/scripts/quickcheck.py .
+python3 "$SK"/web-motion/scripts/motion_audit.py src/
+python3 "$SK"/ai-slop-zh/scripts/slop_audit.py README.md docs/
+python3 "$SK"/code-guardian/scripts/quickcheck.py .
 ```
 
 ## 已验证 / 未验证

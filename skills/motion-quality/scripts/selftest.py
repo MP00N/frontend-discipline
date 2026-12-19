@@ -218,8 +218,9 @@ def case_ecosystem():
                           capture_output=True, text=True, timeout=120)
     data = json.loads(done.stdout)
     seen = {row["skill"]: row["role"] for row in data["skills"]}
-    installed = [d for d in os.listdir("/skills")
-                 if os.path.isfile(os.path.join("/skills", d, "SKILL.md"))]
+    _R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    installed = [d for d in os.listdir(_R)
+                 if os.path.isfile(os.path.join(_R, d, "SKILL.md"))]
     missing = [d for d in installed if d not in seen]
     if missing:
         return False, "not in the map: %s" % ", ".join(missing)

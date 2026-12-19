@@ -18,7 +18,7 @@ Write → self-review → ledger → never repeat. The point is the **loop**: a 
 
 ## 0. Load memory (before writing anything)
 
-Read the **Effective rules** section of `/skills/code-guardian/ledger/lessons.md` and treat
+Read the **Effective rules** section of `ledger/lessons.md` and treat
 every entry as a hard constraint for this task. The ledger ships with 16 seeded rules across
 Python / JS / SQL / security / delivery / UI. Read them before the first line of code.
 
@@ -37,7 +37,7 @@ delivery completeness → platform fit
 ## 3. Run the checker
 
 ```
-python3 /skills/code-guardian/scripts/quickcheck.py <file-or-dir>
+python3 scripts/quickcheck.py <file-or-dir>
 ```
 
 - **Python goes through AST**: mutable default args, bare except, `except Exception: pass`,
@@ -106,7 +106,7 @@ Render the labels in the user's language.
 ## 6. Ledger (the loop closes here)
 
 Distil each mistake into **one reusable rule** and append it to
-`/skills/code-guardian/ledger/lessons.md`:
+`ledger/lessons.md`:
 
 - Record the **rule**, not the event. Write "a failed request result must not enter the cache,
   or it will return empty forever" — not "I got line 3 wrong today".

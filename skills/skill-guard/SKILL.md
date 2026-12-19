@@ -80,12 +80,12 @@ Current state patterns: `**/ledger/**`, `**/state/**`, `*.state.json`
 ## Commands
 
 ```
-python3 /skills/skill-guard/scripts/vault.py seal              # manifest + content mirror
-python3 /skills/skill-guard/scripts/vault.py verify            # compare; exit 1 on drift
-python3 /skills/skill-guard/scripts/vault.py restore [path...] # copy back from the mirror
-python3 /skills/skill-guard/scripts/vault.py status            # one-line summary
-python3 /skills/skill-guard/scripts/vault.py lock              # try to drop write bits
-python3 /skills/skill-guard/scripts/vault.py unlock            # restore write bits
+python3 scripts/vault.py seal              # manifest + content mirror
+python3 scripts/vault.py verify            # compare; exit 1 on drift
+python3 scripts/vault.py restore [path...] # copy back from the mirror
+python3 scripts/vault.py status            # one-line summary
+python3 scripts/vault.py lock              # try to drop write bits
+python3 scripts/vault.py unlock            # restore write bits
 ```
 
 ## Detection without recovery is half a mechanism
@@ -115,7 +115,7 @@ edits — not against a rewrite of both.
 Verify against a recorded fingerprint:
 
 ```
-python3 /skills/skill-guard/scripts/vault.py verify --against <fingerprint>
+python3 scripts/vault.py verify --against <fingerprint>
 ```
 
 ## What each layer actually does

@@ -23,7 +23,7 @@ import os
 import subprocess
 import sys
 
-SKILLS = "/skills"
+SKILLS = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 ROUTER = os.path.join(SKILLS, "skill-router", "scripts", "router.py")
 SELFTEST = os.path.join(SKILLS, "skill-router", "scripts", "selftest.py")
 QUICKCHECK = os.path.join(SKILLS, "code-guardian", "scripts", "quickcheck.py")

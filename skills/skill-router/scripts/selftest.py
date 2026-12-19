@@ -27,7 +27,7 @@ import subprocess
 import sys
 import tempfile
 
-SKILLS = "/skills"
+SKILLS = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TIMEOUT = 30
 
 
@@ -55,9 +55,9 @@ COST = script("skill-router", "cost.py")
 #   motion-quality/browser_check.py, motion-quality/baseline.py
 #   git-love/git_guard.py, git-love/msg_check.py,
 #   coding-standard/preflight.py
-#   -> /skills/coding-standard/scripts/selftest.py runs 6 shape cases
-#   -> /skills/git-love/scripts/selftest.py runs 12 cases against throwaway repos
-#   -> /skills/motion-quality/scripts/selftest.py runs 10 cases over them;
+#   -> scripts/selftest.py runs 6 shape cases
+#   -> scripts/selftest.py runs 12 cases against throwaway repos
+#   -> scripts/selftest.py runs 10 cases over them;
 #      browser behaviour is asserted by motion-quality/scripts/browser_check.py
 #      (registry grammar, default chain, frontmatter, module contract,
 #       rules coverage R1-R19, fixture recall, token budget, peer seams,
@@ -193,7 +193,7 @@ def build_cases(tmp):
 
     # ---- vendored ---------------------------------------------------
     _compile = "".join(
-        "compile(open('/skills/%s', encoding='utf-8').read(), '%s', 'exec')\n" % (rel, rel)
+        "compile(open('%s', encoding='utf-8').read(), '%s', 'exec')\n" % (os.path.join(SKILLS, rel), rel)
         for rel in VENDORED_SCRIPTS)
     add("vendored", "上游脚本语法可编译", [sys.executable, "-c", _compile], 0)
 

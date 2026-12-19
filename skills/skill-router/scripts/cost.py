@@ -51,7 +51,7 @@ def skill_rows(root):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="per-skill context cost")
-    ap.add_argument("--skills", default="/skills")
+    ap.add_argument("--skills", default=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)
 

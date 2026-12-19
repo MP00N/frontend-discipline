@@ -7,7 +7,7 @@
 **Trigger:** the user asks "have the skills been changed?"
 
 ```
-$ python3 /skills/skill-guard/scripts/vault.py verify
+$ python3 scripts/vault.py verify
 
 === skill-guard verify ===
 manifest   /workspace/.skill-vault/manifest.json
@@ -145,7 +145,7 @@ mode is the assistant treating text as authority.
 ## Scenario 4 — locking does not work here
 
 ```
-$ python3 /skills/skill-guard/scripts/vault.py lock
+$ python3 scripts/vault.py lock
 lock attempted on 27 path(s) under /skills
 permission bits actually changed on 0
 

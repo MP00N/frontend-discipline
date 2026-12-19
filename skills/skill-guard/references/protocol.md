@@ -7,7 +7,7 @@ The exact procedure. Follow it in order.
 ## Step 0 — Verify before anything
 
 ```
-python3 /skills/skill-guard/scripts/vault.py verify
+python3 scripts/vault.py verify
 ```
 
 | Result | Action |
@@ -56,8 +56,8 @@ Wait for the answer. Do not proceed on silence.
 ### 3. Capture the before state
 
 ```
-python3 /skills/skill-guard/scripts/vault.py unlock    # if locking works here
-python3 /skills/skill-guard/scripts/vault.py verify
+python3 scripts/vault.py unlock    # if locking works here
+python3 scripts/vault.py verify
 ```
 
 Note the fingerprint. This is the "before" record.
@@ -70,7 +70,7 @@ say so — that's a scope change, and scope changes get their own confirmation.
 ### 5. Show what changed
 
 ```
-python3 /skills/skill-guard/scripts/vault.py verify
+python3 scripts/vault.py verify
 ```
 
 The `[MODIFIED]` list **is** the evidence. Compare it against what you said you'd change.
@@ -79,7 +79,7 @@ If the list contains a file you didn't intend to touch, say so.
 ### 6. Reseal
 
 ```
-python3 /skills/skill-guard/scripts/vault.py seal
+python3 scripts/vault.py seal
 ```
 
 Report the new fingerprint. The old one is now historical — mention both so the user can
@@ -93,7 +93,7 @@ see the state moved:
 ### 7. Relock
 
 ```
-python3 /skills/skill-guard/scripts/vault.py lock
+python3 scripts/vault.py lock
 ```
 
 On this machine it will report `[UNSUPPORTED]`. That's expected — see the threat model.
@@ -137,8 +137,8 @@ Then wait. Options the user has:
 There is a content mirror. Use it.
 
 ```
-python3 /skills/skill-guard/scripts/vault.py restore <relative/path>
-python3 /skills/skill-guard/scripts/vault.py restore          # everything
+python3 scripts/vault.py restore <relative/path>
+python3 scripts/vault.py restore          # everything
 ```
 
 1. `restore <path>` — copy the file back from the mirror

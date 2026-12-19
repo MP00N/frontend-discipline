@@ -133,7 +133,7 @@ OUTPUT  把数据导出来给我看看〔unclear: 指哪张表？还是要看某
 Scan with:
 
 ```
-python3 /skills/prompt-enhancer/scripts/text_audit.py "<text>"
+python3 scripts/text_audit.py "<text>"
 ```
 
 Then classify — do not blanket-replace.

@@ -125,13 +125,13 @@ no row for it.
 **Right:**
 
 ```
-$ python3 /skills/skill-router/scripts/router.py --check
+$ python3 scripts/router.py --check
 [STALE] the index does not match what is on disk under /skills
 ...
 run: router.py --refresh
 
-$ python3 /skills/skill-router/scripts/router.py --refresh
-refreshed index in /skills/skill-router/SKILL.md
+$ python3 scripts/router.py --refresh
+refreshed index in SKILL.md
 6 skill(s) · fingerprint 3f8a1c9e2b4d6a07
 
 [UNMAPPED] net-recon
