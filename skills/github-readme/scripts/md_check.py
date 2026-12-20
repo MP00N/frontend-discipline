@@ -137,18 +137,29 @@ def strip_fences(lines):
     return out
 
 
+DELIM = re.compile(r"^\s*\|?\s*:?-{1,}:?\s*(\|\s*:?-{1,}:?\s*)+\|?\s*$")
+
+
+def is_table_row(line):
+    return "|" in line and line.strip() != ""
+
+
 def check_tables(lines):
-    """Every row of a table must have the same cell count as its header."""
+    """Every row of a table must have the same cell count as its header.
+
+    GFM does not require a leading pipe: `a | b` is a table too. A table is a row,
+    then a delimiter row, then zero or more rows.
+    """
     lines = strip_fences(lines)
     out = []
     i = 0
     while i < len(lines):
-        line = lines[i].strip()
-        if line.startswith("|") and i + 1 < len(lines) and re.match(r"^\s*\|[\s:|-]+\|\s*$", lines[i + 1]):
-            header = cells(line)
+        if (is_table_row(lines[i]) and i + 1 < len(lines) and DELIM.match(lines[i + 1])
+                and "|" in lines[i + 1]):
+            header = cells(lines[i])
             j = i + 2
-            while j < len(lines) and lines[j].strip().startswith("|"):
-                row = cells(lines[j].strip())
+            while j < len(lines) and is_table_row(lines[j]) and not DELIM.match(lines[j]):
+                row = cells(lines[j])
                 if len(row) != len(header):
                     out.append(("table-cols", j + 1,
                                 "row has %d cells, header has %d" % (len(row), len(header))))
@@ -163,9 +174,11 @@ def cells(line):
     body = line.strip()
     if body.startswith("|"):
         body = body[1:]
-    if body.endswith("|"):
+    if body.endswith("|") and not body.endswith("\\|"):
         body = body[:-1]
-    # a pipe inside inline code (`a | b`) is not a column separator
+    # an escaped pipe (\|) is a literal character, not a column separator
+    body = body.replace("\\|", "\x00")
+    # a pipe inside inline code (`a | b`) is not a column separator either
     body = re.sub(r"`[^`]*`", lambda m: m.group(0).replace("|", "\x00"), body)
     return [c.replace("\x00", "|") for c in body.split("|")]
 

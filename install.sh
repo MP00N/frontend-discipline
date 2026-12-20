@@ -1,20 +1,25 @@
 #!/bin/sh
 # 装技能。
 #
-#   sh install.sh [--full|--lite] [目标目录]      默认 --full，目标 $HOME/.claude/skills
+#   sh install.sh [--full|--lite] [--clean] [目标目录]   默认 --full，目标 $HOME/.claude/skills
 #
 #   --full   默认：skills/ 13 个自建 + vendors/ 40 个上游 = 53 个技能
-#   --lite   只装 skills/：13 个自建技能，100 文件，零第三方依赖（受限环境用）
+#   --lite   只装 skills/：13 个自建技能，99 文件，零第三方依赖（受限环境用）
+#   --clean  先删掉本包此前装过的技能目录（换档用；别的目录不动）
+#
+# 装完把根 LICENSE 和 NOTICE.md 一并拷进目标目录（上游技能多为 MIT，需要版权声明）。
 #
 # 装完会自动重建技能索引（skill-router），这样 agent 才知道有哪些技能可用。
 set -e
 
 MODE=full
+CLEAN=0
 DEST=""
 for arg in "$@"; do
   case "$arg" in
     --lite) MODE=lite ;;
     --full) MODE=full ;;
+    --clean) CLEAN=1 ;;
     -*) echo "未知参数: $arg" >&2; exit 2 ;;
     *) DEST=$arg ;;
   esac
@@ -45,6 +50,26 @@ copydir() {
   mkdir -p "$2"
   cp -a "$1"/. "$2"/
 }
+
+if [ "$CLEAN" = 1 ]; then
+  # 只删本包装过的技能（skills/ 里的 13 个 + vendors 里的 40 个），别的目录不碰
+  n=0
+  for d in "$S"/*/; do
+    n=$(basename "$d")
+    if [ -d "$DEST/$n" ]; then rm -rf "$DEST/$n"; fi
+  done
+  if [ -d "$V" ]; then
+    for d in "$V"/jakub-skills/*/ "$V"/emil-skills/skills/*/ "$V"/uizze/skills/*/; do
+      [ -d "$d" ] || continue
+      n=$(basename "$d")
+      if [ -d "$DEST/$n" ]; then rm -rf "$DEST/$n"; fi
+    done
+    for n in scroll-world diagram-design video-shotcraft design-taste-frontend make-interfaces-feel-better impeccable; do
+      if [ -d "$DEST/$n" ]; then rm -rf "$DEST/$n"; fi
+    done
+  fi
+  echo "▸ 已清掉本包此前装过的技能目录"
+fi
 
 echo "▸ 自建技能（13 个）"
 for d in "$S"/*/; do
@@ -91,4 +116,10 @@ else
   echo "▸ 跳过索引重建（没有 python3 或没装 skill-router）"
 fi
 
-echo "▸ 完成：$(ls "$DEST" | wc -l) 个目录在 $DEST"
+# 版权与归属：根 LICENSE 和 NOTICE.md 跟着装到目标目录，
+# 否则 40 个上游技能（多数 MIT）装完只剩技能本体，没有版权声明。
+if [ -f "$HERE/LICENSE" ]; then cp -f "$HERE/LICENSE" "$DEST/LICENSE" 2>/dev/null || true; fi
+if [ -f "$HERE/NOTICE.md" ]; then cp -f "$HERE/NOTICE.md" "$DEST/NOTICE.md" 2>/dev/null || true; fi
+say "LICENSE / NOTICE.md → $DEST"
+
+echo "▸ 完成：$(ls "$DEST" | wc -l) 个条目在 $DEST"

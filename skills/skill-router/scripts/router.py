@@ -462,12 +462,6 @@ def builtin_absent(skills):
     return sorted(k for k in BUILTIN_MAYBE if k not in present)
 
 
-def audit_dead_when(skills):
-    """WHEN keys pointing at skills that are not installed. Warning only."""
-    present = {s["name"] for s in skills}
-    return sorted(k for k in WHEN if k not in present and k not in BUILTIN_MAYBE)
-
-
 def vendored_names(skills_root):
     """Skill names that exist in a sibling vendors/ tree (repo layout), by frontmatter name."""
     vendors = os.path.join(os.path.dirname(os.path.abspath(skills_root)), "vendors")
@@ -519,11 +513,13 @@ def cmd_audit(args, skills):
         for p in coverage:
             print("   - %s" % p)
 
-    # 兜底分支被触发的技能：不是错，但说明 WHEN 该补了（现在应为空）
+    # 兜底分支被触发的技能：加了一个上游技能却没写 WHEN。当前集合应为空，
+    # 非空就说明路由表落后于磁盘，按 FAIL 处理而不是只打一条提示。
     fallback = audit_when_coverage(skills)
     if fallback:
+        failed += 1
         print()
-        print("[NOTE] no WHEN entry, falling back to truncated description: %s"
+        print("[FAIL] no WHEN entry, falling back to truncated description: %s"
               % ", ".join(fallback))
 
     # 豁免也要看得见：这三条是宿主内置技能，不在本包内；没装就明说，不要静默跳过。

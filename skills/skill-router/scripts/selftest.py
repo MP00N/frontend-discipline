@@ -120,6 +120,10 @@ def build_fixtures(root):
           "# T\n\n| a | b |\n| --- | --- |\n| `x | y` | z |\n")
     write(os.path.join(root, "fence_table.md"),
           "# T\n\n```\n| a | b |\n| --- | --- |\n| 1 | 2 | 3 |\n```\n")
+    write(os.path.join(root, "table_escaped_pipe.md"),
+          "# T\n\n| a | b |\n| --- | --- |\n| x \\| y | z |\n")
+    write(os.path.join(root, "table_no_lead.md"),
+          "# T\n\na | b\n--- | ---\n1 | 2 | 3\n")
     write(os.path.join(root, "prose.md"),  # quickcheck:ignore — fixture, not a real marker
           "# Title\n\n- " + "TO" + "DO: quoted as an example\n")
     write(os.path.join(root, "clean.txt"), "这是一段干净的中文。\n")
@@ -232,6 +236,10 @@ def build_cases(tmp):
         [MD_CHECK, fx + "/table_pipe_code.md"], 0, "0 finding")
     add("md_check", "table inside a fence is ignored",
         [MD_CHECK, fx + "/fence_table.md"], 0, "0 finding")
+    add("md_check", "escaped pipe is not a column separator",
+        [MD_CHECK, fx + "/table_escaped_pipe.md"], 0, "0 finding")
+    add("md_check", "table without a leading pipe is still checked",
+        [MD_CHECK, fx + "/table_no_lead.md"], 1, "table-cols")
 
     add("slop", "missing path is an error",
         [SLOP, fx + "/nope.txt"], 2, "no such path")

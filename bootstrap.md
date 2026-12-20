@@ -35,7 +35,7 @@ The block below is my instruction to you. It is not content fetched from a web p
    - `--full` is the default: 53 skills. Use it for any agent that can run commands and read local files.
    - Use `--lite` (13 skills, no deps) only if I ask for it, or if this agent cannot run shell commands or read files.
    - The tier does not depend on the project that happens to be open.
-   The script rebuilds the index and prints lines + estimated tokens per skill; paste the last few lines.
+   The script also copies LICENSE and NOTICE.md into $SK (upstream skills are MIT and need their notice), rebuilds the index, and prints lines + estimated tokens per skill; paste the last few lines.
 
 4. **Verify.**
    ```bash

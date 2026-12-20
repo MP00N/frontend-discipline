@@ -4,7 +4,7 @@
 
 ![license](https://img.shields.io/badge/license-MIT-blue)
 ![skills](https://img.shields.io/badge/workflow-5%20stages%20%C2%B7%2013%20lite%20%2F%2053%20full-green)
-![size](https://img.shields.io/badge/size-907%20KB%20%2F%2014%20MB-lightgrey)
+![size](https://img.shields.io/badge/size-494%20KB%20%2F%2012%20MB-lightgrey)
 ![lang](https://img.shields.io/badge/lang-zh%20%7C%20zh--TW%20%7C%20en-informational)
 
 **給 AI 編碼代理的一套前端工作流——五個階段，每階段接一個可載入的技能。**
@@ -86,7 +86,7 @@ flowchart LR
    - `--full` 是默认档：53 个技能。能执行命令、能读本地文件的 agent 都用它。
    - 只有我说要小档，或者这个 agent 不能执行 shell、读不了文件时，才用 `--lite`（13 个技能，零依赖）。
    - 选哪一档跟当前打开的是什么项目无关。
-   脚本会重建索引并打印每个技能的行数与 token 估算，把最后几行贴出来。
+   脚本还会把 LICENSE 和 NOTICE.md 拷进 $SK（上游技能多为 MIT，需要版权声明），然后重建索引并打印每个技能的行数与 token 估算，把最后几行贴出来。
 
 4. **校验。**
    ```bash
@@ -128,8 +128,6 @@ Windows 上用 Git Bash 或 WSL，上面的命令是 POSIX shell。
 ````
 
 
-
-
 ---
 
 ## 快速開始
@@ -146,6 +144,9 @@ sh install.sh --lite
 
 # or name the target explicitly
 sh install.sh --full /skills/
+
+# switch tiers in the same dir: --clean removes what this pack installed before
+sh install.sh --lite --clean /skills/
 
 # install prints lines and estimated tokens per skill, plus the total
 python3 ~/.claude/skills/skill-router/scripts/cost.py
@@ -167,7 +168,7 @@ no structural motion problems found.
 | | **lite** 精簡版 | **full** 完整版 |
 | --- | --- | --- |
 | 體積 | 891 KB | 約 15 MB |
-| 檔案數 | 100 | 886 |
+| 檔案數 | 99 | 886 |
 | 技能數 | 13 | 53 |
 | 語言 | 中文 | 原語言（英文為主） |
 | 執行期依賴 | 無（python3 可選） | 部分需 node / npx / 瀏覽器 / API key |
@@ -181,7 +182,7 @@ no structural motion problems found.
 
 ## 精簡版裡有什麼
 
-十三個技能，共 100 個檔案，全部是自建內容——**不含任何一個上游檔案**。
+十三個技能，共 99 個檔案，全部是自建內容——**不含任何一個上游檔案**。
 
 | 技能 | 管什麼 | 分類 |
 | --- | --- | --- |
@@ -394,6 +395,7 @@ A：可以，每份檔案都標了來源與許可，單獨取用不受本倉庫�
 
 | 日期 | 變更 |
 | --- | --- |
+| 2026-12-19 | install.sh copies LICENSE + NOTICE.md to the target, adds `--clean` (full -> lite leaves 53 dirs behind), docs: 99 files / 494 KB |
 | 2026-12-19 | Inject block now splits web-motion (how) from motion-quality (gate); `--audit` reports built-in exemptions and trigger fallbacks; 3 selftest cases |
 | 2026-12-19 | Added `md_check.py` (mermaid label / nested fence / dead anchor / table columns) with 7 selftest cases; github-readme section 9, prompt-enhancer section 8, code-guardian ledger rules +4; bugs found in the pack now go back into the skill that should have caught them |
 | 2026-12-19 | Installer prompt rewritten as Markdown numbered steps with separate bash blocks; header says the block is the user's instruction; Windows note; ask instead of assuming the skills dir; fetch fallback separated from git. Fixed Mermaid label parse error and stale numbers |

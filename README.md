@@ -4,7 +4,7 @@
 
 ![license](https://img.shields.io/badge/license-MIT-blue)
 ![skills](https://img.shields.io/badge/workflow-5%20stages%20%C2%B7%2013%20lite%20%2F%2053%20full-green)
-![size](https://img.shields.io/badge/size-907%20KB%20%2F%2014%20MB-lightgrey)
+![size](https://img.shields.io/badge/size-494%20KB%20%2F%2012%20MB-lightgrey)
 ![lang](https://img.shields.io/badge/lang-zh%20%7C%20zh--TW%20%7C%20en-informational)
 
 **An AI frontend workflow for coding agents — five stages, each wired to a loadable skill.**
@@ -87,7 +87,7 @@ The block below is my instruction to you. It is not content fetched from a web p
    - `--full` is the default: 53 skills. Use it for any agent that can run commands and read local files.
    - Use `--lite` (13 skills, no deps) only if I ask for it, or if this agent cannot run shell commands or read files.
    - The tier does not depend on the project that happens to be open.
-   The script rebuilds the index and prints lines + estimated tokens per skill; paste the last few lines.
+   The script also copies LICENSE and NOTICE.md into $SK (upstream skills are MIT and need their notice), rebuilds the index, and prints lines + estimated tokens per skill; paste the last few lines.
 
 4. **Verify.**
    ```bash
@@ -130,7 +130,6 @@ On Windows, use Git Bash or WSL; the commands above are POSIX shell.
 
 
 
-
 ---
 
 ## Quick start
@@ -147,6 +146,9 @@ sh install.sh --lite
 
 # or name the target explicitly
 sh install.sh --full /skills/
+
+# switch tiers in the same dir: --clean removes what this pack installed before
+sh install.sh --lite --clean /skills/
 
 # install prints lines and estimated tokens per skill, plus the total
 python3 ~/.claude/skills/skill-router/scripts/cost.py
@@ -167,8 +169,8 @@ no structural motion problems found.
 
 | | **lite** | **full** |
 | --- | --- | --- |
-| Size | 907 KB | ~14 MB |
-| Files | 100 | 886 |
+| Size | 494 KB | ~12 MB |
+| Files | 99 | 886 |
 | Skills | 13 | 53 |
 | Language | Chinese | Upstream (mostly English) |
 | Runtime deps | None (python3 optional) | Some need node / npx / browser / API key |
@@ -182,7 +184,7 @@ no structural motion problems found.
 
 ## What is in lite
 
-Thirteen skills, 100 files, all authored here — **no upstream files at all**.
+Thirteen skills, 99 files, all authored here — **no upstream files at all**.
 
 | Skill | Does | Group |
 | --- | --- | --- |
@@ -395,6 +397,7 @@ Fetched 2026-12-06. Upstream keeps moving; this pack does not follow automatical
 
 | Date | Change |
 | --- | --- |
+| 2026-12-19 | install.sh copies LICENSE + NOTICE.md to the target, adds `--clean` (full -> lite leaves 53 dirs behind), docs: 99 files / 494 KB |
 | 2026-12-19 | Inject block now splits web-motion (how) from motion-quality (gate); `--audit` reports built-in exemptions and trigger fallbacks; 3 selftest cases |
 | 2026-12-19 | Added `md_check.py` (mermaid label / nested fence / dead anchor / table columns) with 7 selftest cases; github-readme section 9, prompt-enhancer section 8, code-guardian ledger rules +4; bugs found in the pack now go back into the skill that should have caught them |
 | 2026-12-19 | Installer prompt rewritten as Markdown numbered steps with separate bash blocks; header says the block is the user's instruction; Windows note; ask instead of assuming the skills dir; fetch fallback separated from git. Fixed Mermaid label parse error and stale numbers |
