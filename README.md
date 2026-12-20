@@ -37,6 +37,7 @@ flowchart LR
 
 ## Contents
 
+- [Upgrade](#upgrade)
 - [Quick start](#quick-start)
 - [Two tiers](#two-tiers)
 - [What is in lite](#what-is-in-lite)
@@ -132,6 +133,26 @@ On Windows, use Git Bash or WSL; the commands above are POSIX shell.
 
 ---
 
+## Upgrade
+
+Already installed? Do not delete and reinstall — upgrade in place:
+
+```bash
+# finds the install from .frontend-discipline, same tier, keeps .parked/
+sh upgrade.sh
+
+# explicit target / tier / branch
+sh upgrade.sh --dir ~/.claude/skills --tier full
+sh upgrade.sh --ref v0.2.0
+sh upgrade.sh --dry-run     # show what would change, touch nothing
+```
+
+What it does: reads the manifest `install.sh` wrote, pulls the new code, re-installs the
+same tier, moves skills that upstream removed into `.removed/` (nothing is deleted), rebuilds
+the index, runs the audit, and rewrites the prompt block in `AGENTS.md` / `CLAUDE.md` if
+it is there.
+
+---
 ## Quick start
 
 ```bash
@@ -262,6 +283,8 @@ frontend-discipline/
 ├── README.zh-CN.md           Simplified Chinese
 ├── README.zh-TW.md           Traditional Chinese
 ├── bootstrap.md              installer prompt (copy as-is)
+├── install.sh                install / --clean / --lite|--full
+├── upgrade.sh                upgrade in place, keeps tier and .parked/
 ├── bootstrap.zh-CN.md        Simplified Chinese version
 ├── LICENSE                   Our own text (MIT)
 │
@@ -397,6 +420,7 @@ Fetched 2026-12-06. Upstream keeps moving; this pack does not follow automatical
 
 | Date | Change |
 | --- | --- |
+| 2026-12-20 | Added `upgrade.sh`: in-place upgrade via `.frontend-discipline` manifest, removed skills go to `.removed/`, prompt block refreshed |
 | 2026-12-19 | install.sh copies LICENSE + NOTICE.md to the target, adds `--clean` (full -> lite leaves 53 dirs behind), docs: 99 files / 494 KB |
 | 2026-12-19 | Inject block now splits web-motion (how) from motion-quality (gate); `--audit` reports built-in exemptions and trigger fallbacks; 3 selftest cases |
 | 2026-12-19 | Added `md_check.py` (mermaid label / nested fence / dead anchor / table columns) with 7 selftest cases; github-readme section 9, prompt-enhancer section 8, code-guardian ledger rules +4; bugs found in the pack now go back into the skill that should have caught them |

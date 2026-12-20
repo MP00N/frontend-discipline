@@ -17,14 +17,17 @@ DIR=""
 TIER=""
 REF="main"
 DRY=0
-for arg in "$@"; do
-  case "$arg" in
-    --dir) shift; DIR=$1 ;;
-    --tier) shift; TIER=$1 ;;
-    --ref) shift; REF=$1 ;;
-    --dry-run) DRY=1 ;;
+# while + shift: `for arg in "$@"` keeps iterating the original list, so a shift inside
+# the body moves the wrong positional and `--tier lite` parses as `--tier`.
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --dir) DIR=$2; shift 2 ;;
+    --tier) TIER=$2; shift 2 ;;
+    --ref) REF=$2; shift 2 ;;
+    --dry-run) DRY=1; shift ;;
     -h|--help) sed -n '2,14p' "$0"; exit 0 ;;
-    -*) echo "未知参数: $arg" >&2; exit 2 ;;
+    -*) echo "未知参数: $1" >&2; exit 2 ;;
+    *) echo "多余参数: $1" >&2; exit 2 ;;
   esac
 done
 
@@ -97,9 +100,13 @@ if [ "$TIER" = full ]; then
   for d in "$SRC/vendors"/jakub-skills/*/ "$SRC/vendors"/emil-skills/skills/*/ "$SRC/vendors"/uizze/skills/*/; do
     [ -d "$d" ] && basename "$d" >> "$NEWLIST"
   done
-  for n in scroll-world diagram-design video-shotcraft design-taste-frontend make-interfaces-feel-better impeccable; do
+  for n in scroll-world diagram-design video-shotcraft; do
     [ -d "$SRC/vendors/$n" ] && echo "$n" >> "$NEWLIST"
   done
+  # 这三个上游技能的目录名和仓库里的路径不一样，按 install.sh 的映射来
+  [ -d "$SRC/vendors/taste-skill/skills/design-taste-frontend" ] && echo design-taste-frontend >> "$NEWLIST"
+  [ -d "$SRC/vendors/make-interfaces-feel-better/skills/make-interfaces-feel-better" ] && echo make-interfaces-feel-better >> "$NEWLIST"
+  [ -d "$SRC/vendors/impeccable/.agent/skills/impeccable" ] && echo impeccable >> "$NEWLIST"
 else
   for d in "$SRC/skills"/*/; do basename "$d"; done >> "$NEWLIST"
 fi
@@ -123,6 +130,14 @@ fi
 # ---- 3. 升级 ----
 echo "▸ 升级到 $DIR"
 sh "$SRC/install.sh" "--$TIER" "$DIR" | tail -4
+
+# 之前被移走、现在又装回来的技能：从 .removed/ 清掉旧副本，避免两份
+if [ -d "$DIR/.removed" ]; then
+  for n in $(cat "$NEWLIST"); do
+    [ -d "$DIR/.removed/$n" ] && rm -rf "$DIR/.removed/$n"
+  done
+  rmdir "$DIR/.removed" 2>/dev/null || true
+fi
 
 # 新版里已经删掉的技能：移进 .removed/，不直接删
 if [ -n "$GONE" ]; then

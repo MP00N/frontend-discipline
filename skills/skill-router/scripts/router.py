@@ -336,7 +336,39 @@ def cmd_prompt(args, skills):
     return 0
 
 
-def audit_frontmatter(skill, text):
+def managed_names(skills_root=None):
+    """Names this pack owns: the .frontend-discipline manifest written by install.sh.
+
+    Returns None when there is no manifest (a hand-assembled tree). In that case
+    is_managed() falls back to: listed in WHEN, vendored, or a known built-in.
+    """
+    root = skills_root or DEFAULT_SKILLS
+    man = os.path.join(root, ".frontend-discipline")
+    if not os.path.isfile(man):
+        return None
+    names = set()
+    for line in open(man, encoding="utf-8"):
+        line = line.strip()
+        if line and not line.startswith("mode=") and not line.startswith("source="):
+            names.add(line)
+    return names
+
+
+def is_managed(skill, managed):
+    """Is this skill ours to police?
+
+    Authored skills only. Upstream (.vendored) files are not ours to lint - they are
+    copied verbatim - and third-party skills the user added (bt-*, their own) are not in
+    the manifest and are skipped rather than failed.
+    """
+    if os.path.isfile(os.path.join(os.path.dirname(skill["path"]), ".vendored")):
+        return False
+    if managed is not None:
+        return skill["dir"] in managed
+    return skill["dir"] in WHEN or skill["dir"] in BUILTIN_MAYBE
+
+
+def audit_frontmatter(skill, text, root=None):
     """Frontmatter conformance: parses, name matches, description present and in range."""
     problems = []
     fm = parse_frontmatter(text)
@@ -354,8 +386,9 @@ def audit_frontmatter(skill, text):
     elif len(desc) < 20:
         problems.append("description is %d chars (too short to route on)" % len(desc))
 
-    if skill["dir"] not in WHEN and not os.path.isfile(
-            os.path.join(os.path.dirname(skill["path"]), ".vendored")):
+    # 只有本包自己的技能强制要有 WHEN。上游搬运的（.vendored）和用户自己装的
+    # （不在 .frontend-discipline 清单里）不归本包管，缺 WHEN 只是 NOTE。
+    if skill["dir"] not in WHEN and is_managed(skill, managed_names(root)):
         problems.append("no WHEN trigger line in router.py")
     return problems
 
@@ -411,7 +444,7 @@ def audit_reference_depth(skill, body):
     return problems
 
 
-def audit_skill(skill):
+def audit_skill(skill, root=None):
     """Format conformance checks for one skill. Returns a list of problems."""
     try:
         with open(skill["path"], encoding="utf-8") as fh:
@@ -422,12 +455,12 @@ def audit_skill(skill):
     m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
     body = text[m.end():] if m else text
 
-    return (audit_frontmatter(skill, text)
+    return (audit_frontmatter(skill, text, root)
             + audit_links(skill, body)
             + audit_reference_depth(skill, body))
 
 
-def audit_coverage(skills, selftest_name="selftest.py"):
+def audit_coverage(skills, selftest_name="selftest.py", root=None):
     """Every script should appear in the self-test.
 
     An untested script has no regression protection: the next edit to it is a guess.
@@ -439,8 +472,11 @@ def audit_coverage(skills, selftest_name="selftest.py"):
     with open(harness_path, encoding="utf-8") as fh:
         harness = fh.read()
 
+    managed = managed_names(root)
     problems = []
     for s in skills:
+        if not is_managed(s, managed):
+            continue  # third-party skill: its scripts are not our test suite's business
         script_dir = os.path.join(os.path.dirname(s["path"]), "scripts")
         if not os.path.isdir(script_dir):
             continue
@@ -496,8 +532,12 @@ def cmd_audit(args, skills):
             print("   - %s: %s" % (k, ", ".join(v)))
         print()
 
+    managed = managed_names(args.skills)
     for s in sorted(skills, key=lambda x: x["name"]):
-        problems = audit_skill(s)
+        if not is_managed(s, managed):
+            print("[SKIP] %-18s third-party skill, not policed by this pack" % s["name"])
+            continue
+        problems = audit_skill(s, args.skills)
         if problems:
             failed += 1
             print("[FAIL] %s" % s["name"])
@@ -506,7 +546,7 @@ def cmd_audit(args, skills):
         else:
             print("[OK]   %-18s description %d chars" % (s["name"], len(s["description"])))
 
-    coverage = audit_coverage(skills)
+    coverage = audit_coverage(skills, root=args.skills)
     if coverage:
         failed += 1
         print("[FAIL] coverage")

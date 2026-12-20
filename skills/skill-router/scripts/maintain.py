@@ -33,7 +33,14 @@ TIMEOUT = 300
 
 
 def owned_roots():
-    """只检查自己写的技能：带 .vendored 的是上游原样搬运，改不得，也就不该被本机 lint 卡住。"""
+    """只检查本包管的技能。
+
+    带 .vendored 的是上游原样搬运，改不得，也不该被本机 lint 卡住；
+    不在 .frontend-discipline 清单里的（用户自己装的 bt-* 等）同样不归本包管。
+    """
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import router as _router
+    managed = _router.managed_names(SKILLS)
     roots = []
     for name in sorted(os.listdir(SKILLS)):
         path = os.path.join(SKILLS, name)
@@ -41,7 +48,7 @@ def owned_roots():
             continue
         if not os.path.isfile(os.path.join(path, "SKILL.md")):
             continue
-        if os.path.isfile(os.path.join(path, ".vendored")):
+        if not _router.is_managed({"dir": name, "path": os.path.join(path, "SKILL.md")}, managed):
             continue
         roots.append(path)
     return roots or [SKILLS]

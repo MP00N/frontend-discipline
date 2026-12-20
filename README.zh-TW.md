@@ -37,6 +37,7 @@ flowchart LR
 
 ## 目錄
 
+- [升級](#升級)
 - [快速開始](#快速開始)
 - [兩個版本](#兩個版本)
 - [精簡版裡有什麼](#精簡版裡有什麼)
@@ -130,6 +131,25 @@ Windows 上用 Git Bash 或 WSL，上面的命令是 POSIX shell。
 
 ---
 
+## 升級
+
+裝過之後不要再刪了重裝，就地升級：
+
+```bash
+# 從 .frontend-discipline 清單找到安裝目錄，保持原檔位，保留 .parked/
+sh upgrade.sh
+
+# 指定目錄 / 換檔 / 指定分支
+sh upgrade.sh --dir ~/.claude/skills --tier full
+sh upgrade.sh --ref v0.2.0
+sh upgrade.sh --dry-run     # 只顯示會變什麼，不動任何檔案
+```
+
+它会：读 `install.sh` 写下的清单、拉新代码、按原档位覆盖安装、把上游删掉的技能移进
+`.removed/`（不直接删）、重建索引、跑审计，并把 `AGENTS.md` / `CLAUDE.md` 里的提示词块
+替换成新版。
+
+---
 ## 快速開始
 
 ```bash
@@ -260,6 +280,8 @@ frontend-discipline/
 ├── README.zh-CN.md           簡體中文
 ├── README.zh-TW.md           繁體中文
 ├── bootstrap.md              給 AI 的安裝指令（英文，直接複製）
+├── install.sh                安裝 / --clean / --lite|--full
+├── upgrade.sh                就地升級，保留檔位和 .parked/
 ├── bootstrap.zh-CN.md        中文版
 ├── LICENSE                   本倉庫自己的文字（MIT）
 │
@@ -395,6 +417,7 @@ A：可以，每份檔案都標了來源與許可，單獨取用不受本倉庫�
 
 | 日期 | 變更 |
 | --- | --- |
+| 2026-12-20 | Added `upgrade.sh`: in-place upgrade via `.frontend-discipline` manifest, removed skills go to `.removed/`, prompt block refreshed |
 | 2026-12-19 | install.sh copies LICENSE + NOTICE.md to the target, adds `--clean` (full -> lite leaves 53 dirs behind), docs: 99 files / 494 KB |
 | 2026-12-19 | Inject block now splits web-motion (how) from motion-quality (gate); `--audit` reports built-in exemptions and trigger fallbacks; 3 selftest cases |
 | 2026-12-19 | Added `md_check.py` (mermaid label / nested fence / dead anchor / table columns) with 7 selftest cases; github-readme section 9, prompt-enhancer section 8, code-guardian ledger rules +4; bugs found in the pack now go back into the skill that should have caught them |

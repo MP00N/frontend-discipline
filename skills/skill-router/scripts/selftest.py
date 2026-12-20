@@ -329,10 +329,14 @@ def build_cases(tmp):
         [QUICKCHECK, "--json", fx + "/mutable.py"], 1, '"counts"')
     add("quickcheck", "--only filters rules",
         [QUICKCHECK, "--only", "secret", fx + "/mutable.py"], 0)
-    # 只扫自有技能：上游 40 个是原样搬运，它们的 ERROR 不归本包修。
+    # 只扫自有技能：上游 40 个是原样搬运，第三方（用户自己装的）不归本包管。
+    sys.path.insert(0, os.path.dirname(ROUTER))
+    import router as _router
+    _managed = _router.managed_names(SKILLS)
     own = sorted(d for d in os.listdir(SKILLS)
                  if os.path.isfile(os.path.join(SKILLS, d, "SKILL.md"))
-                 and not os.path.isfile(os.path.join(SKILLS, d, ".vendored")))
+                 and _router.is_managed({"dir": d, "path": os.path.join(SKILLS, d, "SKILL.md")},
+                                        _managed))
     add("quickcheck", "live skills tree is clean (authored only)",
         [QUICKCHECK] + [os.path.join(SKILLS, d) for d in own], 0)
     add("quickcheck", "--no-ast still runs regex rules",
