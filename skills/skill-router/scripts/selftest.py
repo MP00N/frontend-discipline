@@ -385,8 +385,11 @@ def build_cases(tmp):
     add("router", "check finds a current index", [ROUTER, "--check"], 0, "[CURRENT]")
     add("router", "audit passes", [ROUTER, "--audit"], 0, "pass format conformance")
     add("router", "prompt lists every skill", [ROUTER, "--prompt"], 0, "skill-router")
-    add("router", "prompt carries the load-order rule", [ROUTER, "--prompt"], 0, "顺序硬规则")
+    add("router", "prompt carries the load-order rule", [ROUTER, "--prompt"], 0, "【强制】顺序")
     add("router", "prompt carries the motion conflict rule", [ROUTER, "--prompt"], 0, "ui-polish")
+    add("router", "prompt carries the UI baseline", [ROUTER, "--prompt"], 0, "【硬性】UI 基线")
+    add("router", "prompt makes the full pass mandatory", [ROUTER, "--prompt"], 0, "【不得省略】")
+    add("router", "prompt says to look up libraries first", [ROUTER, "--prompt"], 0, "先查库再手写")
     add("router", "nonexistent root errors",
         [ROUTER, "--list", "--skills", "/no/such/root"], 2, "no skills found")
     add("router", "refresh on a current index is a no-op",

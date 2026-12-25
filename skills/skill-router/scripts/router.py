@@ -102,7 +102,7 @@ PROMPT_ORDER = [
 
 # 做界面时必须遵守的硬基线。直接印在注入块里，不依赖模型去加载某个技能 ——
 # 只要它要写 UI，这些数字就是地板，加载了技能只会更严，不会更松。
-UI_BASELINE = """UI 硬基线（做任何界面都必须满足，不管加载了哪个技能）：
+UI_BASELINE = """【硬性】UI 基线。做任何界面都必须逐条满足，不加载任何技能也必须满足：
 - 间距只用 4/8/12/16/24/32/48/64；圆角只用 6/8/12/9999 一套；不要 13px/17px 这种数
 - 字号 12/14/16/20/25/31/39；字重只用 400/500/600；正文 >=14px，行高 1.6~1.7
 - 颜色走语义 token（bg/surface/border/text/primary），不写裸 hex；正文对比度 >=4.5:1；
@@ -115,19 +115,27 @@ UI_BASELINE = """UI 硬基线（做任何界面都必须满足，不管加载了
   必带 prefers-reduced-motion；一屏只一个主角动效；必须可中断
 - 空状态写"一句事实 + 一个动作"，不写 "No data"
 - 禁止：中文正文 text-align: justify、标题末尾句号、同段三种以上字号
+- 通用组件先查库再手写：toast(Sonner)/命令面板(cmdk)/验证码(input-otp)/数字滚动(NumberFlow)/
+  轮播(Embla)/拖拽(dnd-kit)/日历(DayPicker)/上传(Dropzone)/表格(TanStack)/浮层(Floating UI)
 - 写完后自己过一遍 ui-a11y-rules 与 code-guardian，不要只交一个能跑的页面"""
 
-UI_CHAIN = """UI 任务强制加载顺序（按序，不受"最多两个"限制）：
+UI_CHAIN = """【强制】UI 任务的技能链。按序执行，不受"最多两个"限制：
 1. 定方向：frontend-design（装了就用）
 2. 写之前：ui-polish（取值）+ web-motion（动效）
 3. 写之后：ui-a11y-rules + code-guardian
 4. 有动效：motion-quality 门禁
-只加载 ui-polish 一个就开写 = 漏了方向与动效，出来的页面会又丑又死。
 
-【强制】用户没有明确说"跳过/只做一步/先别管这些"时，以上四步必须全部跑完，一步不能少。
-"用户没提要求"不等于"可以不做"——默认就是全趟，不是选项。
-跳过任一步都必须在交付里写明：跳了哪一步、为什么、用户是否明确要求跳过。
-没有用户明说而漏步 = 违规交付，不是省事。"""
+四条全部走完才算交付完成。只加载 ui-polish 一个就开写 = 漏了方向与动效，产出必然又丑又死，视为未完成。
+
+【不得省略】用户没有明确说出"跳过/只做一步/先别管这些"时，以上四步一步都不能少。
+"用户没提要求"不等于"可以不做"。默认是全趟，不是选项。
+跳过任一步，必须在交付里逐条写明：跳了哪一步、为什么、用户是否明确要求跳过。
+用户没明说而漏步 = 违规交付，不是省事。"""
+
+# 注入块里补一条自建优先的裁决（full 档同时装了 better-* 等上游同功能技能）
+OWN_FIRST = """【自建优先】同一个功能有两份技能时，用自建的那份，上游只取具体数值与配方：
+ui-polish > better-ui / better-typography；web-motion > better-motion；
+motion-quality > 上游动画技能；coding-standard > 上游流程类技能。"""
 
 
 # ---------------------------------------------------------------- parsing
@@ -351,19 +359,22 @@ def cmd_prompt(args, skills):
     ordered = [n for n in PROMPT_ORDER if n in names]
     ordered += sorted(n for n in names if n not in PROMPT_ORDER)
 
-    print("调用规则（强制，不是建议）：请求命中下列任一条件时，必须先用 use_skill 载入对应技能再动手；"
-          "都不命中才可以直接回答。没有「懒得载」这个选项。")
-    print("顺序硬规则：多文件/写代码 → 先 coding-standard（preflight）；涉及动效实现或验收 → motion-quality")
-    print("冲突规则：动效实现归 motion-quality，ui-polish 只做细节手感；两者都命中时先加载 motion-quality。")
-    print("动效分工：写法归 web-motion（动作库 / 时序语法），门禁归 motion-quality（先写后验，不许拿门禁当写法）；两者都命中时先 web-motion 再 motion-quality。")
-    print("载入上限：非 UI 任务一次最多两个；UI 任务走下面的强制链，必须全部走完，不受此限。")
+    print("【强制】调用规则。请求命中下列任一条件时，必须先 use_skill 载入对应技能再动手，"
+          "不得先写代码再补加载。都不命中才可以直接回答。没有「懒得载」这个选项。")
+    print("【强制】顺序：多文件/写代码 → 先 coding-standard（preflight）；涉及动效实现或验收 → motion-quality")
+    print("【裁决】动效实现归 motion-quality，ui-polish 只做细节手感；两者都命中时先加载 motion-quality。")
+    print("【裁决】写法归 web-motion（动作库 / 时序语法），门禁归 motion-quality（先写后验，不许拿门禁当写法）；两者都命中时先 web-motion 再 motion-quality。")
+    if any(n in names for n in ("better-ui", "better-typography", "better-motion",
+                                "animate", "impeccable", "design-taste-frontend")):
+        print(OWN_FIRST)
+    print("【上限】非 UI 任务一次最多两个；UI 任务走下面的强制链，必须全部走完，不受此限。")
     print()
     print(UI_BASELINE)
     print()
     print(UI_CHAIN)
     print()
-    print("总规则：用户没有明确说「跳过」，就按 workflow 五阶段 + 上面的 UI 链跑全趟。"
-          "少跑一步必须在交付里点名，不能默认省掉。")
+    print("【总规则】用户没有明确说「跳过」，就必须按 workflow 五阶段 + 上面的 UI 链跑全趟。"
+          "少跑一步必须在交付里点名；不点名就当成没做，交付不成立。")
     width = max(len(n) for n in ordered) + 2
     by_name = {s["name"]: s for s in skills}
     for n in ordered:
