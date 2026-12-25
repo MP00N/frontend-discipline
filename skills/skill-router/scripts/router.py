@@ -122,7 +122,12 @@ UI_CHAIN = """UI 任务强制加载顺序（按序，不受"最多两个"限制�
 2. 写之前：ui-polish（取值）+ web-motion（动效）
 3. 写之后：ui-a11y-rules + code-guardian
 4. 有动效：motion-quality 门禁
-只加载 ui-polish 一个就开写 = 漏了方向与动效，出来的页面会又丑又死。"""
+只加载 ui-polish 一个就开写 = 漏了方向与动效，出来的页面会又丑又死。
+
+【强制】用户没有明确说"跳过/只做一步/先别管这些"时，以上四步必须全部跑完，一步不能少。
+"用户没提要求"不等于"可以不做"——默认就是全趟，不是选项。
+跳过任一步都必须在交付里写明：跳了哪一步、为什么、用户是否明确要求跳过。
+没有用户明说而漏步 = 违规交付，不是省事。"""
 
 
 # ---------------------------------------------------------------- parsing
@@ -346,16 +351,19 @@ def cmd_prompt(args, skills):
     ordered = [n for n in PROMPT_ORDER if n in names]
     ordered += sorted(n for n in names if n not in PROMPT_ORDER)
 
-    print("调用规则：请求命中下列任一条件时，先 use_skill 再回答；都不命中就直接回答。")
+    print("调用规则（强制，不是建议）：请求命中下列任一条件时，必须先用 use_skill 载入对应技能再动手；"
+          "都不命中才可以直接回答。没有「懒得载」这个选项。")
     print("顺序硬规则：多文件/写代码 → 先 coding-standard（preflight）；涉及动效实现或验收 → motion-quality")
     print("冲突规则：动效实现归 motion-quality，ui-polish 只做细节手感；两者都命中时先加载 motion-quality。")
     print("动效分工：写法归 web-motion（动作库 / 时序语法），门禁归 motion-quality（先写后验，不许拿门禁当写法）；两者都命中时先 web-motion 再 motion-quality。")
-    print("载入上限：默认一次最多两个；UI 任务走下面的强制链，不受此限。")
+    print("载入上限：非 UI 任务一次最多两个；UI 任务走下面的强制链，必须全部走完，不受此限。")
     print()
     print(UI_BASELINE)
     print()
     print(UI_CHAIN)
     print()
+    print("总规则：用户没有明确说「跳过」，就按 workflow 五阶段 + 上面的 UI 链跑全趟。"
+          "少跑一步必须在交付里点名，不能默认省掉。")
     width = max(len(n) for n in ordered) + 2
     by_name = {s["name"]: s for s in skills}
     for n in ordered:
