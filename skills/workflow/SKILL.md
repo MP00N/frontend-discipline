@@ -37,6 +37,9 @@ compatibility: 纯文本规则，无脚本、无依赖。
 
 ## 阶段 2：实现
 
+做界面时先定方向再动手：`frontend-design`（装了就用）→ `ui-polish` 取值 → `web-motion` 动效。
+用户没给限制时，**按注入块里的「UI 硬基线」走**，不要因为没人管就放飞——没人管正是最容易丑的时候。
+
 四条最小改动规则（取自 Karpathy 的约束思路）：
 
 1. **不猜着补全。** 信息不够就停在第 0 阶段。
@@ -47,7 +50,9 @@ compatibility: 纯文本规则，无脚本、无依赖。
 ## 阶段 3：检查
 
 - 代码：`code-guardian` 的七维自检 + 静态检查。
-- 界面：`ui-polish`（手感）或 `ui-a11y-rules`（硬规则）；动效实现与验收归 `motion-quality`，与 `ui-polish` 同时命中时先加载 `motion-quality`（冲突裁决同 `skill-router` 的硬规则）。
+- 界面：**都要** —— `ui-polish`（手感）+ `ui-a11y-rules`（硬规则）+ `code-guardian`；
+  有动效再加 `motion-quality`（门禁）与 `web-motion`（写法）。写之前先过 `ui-polish` 与 `web-motion`
+  的取值，不是写完再补。
 - 文字：`ai-slop-zh`（有文案时）。
 - Markdown：`github-readme` 的 `md_check.py`（渲染期坑：Mermaid 标签、嵌套围栏、死锚点、表格列数）。
 - 技能本身被改：先 `skill-guard`。

@@ -38,9 +38,9 @@ WHEN = {
     "canvas-design": "要海报、静态视觉、图片或 PDF 设计稿",
     "theme-factory": "要给页面 / 文档 / 幻灯片套一套现成配色与字体主题",
     "git-love": "写代码要提交、写 commit message、开分支、解冲突、回滚 / 撤销",
-    "ui-polish": "页面能用但说不出哪里别扭；只调圆角 / 阴影 / 按压态 / 命中区等细节手感（不写动效实现）",
-    "ui-a11y-rules": "写完或改完前端要过一遍无障碍与交互硬规则，或上线前审查",
-    "web-motion": "要写动效 / 入场 / 转场 / 滚动联动 / 拖拽惯性，或页面动起来像 PPT",
+    "ui-polish": "**新建或重做界面**时先取值（圆角/阴影/间距/时长）；或页面能用但说不出哪里别扭；只调细节手感（不写动效实现）",
+    "ui-a11y-rules": "**任何界面交付前必须过一遍**无障碍与交互硬规则；或上线前审查",
+    "web-motion": "**新建或重做界面**（没动效 = 只做一半）；要写动效 / 入场 / 转场 / 滚动联动 / 拖拽惯性，或页面动起来像 PPT",
     "better-accessibility": "审并修键盘 / 焦点 / ARIA / 表单 / 读屏 / 缩放，对齐 WCAG 2.2",
     "better-colors": "生成调色板、命名语义 token、格式转换、核算对比度",
     "better-interface": "对一个屏幕 / 流程 / 整站做综合评审，出一份排序报告",
@@ -96,9 +96,33 @@ PROMPT_WHEN = {
 
 # Display order for the generated prompt: router first, then the rest.
 PROMPT_ORDER = [
-    "skill-router", "prompt-enhancer", "coding-standard",
+    "skill-router", "workflow", "prompt-enhancer", "coding-standard",
     "code-guardian", "skill-guard",
 ]
+
+# 做界面时必须遵守的硬基线。直接印在注入块里，不依赖模型去加载某个技能 ——
+# 只要它要写 UI，这些数字就是地板，加载了技能只会更严，不会更松。
+UI_BASELINE = """UI 硬基线（做任何界面都必须满足，不管加载了哪个技能）：
+- 间距只用 4/8/12/16/24/32/48/64；圆角只用 6/8/12/9999 一套；不要 13px/17px 这种数
+- 字号 12/14/16/20/25/31/39；字重只用 400/500/600；正文 >=14px，行高 1.6~1.7
+- 颜色走语义 token（bg/surface/border/text/primary），不写裸 hex；正文对比度 >=4.5:1；
+  不用 #000 配 #fff（用 #18181B 配 #FAFAFA）
+- 一屏最多一个主按钮（实心）；主色只出现在主按钮/链接/当前选中/错误
+- 阴影最多一层柔和（0 4px 12px rgb(0 0 0/.08)）；边框与阴影二选一，不叠加
+- 命中区 >=44x44（移动端）；数字用 font-variant-numeric: tabular-nums
+- 动效：反馈 100~150ms、弹层 150~200ms、入场 200~300ms、出场为入场的 70~80%；
+  只动 transform/opacity/filter；入场 ease-out、出场 ease-in（别用 ease）；
+  必带 prefers-reduced-motion；一屏只一个主角动效；必须可中断
+- 空状态写"一句事实 + 一个动作"，不写 "No data"
+- 禁止：中文正文 text-align: justify、标题末尾句号、同段三种以上字号
+- 写完后自己过一遍 ui-a11y-rules 与 code-guardian，不要只交一个能跑的页面"""
+
+UI_CHAIN = """UI 任务强制加载顺序（按序，不受"最多两个"限制）：
+1. 定方向：frontend-design（装了就用）
+2. 写之前：ui-polish（取值）+ web-motion（动效）
+3. 写之后：ui-a11y-rules + code-guardian
+4. 有动效：motion-quality 门禁
+只加载 ui-polish 一个就开写 = 漏了方向与动效，出来的页面会又丑又死。"""
 
 
 # ---------------------------------------------------------------- parsing
@@ -326,6 +350,12 @@ def cmd_prompt(args, skills):
     print("顺序硬规则：多文件/写代码 → 先 coding-standard（preflight）；涉及动效实现或验收 → motion-quality")
     print("冲突规则：动效实现归 motion-quality，ui-polish 只做细节手感；两者都命中时先加载 motion-quality。")
     print("动效分工：写法归 web-motion（动作库 / 时序语法），门禁归 motion-quality（先写后验，不许拿门禁当写法）；两者都命中时先 web-motion 再 motion-quality。")
+    print("载入上限：默认一次最多两个；UI 任务走下面的强制链，不受此限。")
+    print()
+    print(UI_BASELINE)
+    print()
+    print(UI_CHAIN)
+    print()
     width = max(len(n) for n in ordered) + 2
     by_name = {s["name"]: s for s in skills}
     for n in ordered:

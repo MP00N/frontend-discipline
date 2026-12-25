@@ -3,7 +3,7 @@ name: ui-a11y-rules
 description: >-
   前端硬规则审查清单：语义与 aria、焦点可见性、表单属性与错误定位、键盘可操作性、对比度、
   媒体替代文本、减动效、触控命中区。逐条可判对错，输出为「文件:行 + 规则 + 改法」的紧凑表格。
-  触发场景：写完或改完页面要过一遍无障碍与交互硬规则；上线前审查；「检查一下这个表单」；
+  触发场景：**任何界面交付前必须过一遍**（不是可选项）；写完或改完页面要过一遍无障碍与交互硬规则；上线前审查；「检查一下这个表单」；
   「有没有 a11y 问题」；要让 UI 达到基本可用与合规。不做美学判断。
   Trigger: accessibility audit, a11y review of UI code, focus states, form labels, keyboard
   traps, aria-live, contrast, alt text, reduced motion, tap targets, pre-ship checklist.

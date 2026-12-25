@@ -2,7 +2,8 @@
 name: ui-polish
 description: >-
   界面手感检查：同心圆角、光学对齐、阴影、命中区、tabular 数字、图标描边、时长与可中断。
-  触发场景：说不出哪里别扭、调 hover / 按压 / 弹层、看着不够精致。不做美术方向。
+  触发场景：**新建或重做任何界面**（写之前先按这里的取值定圆角/阴影/命中区/时长，不是写完再补）、
+  说不出哪里别扭、调 hover / 按压 / 弹层、看着不够精致。不做美术方向。
   Trigger: UI feels slightly off; polish pass on radii, shadows, hit areas, motion timing.
 compatibility: 纯文本，无脚本。浏览器检查需手动或用 Playwright 截图。
 ---
@@ -10,6 +11,9 @@ compatibility: 纯文本，无脚本。浏览器检查需手动或用 Playwright
 # UI Polish
 
 只回答一个问题：**为什么差一口气，改哪一行。** 美术方向交给 `frontend-design`。
+
+**这是写界面之前的取值表，不是写完之后的修图工具。** 新建页面时先从这里把圆角、阴影、
+间距、时长定下来，再动手；否则你会先做出一个丑陋的默认样式，再回头一处处救。
 
 **用项目已有的样式系统表达修复**，不要为了一个圆角引入第二套方案。
 
