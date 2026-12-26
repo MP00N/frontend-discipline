@@ -7,31 +7,31 @@
 **Without the router:**
 
 ```
-User: 帮我做个用户管理模块，支持数据同步
+User: build me a user management module with data sync
 
-Model: （直接开始写代码）
+Model: (starts writing code immediately)
         class UserManager:
             def sync(self, data): ...
 ```
 
-No skill loaded. The empty words `模块` / `数据` / `同步` were never resolved. The model
+No skill loaded. The empty words `module` / `data` / `sync` were never resolved. The model
 wrote a plausible-looking class against a requirement nobody had pinned down. The user has
 no way to tell that anything was skipped — the output looks complete.
 
 **With the router:**
 
 ```
-User: 帮我做个用户管理模块，支持数据同步
+User: build me a user management module with data sync
 
-Model: [loads skill-router → index says coding-standard matches: "要写代码但需求不清楚"]
+Model: [loads skill-router → index says coding-standard matches: "writing code, requirement unclear"]
 
        [loads coding-standard]
-       → "用户管理模块" and "数据同步" are empty words
-       → 数据 and 同步 cannot be resolved → two unknowns
+       → "user management module" and "data sync" are empty words
+       → data and sync cannot be resolved → two unknowns
        → the sync direction changes the architecture → ask
 
-       「数据同步」我不确定指的是什么，这一条会决定整个模块是 CRUD 还是数据管道。
-       同步的是用户数据吗？从哪同步到哪？
+       "Data sync" is not specific enough — it decides whether this is CRUD or a pipeline.
+       Which data, from where to where?
 ```
 
 Same request, different discipline. The difference is one tool call that happened because
@@ -41,70 +41,70 @@ something told the model to make it.
 
 ## 2. Multi-match → follow the chain
 
-**Request:** `写个脚本把 CSV 里的数据清洗一下，弄干净点`
+**Request:** `write a script to clean up a CSV, make it tidy`
 
-Index scan hits two rows:
+The index scan hits two rows:
 
 | Skill | Load when |
 | --- | --- |
-| `coding-standard` | 要写代码但需求不清楚，或要动两个以上文件 |
-| `prompt-enhancer` | 用户的话太短 / 太模糊 / 有错别字 / 需求啰嗦 |
+| `coding-standard` | writing code with an unclear requirement, or touching 2+ files |
+| `prompt-enhancer` | the message is too short / vague / has typos / is bloated |
 
-`弄干净点` is vague, and `数据` is an empty word. But `prompt-enhancer` is about correcting
-a prompt, and there is nothing *wrong* with this prompt — it's just underspecified. That's
-`coding-standard`'s job.
+`make it tidy` is vague, and `data` is an empty word. But `prompt-enhancer` is about
+correcting a prompt, and nothing is *wrong* with this prompt — it is just underspecified.
+That is `coding-standard`'s job.
 
 ```
 [loads coding-standard]
 
-"清洗" 和 "弄干净" 都是空词。要还原成具体动作：
-- 去掉空行？
-- 统一日期格式？哪种？
-- 手机号 / 邮箱的格式校验？
-- 去重按哪一列？
+"clean" and "tidy" are both empty words. Pin them down to concrete actions:
+- drop blank lines?
+- normalise dates? to which format?
+- validate phone / email format?
+- dedupe on which column?
 
-先给一个默认版本：去空行 + 日期统一为 ISO + 按 id 去重 + 去掉全空的行。
-不对的话告诉我改哪条。
+Default proposal: drop blank lines + ISO dates + dedupe on id + drop all-empty rows.
+Tell me which one is wrong.
 ```
 
 One load, not two. The chain says `coding-standard` → write → `code-guardian`, and
-`prompt-enhancer` isn't on it because nothing is broken.
+`prompt-enhancer` is not on it because nothing is broken.
 
 ---
 
 ## 3. User names a skill → they win
 
-**Request:** `用 ui-polish 看看这个卡片的阴影`
+**Request:** `use ui-polish to look at this card's shadow`
 
 The router might have said: radius / shadow detail → `ui-polish`. Same answer.
 
 But consider:
 
-**Request:** `用 code-guardian 检查一下这个函数`
+**Request:** `use code-guardian to check this function`
 
-The router's index says `code-guardian` is for "写完或改完代码". The user hasn't written
-anything — they're handing over existing code. Strictly, the trigger doesn't match.
+The router's index says `code-guardian` is for "after writing or editing code". The user has
+not written anything — they handed over existing code. Strictly, the trigger does not match.
 
 **The user still wins.** Load `code-guardian`.
 
-The router covers the cases the user didn't spell out. It does not override them.
+The router covers the cases the user did not spell out. It does not override them.
 
 ---
 
 ## 4. No match → say nothing
 
-**Request:** `今天几号`
+**Request:** `what's the date today`
 
 ```
 [no skill loaded]
 
-Model: 2026年10月1日，星期三。
+Model: 2026-10-01, Wednesday.
 ```
 
 **Not this:**
 
 ```
-今天几号这个问题不需要加载任何 skill，我直接回答：2026年10月1日。
+This question does not need any skill loaded; answering directly: 2026-10-01.
 ```
 
 The router is plumbing. Announcing that you checked and found nothing is noise.
@@ -142,9 +142,9 @@ Add one, then refresh again. The generator will not invent it.
 Then tell the user:
 
 ```
-skill-router 的索引过期了 —— /skills 里多了 net-recon 但我没有它的触发条件，
-所以它之前永远不会被路由到。已经刷新了索引，但 net-recon 还缺一行说明。
-它的触发条件是什么？
+The skill-router index was stale — /skills gained net-recon but there is no trigger for it,
+so it would never have been routed to. I refreshed the index, but net-recon still needs a
+trigger line. What should it match on?
 ```
 
 **A stale index is worse than no index**: it routes confidently to the wrong place, and it
@@ -154,7 +154,7 @@ silently omits whatever is missing.
 
 ## 6. Over-loading is also a failure
 
-**Request:** `好烦啊今天`
+**Request:** `ugh, what a day`
 
 **Wrong:**
 
@@ -169,7 +169,7 @@ silently omits whatever is missing.
 ```
 [loads nothing]
 
-Model: 说吧，什么事。
+Model: Go on, what happened.
 ```
 
 The router fixes under-loading. It does not license replacing judgement with a checklist.

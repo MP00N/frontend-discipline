@@ -109,7 +109,7 @@ Full type and scope table, good and bad examples: [commit message guide](referen
 | `fix bug` | Which bug, what symptom |
 | `WIP` | Unless you genuinely need to break off, finish before committing |
 | `feat: add feature` | Scope missing, and "feature" restates the type |
-| `修改` / `优化` | Hollow in any language |
+| `修改` / `优化` (Chinese for "modify" / "optimize") | Hollow in any language |
 
 `msg_check.py` enforces exactly these five cases plus length, tense and the missing body.
 

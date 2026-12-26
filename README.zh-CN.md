@@ -4,7 +4,7 @@
 
 ![license](https://img.shields.io/badge/license-MIT-blue)
 ![skills](https://img.shields.io/badge/workflow-5%20stages%20%C2%B7%2013%20lite%20%2F%2058%20full-green)
-![size](https://img.shields.io/badge/size-507%20KB%20%2F%2055%20MB-lightgrey)
+![size](https://img.shields.io/badge/size-511%20KB%20%2F%2055%20MB-lightgrey)
 ![lang](https://img.shields.io/badge/lang-zh%20%7C%20zh--TW%20%7C%20en-informational)
 
 **给 AI 编码代理的一套前端工作流——五个阶段，每阶段接一个可加载的技能。**
@@ -188,7 +188,7 @@ no structural motion problems found.
 
 | | **lite** 精简版 | **full** 完全版 |
 | --- | --- | --- |
-| 体积 | 507 KB | 约 55 MB |
+| 体积 | 511 KB | 约 55 MB |
 | 文件数 | 101 | 2326 |
 | 技能数 | 13 | 58 |
 | 语言 | 中文 | 原语言（英文为主） |
@@ -203,7 +203,7 @@ no structural motion problems found.
 
 ## 精简版里有什么
 
-十三个技能，共 99 个文件，全部是自建内容——**不含任何一个上游文件**。
+十三个技能，共 101 个文件，全部是自建内容——**不含任何一个上游文件**。
 
 | 技能 | 管什么 | 分类 |
 | --- | --- | --- |

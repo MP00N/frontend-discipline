@@ -44,17 +44,17 @@ def save(path, data):
 
 ```
 [ERROR] 2
-  fetch.py:3   secret          疑似硬编码密钥
-  fetch.py:10  placeholder     占位内容残留            "api.example.com"
+  fetch.py:3   secret           possible hardcoded secret; use an env var or config
+  fetch.py:10  placeholder      placeholder content left in            "api.example.com"
 
 [WARN] 4
-  fetch.py:14  bare_except     裸 except 会吞掉所有异常
-  fetch.py:12  open_no_with    open() 没有用 with
-  fetch.py:1   unused_import   未使用的导入：os
-  fetch.py:1   unused_import   未使用的导入：time
+  fetch.py:14  bare_except      bare except swallows everything
+  fetch.py:12  open_no_with     open() without a with block
+  fetch.py:1   unused_import    unused import: os
+  fetch.py:1   unused_import    unused import: time
 
 [INFO] 1
-  fetch.py:6   mutable_default 可变默认参数（fetch_all）跨调用共享
+  fetch.py:6   mutable_default mutable default (fetch_all) shared across calls
 
 Summary: ERROR 2 | WARN 4 | INFO 1
 ```

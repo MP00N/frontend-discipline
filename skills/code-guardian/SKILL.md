@@ -6,8 +6,9 @@ description: >-
   excepts, unused imports, hardcoded secrets, debug statements, and emoji, then distils each
   mistake into a reusable rule in a persistent ledger loaded as a hard constraint next time.
   Also enforces a numeric design system for UI.
-  触发场景：写完或改完代码要自检；做页面、UI、前端；「自己检查一下」「review 一下」
-  「帮我审一下」；要记住某个错不再犯；检查命名和文案。
+  Load when: after writing or editing code, self-check; building a page / UI / front end;
+  "check your work", "review this"; remembering a mistake so it does not recur; checking naming
+  and copy.
   Trigger: write or edit code, build UI, self-review, "check your work", "remember this mistake".
 compatibility: Requires a workspace with python3 (for scripts/quickcheck.py; ledger/ must be writable).
 ---
@@ -124,4 +125,4 @@ Ledger entry format is documented in the file itself.
   directly, with a line in the report.
 - The checker emits ERROR / WARN only. The judgement is yours — neither blindly obey nor ignore.
 - When an effective rule conflicts with the user's explicit instruction, the user wins.
-- 汇报结构归 `coding-standard`（做了 / 没做 / 未验证 / 假设）；本技能只出检查结论。冲突见 `skill-router/references/precedence.md`。
+- Report structure belongs to `coding-standard` (done / not done / unverified / assumed); this skill outputs findings only. Conflicts: `skill-router/references/precedence.md`.

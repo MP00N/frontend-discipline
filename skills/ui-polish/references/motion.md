@@ -1,54 +1,70 @@
-# 动效细则
+# Motion details
 
-主文件只给了时长与三条铁律，这里补曲线、中断、编排与性能。
+The main file gives the durations and three rules; this adds curves, interruption,
+choreography and performance.
 
-## 一、曲线
+## 1. Curves
 
-| 用途 | 曲线 | 理由 |
+| Purpose | Curve | Why |
 | --- | --- | --- |
-| 出场（元素消失） | `cubic-bezier(.4, 0, 1, 1)` | 起步快，收得干脆 |
-| 入场（元素出现） | `cubic-bezier(0, 0, .2, 1)` | 起步慢，落位稳 |
-| 在两个已知状态间来回 | `ease-in-out` 或自定义对称曲线 | 对称才对称得回来 |
-| 位移较大（>200px）或带拖拽惯性 | 弹簧或 `linear()` 多点曲线 | 单一贝塞尔会显得僵 |
+| exit (element leaves) | `cubic-bezier(.4, 0, 1, 1)` | starts fast, lands crisp |
+| entrance (element arrives) | `cubic-bezier(0, 0, .2, 1)` | starts slow, settles steadily |
+| back and forth between two known states | `ease-in-out` or a custom symmetric curve | symmetry is what lets it come back |
+| large travel (>200px) or drag inertia | a spring or a multi-stop `linear()` | one cubic-bezier reads stiff |
 
-- 默认别用 `ease`。它在两端都很软，是"廉价感"的主要来源。
-- 弹簧只给**物理感强**的东西用：拖拽回弹、抽屉、模态。给按钮用弹簧会像果冻。
-- 曲线要和距离匹配：同样的曲线，8px 位移看不出差别，400px 位移会听到明显的加速。
+- Do not default to `ease`. It is soft at both ends — the main source of "cheap" feel.
+- Springs are for **physically heavy** things: drag rebound, drawers, modals. A spring on a
+  button feels like jelly.
+- Match the curve to the distance: the same curve over 8px is invisible, over 400px the
+  acceleration becomes audible.
 
-## 二、中断
+## 2. Interruption
 
-用户不会等动画演完。每个过渡都要能被打断：
+Users do not wait for an animation to finish. Every transition must be interruptible:
 
-- 用 CSS 过渡而不是 `animation` + `forwards`。过渡天然可中断，关键帧排队不可。
-- JS 驱动时，进入新状态先读当前计算值当起点，不要从声明的初值重播。
-- 收起时不要等展开动画结束。`transitionend` 不该是打开下一个状态的前置条件。
-- 拖拽类交互：松手后从**松手位置与速度**接管，不要跳回起点再动画到终点。
+- Use a CSS transition, not `animation` + `forwards`. Transitions interrupt naturally; queued
+  keyframes do not.
+- With JS-driven motion, read the current computed value as the new start point — never replay
+  from the declared initial value.
+- Closing must not wait for opening to finish. `transitionend` must not be a precondition for
+  the next state.
+- Drag interactions: on release, take over from the **release position and velocity** — do not
+  snap back to the origin and animate from there.
 
-## 三、编排
+## 3. Choreography
 
-- **一屏一个主角**。入场时先给主区块，其他区域最多做一个 40~80ms 的错峰，不要逐个飞入。
-- 错峰间隔 30~60ms 就够；8 个卡片 ×100ms 会让最后一屏等 0.8 秒。
-- 退出比进入快：0.7~0.8 倍时长。用户已经在看下一个东西了。
-- 状态切换（tab、折叠）只动变化区域，不要连带整页重排动画。
-- 在同一屏里，两组动效的时长若差不到 50ms，看起来就是"没对齐"；要么统一，要么明显区分。
+- **One hero per screen.** On entrance, give the main block the motion; other areas get at
+  most a 40–80ms stagger. Do not fly everything in one by one.
+- A 30–60ms stagger is plenty; 8 cards × 100ms makes the last card wait 0.8s.
+- Exit is faster than entrance: 0.7–0.8× the duration. The user is already looking elsewhere.
+- State switches (tabs, accordions) animate only the changed region — not the whole page.
+- On one screen, two motions within 50ms of each other read as "misaligned": either match them
+  or separate them clearly.
 
-## 四、入场与出场
+## 4. Entrance and exit
 
-- 入场只用 `opacity` + `transform`（`translateY(4~8px)` 或 `scale(.96)`），不要 `height` / `top`。
-- 弹层出场时**保留布局占位**，别让周围元素跳动（`position: fixed` 或预留尺寸）。
-- 缩放起点不是 0：从 0 弹出来像 UI 坏了。0.9~0.97 之间。
-- 模糊可以用一点（`filter: blur(4px)` → 0）做"聚焦感"，但只在单个元素上，别整页。
-- 列表增删：用 FLIP 或 `view-transition` 保持连续感，别整块闪一下。
+- Entrance uses `opacity` + `transform` only (`translateY(4–8px)` or `scale(.96)`); never
+  `height` / `top`.
+- A popover keeps its layout slot while exiting so neighbours do not jump (`position: fixed`
+  or reserved size).
+- Never scale from 0 — it looks like the UI broke. Stay between 0.9 and 0.97.
+- A little blur (`filter: blur(4px)` → 0) gives a focus-in feel, on one element only, never the
+  whole page.
+- List add/remove: use FLIP or `view-transition` to keep continuity; do not flash the block.
 
-## 五、性能
+## 5. Performance
 
-- 只把 `transform` / `opacity` / `filter` 交给合成器。`box-shadow`、`border-radius`、`background` 都会触发布局或重绘。
-- 长列表滚动时不要给每项加 `transition: all`；会掉帧，且难以定位。
-- `will-change` 只在动画**即将开始**时加，结束后移除。常驻 `will-change` 会吃显存。
-- `backdrop-filter` 很贵：一屏最多一两处，且面积不要大。移动端先测再说。
-- 动效掉帧先看是不是在动画里读了布局属性（`offsetHeight`），强制同步重排最致命。
+- Hand only `transform` / `opacity` / `filter` to the compositor. `box-shadow`,
+  `border-radius`, `background` trigger layout or paint.
+- Long lists do not get `transition: all` per row — it drops frames and hides the cause.
+- Add `will-change` only **just before** the animation starts and remove it after. A permanent
+  `will-change` holds GPU memory.
+- `backdrop-filter` is expensive: one or two per screen at most, and not over a large area.
+  Test on mobile first.
+- If motion drops frames, first check whether the animation reads a layout property
+  (`offsetHeight`) — forced synchronous layout is the worst offender.
 
-## 六、减动效
+## 6. Reduced motion
 
 ```css
 @media (prefers-reduced-motion: reduce) {
@@ -57,20 +73,20 @@
 }
 ```
 
-- 保留透明度的变化（否则状态切换会"瞬移"，反而更难理解）。
-- 去掉位移、缩放、视差、自动播放。
-- 不要用「减少动效」当借口把状态反馈一起删掉。
+- Keep the opacity change — dropping it makes state switches teleport, which is harder to read.
+- Remove translation, scaling, parallax and autoplay.
+- Do not use "reduced motion" as an excuse to remove state feedback as well.
 
-## 七、自检
+## 7. Self-check
 
-- [ ] 10% 速度慢放下，每个过渡都看得懂在表达什么
-- [ ] 连续快速点击，没有排队或跳帧
-- [ ] 拖到一半松手，没有回弹错位
-- [ ] 打开弹层时页面其余部分没有跳动
-- [ ] 系统开了「减少动态效果」后仍然可用
-- [ ] 中低端安卓真机上不掉帧（模拟器不算）
+- [ ] at 10% speed, every transition is readable for what it expresses
+- [ ] rapid repeated clicks: no queue, no skipped frames
+- [ ] releasing mid-drag: no rebound to the wrong spot
+- [ ] opening a popover: the rest of the page does not jump
+- [ ] still usable with the OS "reduce motion" setting on
+- [ ] mid-range Android, real device: no dropped frames (emulators do not count)
 
-## 来源
+## Source
 
-整理自 Emil Kowalski 的动效实践（github.com/emilkowalski/skills，MIT）与
-Jakub Krehel《make-interfaces-feel-better》（MIT），按本机工作流改写。
+Adapted from Emil Kowalski's motion practice (github.com/emilkowalski/skills, MIT) and
+Jakub Krehel's *make-interfaces-feel-better* (MIT), rewritten for this workflow.

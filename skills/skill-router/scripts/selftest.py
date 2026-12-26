@@ -208,11 +208,11 @@ def build_cases(tmp):
                        capture_output=True, text=True)
 
     # ---- cost ---------------------------------------------------------
-    add("cost", "账单能算出来", [COST, "--skills", vs], 0, "total")
+    add("cost", "cost runs and prints a total", [COST, "--skills", vs], 0, "total")
 
     # ---- slop ---------------------------------------------------------
-    add("slop", "中文 AI 腔命中", [SLOP, fx + "/slop.txt"], 1, "echo")
-    add("slop", "确切的数字不算 AI 腔", [SLOP, fx + "/clean_prose.txt"], 0, "no cliché patterns")
+    add("slop", "Chinese AI voice hit", [SLOP, fx + "/slop.txt"], 1, "echo")
+    add("slop", "exact numbers are not AI voice", [SLOP, fx + "/clean_prose.txt"], 0, "no cliché patterns")
 
     # ---- md_check ----------------------------------------------------
     add("md_check", "clean markdown passes", [MD_CHECK, fx + "/clean.md"], 0, "0 finding")
@@ -279,17 +279,17 @@ def build_cases(tmp):
          "assert not miss, 'no WHEN: %%s' %% miss; print('all have WHEN')"
          % (os.path.dirname(ROUTER), SKILLS)], 0, "all have WHEN")
     add("router", "prompt block splits web-motion and motion-quality",
-        [ROUTER, "--skills", SKILLS, "--prompt"], 0, "写法归 web-motion")
+        [ROUTER, "--skills", SKILLS, "--prompt"], 0, "how to write motion -> web-motion")
 
     # ---- vendored ---------------------------------------------------
-    # lite 档不带 vendors/：缺文件时跳过，不把「没装」当成「坏了」。
+    # lite ships without vendors/: a missing file is skipped, not treated as broken.
     _present = [rel for rel in VENDORED_SCRIPTS
                 if os.path.isfile(os.path.join(SKILLS, rel))]
     if _present:
         _compile = "".join(
             "compile(open('%s', encoding='utf-8').read(), '%s', 'exec')\n" % (os.path.join(SKILLS, rel), rel)
             for rel in _present)
-        add("vendored", "上游脚本语法可编译", [sys.executable, "-c", _compile], 0)
+        add("vendored", "vendored scripts compile", [sys.executable, "-c", _compile], 0)
 
     # ---- motion -----------------------------------------------------
     add("motion", "audit flags transition:all",
@@ -329,7 +329,7 @@ def build_cases(tmp):
         [QUICKCHECK, "--json", fx + "/mutable.py"], 1, '"counts"')
     add("quickcheck", "--only filters rules",
         [QUICKCHECK, "--only", "secret", fx + "/mutable.py"], 0)
-    # 只扫自有技能：上游 40 个是原样搬运，第三方（用户自己装的）不归本包管。
+    # Authored skills only: vendored upstream and user-installed skills are out of scope.
     sys.path.insert(0, os.path.dirname(ROUTER))
     import router as _router
     _managed = _router.managed_names(SKILLS)
@@ -385,11 +385,11 @@ def build_cases(tmp):
     add("router", "check finds a current index", [ROUTER, "--check"], 0, "[CURRENT]")
     add("router", "audit passes", [ROUTER, "--audit"], 0, "pass format conformance")
     add("router", "prompt lists every skill", [ROUTER, "--prompt"], 0, "skill-router")
-    add("router", "prompt carries the load-order rule", [ROUTER, "--prompt"], 0, "【强制】顺序")
+    add("router", "prompt carries the load-order rule", [ROUTER, "--prompt"], 0, "[ORDER - HARD]")
     add("router", "prompt carries the motion conflict rule", [ROUTER, "--prompt"], 0, "ui-polish")
-    add("router", "prompt carries the UI baseline", [ROUTER, "--prompt"], 0, "【硬性】UI 基线")
-    add("router", "prompt makes the full pass mandatory", [ROUTER, "--prompt"], 0, "【不得省略】")
-    add("router", "prompt says to look up libraries first", [ROUTER, "--prompt"], 0, "先查库再手写")
+    add("router", "prompt carries the UI baseline", [ROUTER, "--prompt"], 0, "[UI BASELINE - HARD]")
+    add("router", "prompt makes the full pass mandatory", [ROUTER, "--prompt"], 0, "[NO SKIPPING]")
+    add("router", "prompt says to look up libraries first", [ROUTER, "--prompt"], 0, "look up the library before writing your own")
     add("router", "nonexistent root errors",
         [ROUTER, "--list", "--skills", "/no/such/root"], 2, "no skills found")
     add("router", "refresh on a current index is a no-op",

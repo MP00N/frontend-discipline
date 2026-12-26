@@ -29,74 +29,75 @@ END = "<!-- END INDEX -->"
 # Hand-written one-line trigger for each skill. A skill without an entry is flagged
 # UNMAPPED - the generator refuses to invent a trigger condition.
 WHEN = {
-    "prompt-enhancer": "用户的话太短 / 太模糊 / 有错别字 / 句子读不通 / 需求啰嗦",
-    "coding-standard": "写代码前先理清需求：需求含糊、空词、要动两个以上文件；任何多文件任务的起点",
-    "code-guardian": "写完或改完代码、做页面或 UI，需要自检",
-    "skill-guard": "有人要改 / 删 / 审计 skill",
-    "skill-router": "（本 skill，已在上下文中 —— 不需要再加载）",
-    "frontend-design": "做页面 / UI / 前端视觉，需要审美方向、字体层级与配色决策",
-    "canvas-design": "要海报、静态视觉、图片或 PDF 设计稿",
-    "theme-factory": "要给页面 / 文档 / 幻灯片套一套现成配色与字体主题",
-    "git-love": "写代码要提交、写 commit message、开分支、解冲突、回滚 / 撤销",
-    "ui-polish": "**新建或重做界面**时先取值（圆角/阴影/间距/时长）；或页面能用但说不出哪里别扭；只调细节手感（不写动效实现）",
-    "ui-a11y-rules": "**任何界面交付前必须过一遍**无障碍与交互硬规则；或上线前审查",
-    "web-motion": "**新建或重做界面**（没动效 = 只做一半）；要写动效 / 入场 / 转场 / 滚动联动 / 拖拽惯性，或页面动起来像 PPT",
-    "better-accessibility": "审并修键盘 / 焦点 / ARIA / 表单 / 读屏 / 缩放，对齐 WCAG 2.2",
-    "better-colors": "生成调色板、命名语义 token、格式转换、核算对比度",
-    "better-interface": "对一个屏幕 / 流程 / 整站做综合评审，出一份排序报告",
-    "better-layout": "分组、对齐、阅读顺序、响应式与译文字符留白",
-    "better-motion": "决定该不该动，并给时长 / 缓动 / 缩放 / 距离的具体值",
-    "better-typography": "字阶、间距、字体特性、换行截断与标点",
-    "better-ui": "圆角、光学对齐、阴影、图标状态的具体取值",
-    "better-writing": "界面文案：标签、报错、空状态、确认语",
-    "scroll-world": "做滚动运镜（飞行穿越式）落地页，需要 Higgsfield 出图",
-    "diagram-design": "出架构 / 流程 / 时序 / ER / 甘特 / Sankey 等 54 类图表",
-    "github-readme": "写或重写 GitHub README、加徽章 / 架构图 / 多语言、或审现有 README 结构",
-    "workflow": "任何要动代码 / 改文档 / 交付产品的任务——先走这张表，再按阶段加载别的技能",
-    "ai-slop-zh": "文字一眼是 AI 写的、满篇「我记住了 / 比刚才稳 / 心跳漏了一拍」，或要写人话文案",
-    "motion-quality": "写或改前端动效实现、动效验收、拖拽/吸附手感问题、CSS-JS 质量体检、静态资源交付策略",
-    "animate": "从零写一个动画，决定要不要动 / 用哪条曲线和时长 / 怎么被打断",
-    "animate-expo": "在 React Native / Expo 里做动画（同一套决策顺序，Expo 版）",
-    "animation-performance": "动画卡顿 / 掉帧 / 抖动，要查清原因并留在帧预算内",
-    "animation-vocabulary": "问「这个动效叫什么」：把模糊描述换成标准术语",
-    "anti-ui-slop": "要防住模板化 AI 界面：定设计契约、补状态、跑收尾门禁",
-    "apple-design": "做或审手势驱动界面：弹簧、拖拽 / 滑动 / 底部弹层、可中断转场",
-    "ask-emil": "在 emil 那组技能里不知道用哪个时（只限 emil 组，不替代 skill-router）",
-    "ask-sonner": "用 Sonner 的 React toast：安装接线、promise / loading toast、样式与定位",
-    "break-ui": "用最坏数据压测界面：超长名字、不可断邮箱、缺字段、零条、非拉丁文、emoji",
-    "choreograph": "多个元素一起动：谁先谁后、重叠多少、什么不动",
-    "design-taste-frontend": "做公司官网 / 落地页，要一套完整审美与文案体系",
-    "emil-design-eng": "UI 组件的交互与打磨：按压 / hover、弹层、细节手感",
-    "find-animation-opportunities": "找哪些地方该动而没动（只提建议，不改代码）",
-    "fix-layout-shift": "内容跳动、字体加载闪、图片占位缺失、数字变化挤宽度",
-    "gestures": "做拖拽 / 滑动 / 弹层手势：1:1 跟手、可中断",
-    "image-to-ui": "照着截图 / 设计稿 1:1 还原成界面，渲染对比再修",
-    "impeccable": "设计 / 重做 / 评审 / 打磨一个前端界面：落地页、仪表盘、表单、空状态",
-    "improve-animations": "把现有动效代码做一次有优先级的审计与改进计划（只读）",
-    "learn-taste": "把这次设计上的纠正沉淀成规则：DESIGN.md、项目技能或 lint",
-    "make-interfaces-feel-better": "界面能用但手感不对：圆角、阴影、光学对齐、按压态",
-    "mobile-native": "网页在手机上要像原生应用：粘滞 hover、点击高亮、100vh、输入缩放",
-    "pick-ui-library": "给前端任务挑库：组件原语、toast、抽屉、命令面板、图表、拖拽、状态",
-    "prototype": "要几个真正不同的版本并排对比，挑一个留下来",
-    "remove-animations": "找出不该有的动效并删掉（键盘操作、高频界面、纯装饰）",
-    "review-animations": "审动画代码够不够好，默认挑刺，不轻易放行",
-    "ui-design": "用真实产品截图做 UI / UX 设计、布局、设计系统与改版",
-    "ui-radar": "找真实 UI 参考：同类应用、流程、布局、组件、交互状态",
-    "uizze-ui": "用 Uizze 的案例与资源做 UI/UX：设计系统、字体、图标、交互",
-    "video-shotcraft": "做产品视频：Remotion、真实页面录制、分镜卡、节拍与音效",
-    "modern-web-guidance": "写 HTML/CSS/客户端 JS 前先查现代 Web 最佳实践（弹窗、容器查询、视图过渡、滚动动画、表单、性能、可访问性）",
-    "hallmark": "要做一个看起来不像 AI 生成的网站 / 新页面：硬性底线 + 明确的设计方向",
-    "ui-ux-pro-max": "要选设计风格 / 配色 / 字体搭配 / UX 规则 / 图标 / 图表类型，或按技术栈查 UI 实现",
-    "frontend-slides": "做 HTML 演示文稿，或把 PPT 转成网页",
-    "archify": "把需求 / Mermaid / 代码画成架构图、流程图、时序图、ERD、类图、甘特图",
-    "write-swift": "写现代 Swift：值类型、Swift 6 并发安全、协议与泛型、Swift Testing",
+    "prompt-enhancer": "The user's message is too short / vague / has typos / reads wrong / is bloated",
+    "coding-standard": "Before writing code: vague requirement, empty words, touching 2+ files; the start of any multi-file task",
+    "code-guardian": "After writing or editing code, building a page or UI — needs a self-check",
+    "skill-guard": "Someone is about to edit / delete / audit a skill",
+    "skill-router": "(this skill, already in context — do not load again)",
+    "frontend-design": "Building a page / UI / front-end visual: needs aesthetic direction, type hierarchy, colour decisions",
+    "canvas-design": "Wants a poster, static visual, image or PDF design token set",
+    "theme-factory": "Needs a ready colour + type theme for a page / doc / slide deck",
+    "git-love": "Committing, writing a commit message, branching, resolving conflicts, rolling back",
+    "ui-polish": "**New or redesigned UI** — set the values first (radius / shadow / spacing / timing); or a page works but feels off; details only (no motion implementation)",
+    "ui-a11y-rules": "**Every UI goes through this before delivery**; or a pre-ship accessibility audit",
+    "web-motion": "**New or redesigned UI** (no motion = half done); entrance / transition / scroll-linked / drag inertia, or a page that moves like a slideshow",
+    "better-accessibility": "Review and fix keyboard / focus / ARIA / forms / screen reader / zoom against WCAG 2.2",
+    "better-colors": "Build a palette, name semantic tokens, convert colour formats, measure contrast",
+    "better-interface": "A ranked review of one screen / flow / whole interface",
+    "better-layout": "Grouping, alignment, reading order, responsive structure, room for translated text",
+    "better-motion": "Decide what should animate, with exact duration / easing / scale / distance values",
+    "better-typography": "Type scale, spacing, font features, wrapping, truncation, punctuation",
+    "better-ui": "Exact values for radius, optical alignment, shadows, icon states",
+    "better-writing": "Interface copy: labels, errors, empty states, confirmations",
+    "scroll-world": "Scroll-driven (fly-through) landing page; needs Higgsfield for imagery",
+    "diagram-design": "Architecture / flow / sequence / ER / Gantt / Sankey — 54 diagram types",
+    "github-readme": "Writing or rewriting a GitHub README, adding badges / diagrams / languages, or auditing an existing README",
+    "workflow": "Any task that changes code / docs / ships a product — run this table first, then load the stage's skill",
+    "ai-slop-zh": "Text that reads like AI wrote it — full of echo-replies and clichés; or writing human-sounding copy",
+    "motion-quality": "Writing or editing front-end motion, motion acceptance, drag / snap feel, CSS-JS quality review, static asset delivery",
+    "animate": "Build an animation from scratch: whether to animate, which curve and duration, how it is interrupted",
+    "animate-expo": "Animations in React Native / Expo (same decision order, Expo edition)",
+    "animation-performance": "Animation janks / drops frames / stutters — find the cause and stay in the frame budget",
+    "animation-vocabulary": "\"What is this effect called?\" — turn a vague description into the standard term",
+    "anti-ui-slop": "Stop templated AI UI: set a design contract, cover required states, run a finish gate",
+    "apple-design": "Build or review gesture-driven UI: springs, drag / swipe / sheets, interruptible transitions",
+    "ask-emil": "Not sure which skill in the emil set to use (emil set only; does not replace skill-router)",
+    "ask-sonner": "Sonner React toasts: wiring, promise / loading toasts, styling and placement",
+    "break-ui": "Stress a UI with worst-case data: long names, unbreakable emails, missing fields, zero items, non-Latin, emoji",
+    "choreograph": "Several elements moving together: what moves, in what order, how much overlap, what stays still",
+    "design-taste-frontend": "Company site / landing page that needs a complete art direction and copy system",
+    "emil-design-eng": "Interaction and polish of a UI component: press / hover, popovers, the invisible details",
+    "find-animation-opportunities": "Find what should animate but does not (suggestions only, no code changes)",
+    "fix-layout-shift": "Content jumps, font flash, missing image dimensions, width shifts when numbers change",
+    "gestures": "Drag / swipe / sheet interactions: 1:1 tracking, interruptible",
+    "image-to-ui": "Rebuild a screenshot / mockup 1:1, render and compare, then fix the differences",
+    "impeccable": "Design / redesign / review / polish a front-end interface: landing pages, dashboards, forms, empty states",
+    "improve-animations": "A prioritized audit and improvement plan for existing motion code (read-only)",
+    "learn-taste": "Turn this session's design corrections into rules: DESIGN.md, a project skill or a lint",
+    "make-interfaces-feel-better": "It works but feels wrong: radius, shadows, optical alignment, press states",
+    "mobile-native": "A web page that should feel native on a phone: sticky hover, tap highlight, 100vh, input zoom",
+    "pick-ui-library": "Pick a library for a front-end task: primitives, toasts, drawers, command menus, charts, drag, state",
+    "prototype": "Several genuinely different versions side by side, then keep one",
+    "remove-animations": "Find motion that should not be there and remove it (keyboard actions, high-frequency UI, decoration)",
+    "review-animations": "Review motion code strictly — default to flagging, approval is earned",
+    "ui-design": "Use real product screenshots for UI / UX design, layout, design systems and redesigns",
+    "ui-radar": "Find real UI references: comparable apps, flows, layouts, components, interaction states",
+    "uizze-ui": "UI/UX with Uizze's examples and resources: design systems, fonts, icons, interaction",
+    "video-shotcraft": "Product videos: Remotion, real page capture, shot cards, beat sync and sound",
+    "modern-web-guidance": "Before writing HTML/CSS/client JS, check modern web best practice (dialogs, container queries, view transitions, scroll animation, forms, performance, accessibility)",
+    "hallmark": "A new page or site that must not look AI-generated: a hard floor plus a dealt design direction",
+    "ui-ux-pro-max": "Pick a style / palette / font pairing / UX rules / icon / chart type, or look up UI by stack",
+    "frontend-slides": "HTML presentations, or converting a PPT to the web",
+    "archify": "Turn a requirement / Mermaid / code into architecture, flow, sequence, ERD, class, timeline diagrams",
+    "write-swift": "Modern Swift: value types, Swift 6 data-race safety, protocols and generics, Swift Testing",
 }
+
 
 # Overrides used when generating the paste-ready injection prompt. The index row for
 # skill-router says "do not load", which is right inside the index but wrong in the
 # injection text, where loading it first is the entire point.
 PROMPT_WHEN = {
-    "skill-router": "任何非平凡请求 —— 先加载它，它会给出完整索引",
+    "skill-router": "Any non-trivial request - load this first; it gives the full index",
 }
 
 # Display order for the generated prompt: router first, then the rest.
@@ -105,42 +106,44 @@ PROMPT_ORDER = [
     "code-guardian", "skill-guard",
 ]
 
-# 做界面时必须遵守的硬基线。直接印在注入块里，不依赖模型去加载某个技能 ——
-# 只要它要写 UI，这些数字就是地板，加载了技能只会更严，不会更松。
-UI_BASELINE = """【硬性】UI 基线。做任何界面都必须逐条满足，不加载任何技能也必须满足：
-- 间距只用 4/8/12/16/24/32/48/64；圆角只用 6/8/12/9999 一套；不要 13px/17px 这种数
-- 字号 12/14/16/20/25/31/39；字重只用 400/500/600；正文 >=14px，行高 1.6~1.7
-- 颜色走语义 token（bg/surface/border/text/primary），不写裸 hex；正文对比度 >=4.5:1；
-  不用 #000 配 #fff（用 #18181B 配 #FAFAFA）
-- 一屏最多一个主按钮（实心）；主色只出现在主按钮/链接/当前选中/错误
-- 阴影最多一层柔和（0 4px 12px rgb(0 0 0/.08)）；边框与阴影二选一，不叠加
-- 命中区 >=44x44（移动端）；数字用 font-variant-numeric: tabular-nums
-- 动效：反馈 100~150ms、弹层 150~200ms、入场 200~300ms、出场为入场的 70~80%；
-  只动 transform/opacity/filter；入场 ease-out、出场 ease-in（别用 ease）；
-  必带 prefers-reduced-motion；一屏只一个主角动效；必须可中断
-- 空状态写"一句事实 + 一个动作"，不写 "No data"
-- 禁止：中文正文 text-align: justify、标题末尾句号、同段三种以上字号
-- 通用组件先查库再手写：toast(Sonner)/命令面板(cmdk)/验证码(input-otp)/数字滚动(NumberFlow)/
-  轮播(Embla)/拖拽(dnd-kit)/日历(DayPicker)/上传(Dropzone)/表格(TanStack)/浮层(Floating UI)
-- 写完后自己过一遍 ui-a11y-rules 与 code-guardian，不要只交一个能跑的页面"""
+# Hard floor for any UI work. Printed straight into the inject block so it does not
+# depend on the model loading a skill - if it builds UI, these numbers are the floor.
+UI_BASELINE = """[UI BASELINE - HARD] Every interface you build must satisfy every line below, whether or not any skill is loaded:
+- Spacing: 4/8/12/16/24/32/48/64 only. Radius: 6/8/12/9999 only, one system. No 13px/17px.
+- Type scale 12/14/16/20/25/31/39; weights 400/500/600 only; body >=14px; line-height 1.6-1.7
+- Colour through semantic tokens (bg/surface/border/text/primary), never raw hex; body contrast >=4.5:1;
+  never #000 on #fff (use #18181B on #FAFAFA)
+- One filled primary button per screen; primary colour only on primary buttons / links / current selection / errors
+- One soft shadow at most (0 4px 12px rgb(0 0 0/.08)); border OR shadow, never both
+- Hit area >=44x44 on mobile; numbers use font-variant-numeric: tabular-nums
+- Motion: feedback 100-150ms, popover 150-200ms, entrance 200-300ms, exit 70-80% of entrance;
+  animate transform/opacity/filter only; entrance ease-out, exit ease-in (never ease);
+  always honour prefers-reduced-motion; one hero motion per screen; must be interruptible
+- Empty state = one fact + one action, never "No data"
+- Forbidden: text-align: justify on CJK body, a full stop at the end of a heading, 3+ font sizes in one paragraph
+- Generic components: look up the library before writing your own - toast (Sonner) / command menu (cmdk) /
+  OTP input (input-otp) / number roll (NumberFlow) / carousel (Embla) / drag (dnd-kit) / calendar (DayPicker) /
+  upload (Dropzone) / table (TanStack Table) / popover (Floating UI)
+- When done, run ui-a11y-rules and code-guardian yourself. A page that merely runs is not a delivery."""
 
-UI_CHAIN = """【强制】UI 任务的技能链。按序执行，不受"最多两个"限制：
-1. 定方向：frontend-design（装了就用）
-2. 写之前：ui-polish（取值）+ web-motion（动效）
-3. 写之后：ui-a11y-rules + code-guardian
-4. 有动效：motion-quality 门禁
+UI_CHAIN = """[UI CHAIN - MANDATORY] UI tasks load these in order, not capped by the "two skills" rule:
+1. Direction: frontend-design (if installed)
+2. Before writing: ui-polish (values) + web-motion (motion)
+3. After writing: ui-a11y-rules + code-guardian
+4. If there is motion: motion-quality gate
 
-四条全部走完才算交付完成。只加载 ui-polish 一个就开写 = 漏了方向与动效，产出必然又丑又死，视为未完成。
+All four steps are part of the delivery. Writing after loading only ui-polish means the direction and the
+motion were skipped: the page will be ugly and dead, and the task counts as unfinished.
 
-【不得省略】用户没有明确说出"跳过/只做一步/先别管这些"时，以上四步一步都不能少。
-"用户没提要求"不等于"可以不做"。默认是全趟，不是选项。
-跳过任一步，必须在交付里逐条写明：跳了哪一步、为什么、用户是否明确要求跳过。
-用户没明说而漏步 = 违规交付，不是省事。"""
+[NO SKIPPING] Unless the user explicitly says "skip / just one step / leave that for now", all four steps
+are required. "The user did not ask" is not permission to skip - the default is the full pass, not an option.
+Skipping a step requires naming it in the delivery: which step, why, and whether the user asked for the skip.
+Silently dropping a step = a failed delivery, not a shortcut."""
 
-# 注入块里补一条自建优先的裁决（full 档同时装了 better-* 等上游同功能技能）
-OWN_FIRST = """【自建优先】同一个功能有两份技能时，用自建的那份，上游只取具体数值与配方：
-ui-polish > better-ui / better-typography；web-motion > better-motion；
-motion-quality > 上游动画技能；coding-standard > 上游流程类技能。"""
+# Own-first ruling for the inject block (full also ships upstream skills on the same ground)
+OWN_FIRST = """[OWN FIRST] When two skills cover the same ground, use the authored one; upstream supplies the numbers only:
+ui-polish > better-ui / better-typography; web-motion > better-motion;
+motion-quality > upstream animation skills; coding-standard > upstream process skills."""
 
 
 # ---------------------------------------------------------------- parsing
@@ -209,7 +212,7 @@ def fingerprint(skills):
 # ---------------------------------------------------------------- rendering
 
 def trigger_for(skill):
-    """手写的触发行；上游技能没写时退回它的 description 首句（只对 .vendored 放宽）。
+    """Hand-written trigger line; vendored upstream with no entry falls back to the first sentence of its description.
 
     2026-12-19: every shipped skill (13 authored + 40 vendored) now has a WHEN entry, so
     the vendored fallback below is unreachable for the current set. It stays as a safety
@@ -364,22 +367,28 @@ def cmd_prompt(args, skills):
     ordered = [n for n in PROMPT_ORDER if n in names]
     ordered += sorted(n for n in names if n not in PROMPT_ORDER)
 
-    print("【强制】调用规则。请求命中下列任一条件时，必须先 use_skill 载入对应技能再动手，"
-          "不得先写代码再补加载。都不命中才可以直接回答。没有「懒得载」这个选项。")
-    print("【强制】顺序：多文件/写代码 → 先 coding-standard（preflight）；涉及动效实现或验收 → motion-quality")
-    print("【裁决】动效实现归 motion-quality，ui-polish 只做细节手感；两者都命中时先加载 motion-quality。")
-    print("【裁决】写法归 web-motion（动作库 / 时序语法），门禁归 motion-quality（先写后验，不许拿门禁当写法）；两者都命中时先 web-motion 再 motion-quality。")
+    print("[MANDATORY] Load rule: when a request matches any line below, you MUST call use_skill "
+          "for that skill before acting - never write code first and load later. Only when nothing "
+          "matches may you answer directly. 'I did not feel like loading it' is not an option.")
+    print("[ORDER - HARD] multi-file / code work -> coding-standard (preflight); motion work or "
+          "acceptance -> motion-quality")
+    print("[RULING] motion implementation belongs to motion-quality, ui-polish only handles detail "
+          "feel; when both match, load motion-quality first.")
+    print("[RULING] how to write motion -> web-motion (move library / timing grammar); the gate -> "
+          "motion-quality (write first, verify after; never use the gate as the way to write). "
+          "When both match, web-motion first, then motion-quality.")
     if any(n in names for n in ("better-ui", "better-typography", "better-motion",
                                 "animate", "impeccable", "design-taste-frontend")):
         print(OWN_FIRST)
-    print("【上限】非 UI 任务一次最多两个；UI 任务走下面的强制链，必须全部走完，不受此限。")
+    print("[CAP] Non-UI tasks: at most two skills at once. UI tasks: the chain below must all run, no cap.")
     print()
     print(UI_BASELINE)
     print()
     print(UI_CHAIN)
     print()
-    print("【总规则】用户没有明确说「跳过」，就必须按 workflow 五阶段 + 上面的 UI 链跑全趟。"
-          "少跑一步必须在交付里点名；不点名就当成没做，交付不成立。")
+    print("[GLOBAL] Unless the user explicitly says 'skip', run the full workflow (five stages) plus "
+          "the UI chain above. A skipped step must be named in the delivery; unmentioned = not done, "
+          "the delivery does not count.")
     width = max(len(n) for n in ordered) + 2
     by_name = {s["name"]: s for s in skills}
     for n in ordered:
@@ -440,8 +449,8 @@ def audit_frontmatter(skill, text, root=None):
     elif len(desc) < 20:
         problems.append("description is %d chars (too short to route on)" % len(desc))
 
-    # 只有本包自己的技能强制要有 WHEN。上游搬运的（.vendored）和用户自己装的
-    # （不在 .frontend-discipline 清单里）不归本包管，缺 WHEN 只是 NOTE。
+    # Only authored skills must have a WHEN. Vendored upstream and user-installed
+    # skills (not in .frontend-discipline) are out of scope; a missing WHEN is a NOTE.
     if skill["dir"] not in WHEN and is_managed(skill, managed_names(root)):
         problems.append("no WHEN trigger line in router.py")
     return problems
@@ -454,7 +463,7 @@ def audit_links(skill, body):
     links = re.findall(r"\]\(([^)]+)\)", body)
 
     for link in links:
-        # 锚点与查询串不是路径；外链不归这里管（上游技能大量用 file.md#anchor）
+        # Anchors and query strings are not paths; external links are out of scope
         target = link.split("#", 1)[0].split("?", 1)[0]
         if not target or "://" in link or link.startswith("mailto:"):
             continue
@@ -476,7 +485,7 @@ def audit_reference_depth(skill, body):
     """References must not chain to other references - use_skill only follows SKILL.md."""
     problems = []
     base = os.path.dirname(skill["path"])
-    # 上游原样搬运的技能带 .vendored：参考文件内部的互链不改，规则只约束本机自己写的
+    # Vendored skills carry .vendored: their cross-links are untouched, rules apply to authored ones
     if os.path.isfile(os.path.join(base, ".vendored")):
         return problems
 
@@ -607,8 +616,8 @@ def cmd_audit(args, skills):
         for p in coverage:
             print("   - %s" % p)
 
-    # 兜底分支被触发的技能：加了一个上游技能却没写 WHEN。当前集合应为空，
-    # 非空就说明路由表落后于磁盘，按 FAIL 处理而不是只打一条提示。
+    # A skill hitting the fallback has no WHEN: the routing table lags the disk.
+    # Must be empty for the current set - count it as FAIL, not a hint.
     fallback = audit_when_coverage(skills)
     if fallback:
         failed += 1
@@ -616,14 +625,14 @@ def cmd_audit(args, skills):
         print("[FAIL] no WHEN entry, falling back to truncated description: %s"
               % ", ".join(fallback))
 
-    # 豁免也要看得见：这三条是宿主内置技能，不在本包内；没装就明说，不要静默跳过。
+    # Exemptions must be visible: these are host built-ins, not shipped here
     absent = builtin_absent(skills)
     if absent:
         print()
         print("[NOTE] built-in skills not installed here (exempt from dead-key check): %s"
               % ", ".join(absent))
 
-    # 死键只在仓库布局里查得到（有同级 vendors/）。装在别处的树不知道上游有哪些，跳过。
+    # Dead-key check needs the repo layout (sibling vendors/); elsewhere it is skipped
     vnames = vendored_names(args.skills)
     if vnames is not None:
         known = {s["name"] for s in skills} | vnames

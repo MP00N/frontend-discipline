@@ -1,26 +1,28 @@
-# 冲突裁决
+# Conflict resolution
 
-两个技能都适用、要求又不一致时，**按这张表定，不现场调和。**
-现场调和的代价是模型在两套说法之间反复纠偏，比读任何一套都贵。
+When two skills both apply and disagree, **this table decides; do not improvise a ruling.**
+Improvising costs the model more on back-and-forth than reading either skill.
 
-| 场景 | 谁说了算 | 另一方怎么用 |
+| Situation | Who decides | How the other is used |
 | --- | --- | --- |
-| 文案措辞 vs 视觉排版 | `ai-slop-zh` 管文字 | `ui-polish` 只管视觉，不改措辞 |
-| 汇报结构 vs 检查结论 | `coding-standard` 定结构（做了 / 没做 / 未验证 / 假设） | `code-guardian` 只填"检查结果"，不另起一套格式 |
-| 动效怎么写 vs 动效合不合格 | `web-motion` 管写法 | `motion-quality` 管门禁；先写后验，不许拿门禁当写法 |
-| 无障碍清单 vs 代码维度 | `ui-a11y-rules` 管结论 | `code-guardian` 的 a11y 维度只作补充，冲突以清单为准 |
-| 动效时长 | `ui-polish` 的时长表 | `web-motion` 的动作库只管动作形态 |
-| 自建技能 vs 上游同功能 | 自建优先（中文流程、口径统一） | 上游只取具体数值与配方（如 `better-motion` 的曲线） |
-| 提示词脏 vs 需求含糊 | `prompt-enhancer` 先清语言 | 清完再交 `coding-standard` 拆范围 |
+| copy wording vs visual layout | `ai-slop-zh` owns the words | `ui-polish` owns visuals only, never rewrites copy |
+| report structure vs findings | `coding-standard` sets structure (done / not done / unverified / assumed) | `code-guardian` fills "findings" only, never invents a second format |
+| how motion is written vs whether it passes | `web-motion` owns how | `motion-quality` owns the gate; write first, verify after — never use the gate as the way to write |
+| a11y checklist vs code dimension | `ui-a11y-rules` owns the verdict | `code-guardian`'s a11y dimension is supplementary; the checklist wins |
+| motion duration | `ui-polish`'s timing table | `web-motion`'s move library owns shape only |
+| authored skill vs upstream on the same ground | authored wins (workflow, single voice) | upstream supplies numbers and recipes (e.g. `better-motion` curves) |
+| dirty prompt vs vague requirement | `prompt-enhancer` cleans the language first | then hand the cleaned text to `coding-standard` to scope |
 
-## 三条判定原则
+## Three tie-breakers
 
-1. **谁更具体谁说了算。** 有数字的压过有形容词的。
-2. **谁更晚谁说了算。** 同一问题，后加载的技能只补充，不推翻——除非它明确说"覆盖"。
-3. **谁更窄谁说了算。** 专管一件事的技能（`ai-slop-zh` 管中文文风）压过通用技能。
+1. **The more specific one wins.** A number beats an adjective.
+2. **The later one wins.** On the same issue, a skill loaded later only supplements — never
+   overturns, unless it explicitly says "overrides".
+3. **The narrower one wins.** A skill that owns one thing (`ai-slop-zh` owns Chinese voice)
+   beats a general one.
 
-## 不许做的事
+## Do not
 
-- 不许"两边都满足"地写一遍——那是把冲突转嫁给读者。
-- 不许在两个技能的规则里各写一份对方的内容（例如把文案规则抄进 `ui-polish`）。
-- 发现表里没有的真冲突：先按上面三条判，再把这一行补进表里。
+- Do not write both versions "to satisfy both" — that pushes the conflict onto the reader.
+- Do not restate another skill's content inside your own (e.g. copying copy rules into `ui-polish`).
+- A real conflict missing from this table: apply the three tie-breakers, then add the row here.

@@ -1,95 +1,96 @@
-# README 模板（可复制）
+# README template (copyable)
 
-把 `OWNER/REPO`、`项目名`、`一句话定位` 换掉即可。
+Replace `OWNER/REPO`, the project name and the one-line position.
 
 ````markdown
-# 项目名
+# Project name
 
 ![license](https://img.shields.io/badge/license-MIT-blue)
 ![release](https://img.shields.io/badge/release-v0.1.0-green)
 ![lang](https://img.shields.io/badge/lang-zh%20%7C%20en-informational)
 
-一句话定位：给谁，解决什么问题，不解决什么。
+One-line position: for whom, which problem it solves, what it does not solve.
 
 English | 简体中文（README.zh-CN.md）
 
-![截图](docs/screenshot.png)
+![screenshot](docs/screenshot.png)
 
 ---
 
-## 目录
+## Contents
 
-- [这是什么](#这是什么)
-- [快速开始](#快速开始)
-- [核心内容](#核心内容)
-- [工作原理](#工作原理)
-- [验证记录](#验证记录)
-- [已知限制](#已知限制)
-- [常见问题](#常见问题)
-- [许可](#许可)
+- [What this is](#what-this-is)
+- [Quick start](#quick-start)
+- [Core content](#core-content)
+- [How it works](#how-it-works)
+- [Verification](#verification)
+- [Known limitations](#known-limitations)
+- [FAQ](#faq)
+- [License](#license)
 
-## 这是什么
+## What this is
 
-三到五行。第一句是结论：这是一个 ____，给 ____ 用，解决 ____。
+Three to five lines. The first sentence is the conclusion: this is a ____, for ____, that
+solves ____.
 
-不解决的事也写一句，避免读者误解。
+State what it does not solve too, so the reader is not misled.
 
-## 快速开始
+## Quick start
 
 ```bash
 git clone https://github.com/OWNER/REPO.git
 cd REPO
-make install      # 预期输出：installed to ~/.local/bin
+make install      # expected: installed to ~/.local/bin
 ```
 
-最小可运行示例：
+Smallest runnable example:
 
 ```bash
 REPO --demo
-# 预期：打印 hello
+# expected: prints hello
 ```
 
-## 核心内容
+## Core content
 
-| 模块 | 做什么 | 不做什么 |
+| Module | Does | Does not |
 | --- | --- | --- |
-| A | 一句话 | 一句话 |
-| B | 一句话 | 一句话 |
+| A | one line | one line |
+| B | one line | one line |
 
-## 工作原理
+## How it works
 
 ```mermaid
 flowchart LR
-    U[调用方] --> G{入口}
-    G -->|命中| X[处理]
-    G -->|未命中| Y[拒绝并说明]
+    U[caller] --> G{entry}
+    G -->|hit| X[handle]
+    G -->|miss| Y[refuse and explain]
 ```
 
-一段话解释这张图里最容易误解的那条边。
+One paragraph explaining the edge in this diagram that is easiest to misread.
 
-## 验证记录
+## Verification
 
-| 项 | 状态 | 证据 |
+| Item | Status | Evidence |
 | --- | --- | --- |
-| 构建 | ✅ 已验证 | 命令 + 产物大小 |
-| 真机 | ❌ 未验证 | 原因 |
-| 极端情况 | ⚠️ 部分 | 测到哪一步 |
+| build | ✅ verified | command + artifact size |
+| real device | ❌ unverified | reason |
+| extremes | ⚠️ partial | how far it was tested |
 
-## 已知限制
+## Known limitations
 
-| 限制 | 条件 | 替代方案 |
+| Limitation | Condition | Workaround |
 | --- | --- | --- |
-| 具体限制 | 在什么情况下触发 | 怎么办，或为什么接受 |
+| the specific limit | when it triggers | what to do, or why it is accepted |
 
-## 常见问题
+## FAQ
 
-**Q：为什么不用 X？**
-A：一句话理由 + 代价。
+**Q: why not use X?**
+A: one-line reason + the cost.
 
-**Q：能在 Y 上用吗？**
-A：能 / 不能，条件是什么。
+**Q: does it work on Y?**
+A: yes / no, and the condition.
 
-## 许可
+## License
 
-MIT。第三方署名见 NOTICE。
+MIT. Third-party attribution in NOTICE.
 ````

@@ -1,85 +1,87 @@
-# skills · 自建技能（13 个）
+# skills · authored skills (13)
 
-**13 个技能，99 个文件，494 KB。全部自建，不含任何上游文件。**
+**13 skills, 101 files, 511 KB. All authored here — no upstream files.**
 
-给"只能读 `SKILL.md`、没有浏览器、没有 npx"的环境用。中文为主，十个 python 脚本只用标准库。
+For environments that can only read `SKILL.md` — no browser, no npx. English text throughout;
+the python scripts use the standard library only.
 
-## 装
+## Install
 
 ```bash
 cp -r skills/* "$SK"/
 ```
 
-`sh install.sh --lite "$SK"` 等价于 `cp -r skills/* "$SK"/`，装完多出十三个目录。
+`sh install.sh --lite "$SK"` is the same as `cp -r skills/* "$SK"/` — thirteen directories.
 
-## 为什么是这十三个
+## Why these thirteen
 
-它们覆盖一次交付的完整链路，不是"前端专用包"：
+They cover one delivery end to end; this is not a "front-end only" pack:
 
 ```
-需求不清楚  →  prompt-enhancer / coding-standard
-写代码      →  code-guardian（自检）/ workflow（五阶段流水线）
-做界面      →  ui-polish / ui-a11y-rules / web-motion / motion-quality / ai-slop-zh
-交付        →  git-love / github-readme
-技能自己    →  skill-router / skill-guard
+unclear requirement  →  prompt-enhancer / coding-standard
+write code           →  code-guardian (self-check) / workflow (five-stage pipeline)
+build UI             →  ui-polish / ui-a11y-rules / web-motion / motion-quality / ai-slop-zh
+deliver              →  git-love / github-readme
+the skills themselves →  skill-router / skill-guard
 ```
 
-| 技能 | 管什么 | 分类 |
+| Skill | Covers | Group |
 | --- | --- | --- |
-| `prompt-enhancer` | 话太短、太糊、有错别字、前后矛盾：先清理再动手 | 需求 |
-| `coding-standard` | 拆需求、判范围、什么时候问什么时候猜、诚实汇报 | 需求 |
-| `code-guardian` | 七维自检 + 静态检查（可变默认参数、裸 except、硬编码密钥…） | 实现 |
-| `workflow` | 默认流水线：澄清 → 方案 → 实现 → 检查 → 交付 | 流程 |
-| `ui-polish` | 圆角、阴影、命中区、时长表、光学对齐 | 前端 |
-| `ui-a11y-rules` | 无障碍与交互硬规则，二值判断，输出 `文件:行 / 规则 / 改法` | 前端 |
-| `web-motion` | 24 个动作 + 时序语法 + 两个脚本 | 前端 |
-| `motion-quality` | 动效契约：令牌化基线、手势驱动数学、门禁扫描 | 前端 |
-| `ai-slop-zh` | 中文 AI 腔四类病灶 + 黑名单 + 扫描 | 前端 |
-| `git-love` | 提交、分支、冲突、回滚；破坏性命令先给退路 | 交付 |
-| `github-readme` | README 固定骨架、徽章、图表、多语言同步 | 交付 |
-| `skill-router` | 技能索引：任何非平凡请求先查表 | 系统 |
-| `skill-guard` | 哈希清单与防篡改，改技能要留证 | 系统 |
+| `prompt-enhancer` | too short, too vague, typos, contradictions: clean up before acting | scoping |
+| `coding-standard` | scope a requirement, decide ask vs assume, report honestly | scoping |
+| `code-guardian` | seven-dimension review + static check (mutable defaults, bare excepts, hardcoded secrets…) | build |
+| `workflow` | default pipeline: clarify → plan → build → check → deliver | flow |
+| `ui-polish` | radii, shadows, hit areas, timing table, optical alignment | front end |
+| `ui-a11y-rules` | accessibility and interaction hard rules, yes/no, output `file:line / rule / fix` | front end |
+| `web-motion` | 24 moves + timing grammar + two scripts | front end |
+| `motion-quality` | motion contract: tokenised base, gesture-driven maths, gate scanner | front end |
+| `ai-slop-zh` | Chinese AI-voice patterns + blacklist + scanner | front end |
+| `git-love` | commit, branch, conflict, rollback; state the escape hatch before any destructive command | delivery |
+| `github-readme` | fixed README skeleton, badges, diagrams, multilingual sync | delivery |
+| `skill-router` | skill index: read the table before any non-trivial request | system |
+| `skill-guard` | hash manifest and tamper evidence; skill edits leave a record | system |
 
-`frontend-design` / `canvas-design` / `theme-factory` **不在这里**——它们是随应用分发的，体积也大（canvas-design 光字体就 5.6 MB），重复打包没有意义。
+`frontend-design` / `canvas-design` / `theme-factory` are **not here** — they ship with the
+host app, and they are large (canvas-design alone has 5.6 MB of fonts); bundling them again
+makes no sense.
 
-## 十个脚本
+## The scripts
 
-| 脚本 | 干什么 | 需要什么 |
+| Script | Does | Needs |
 | --- | --- | --- |
-| `web-motion/motion_audit.py` | 动效静态审计，10 类结构问题 | python3 |
-| `web-motion/spring_linear.py` | 弹簧参数 → CSS `linear()` | python3 |
-| `ai-slop-zh/slop_audit.py` | 中文 AI 腔扫描 | python3 |
-| `code-guardian/quickcheck.py` | 代码静态检查 | python3 |
-| `coding-standard/spec_lint.py` | 需求里的空话词（数据/系统/模块…） | python3 |
-| `coding-standard/preflight.py` | 动手前的范围检查 | python3 |
-| `prompt-enhancer/text_audit.py` | 提示词病句与错别字 | python3 |
-| `skill-router/router.py` | 技能索引生成与审计 | python3 |
-| `skill-guard/vault.py` | 哈希清单、封存、校验 | python3 |
+| `web-motion/motion_audit.py` | static motion audit, 10 classes of structural problem | python3 |
+| `web-motion/spring_linear.py` | spring parameters → CSS `linear()` | python3 |
+| `ai-slop-zh/slop_audit.py` | Chinese AI-voice scan | python3 |
+| `code-guardian/quickcheck.py` | static code check | python3 |
+| `coding-standard/spec_lint.py` | empty words in a spec (data / system / module…) | python3 |
+| `coding-standard/preflight.py` | pre-build scope check | python3 |
+| `prompt-enhancer/text_audit.py` | prompt typos and garbled phrasing | python3 |
+| `skill-router/router.py` | skill index generation and audit | python3 |
+| `skill-guard/vault.py` | hash manifest, sealing, verification | python3 |
 
-全部只用标准库，不联网。
+All standard library only; no network.
 
 ```bash
-# 最常用的三条
+# the three you will use most
 python3 "$SK"/web-motion/scripts/motion_audit.py src/
 python3 "$SK"/ai-slop-zh/scripts/slop_audit.py README.md docs/
 python3 "$SK"/code-guardian/scripts/quickcheck.py .
 ```
 
-## 已验证 / 未验证
+## Verified / unverified
 
-| 项 | 状态 |
+| Item | Status |
 | --- | --- |
-| 13 个技能能被 `use_skill` 加载 | 已验证 |
-| `motion_audit` 好/坏样例各一例 | 已验证（0 ERROR / 4 ERROR） |
-| `spring_linear` 默认 ζ=0.727、过冲 3.6% | 已验证 |
-| `slop_audit` 13 句样例全中、干净文本 0 误报 | 已验证 |
-| `skill-router --audit`：35 个技能全过 | 已验证 |
-| 真机掉帧、Safari 差异 | 未验证（本环境无浏览器） |
+| all 13 skills load through `use_skill` | verified |
+| `motion_audit` on one good and one bad sample | verified (0 ERROR / 4 ERROR) |
+| `spring_linear` default ζ=0.727, 3.6% overshoot | verified |
+| `slop_audit` 13 hits on the sample, 0 false positives on clean text | verified |
+| `skill-router --audit` on all 13 | verified |
+| real-device dropped frames, Safari differences | unverified (no browser here) |
 
-## 边界
+## Boundaries
 
-- 细节密度低于上游。要配方（124 张镜头卡、54 类图表、17 个 better-* ）请用 `sh install.sh --full` 装上游那 49 个。
-- `skill-router` 和 `skill-guard` 的脚本里写死了 `/skills` 路径，装到别处要改。
-- `motion-quality` 的前端门禁需要 node 环境，只有静态部分能在这跑。
-- 十三个技能都不做美术方向决策——那是 `frontend-design` 的事。
-- `ai-slop-zh` 只针对说明文、文案、对话；写小说不在射程内。
+- Less detail than upstream. For recipes (124 shot cards, 54 diagram types, 17 better-*),
+  use `sh install.sh --full` to add the 45 upstream skills.
+- No skill here makes art-direction decisions — that is `frontend-design`.
+- `ai-slop-zh` covers prose, copy and chat; fiction is out of scope.

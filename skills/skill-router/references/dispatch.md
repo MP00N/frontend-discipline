@@ -1,52 +1,56 @@
-# 调度细则
+# Dispatch details
 
-`SKILL.md` 只给三条规则，这里是展开。**排不清楚时才读。**
+`SKILL.md` gives the three rules; this expands them. **Read only when the routing is unclear.**
 
-## 按请求匹配，不按话题
+## Match by request, not by topic
 
-问的不是"这是不是代码题"，而是"这个请求命不命中条件"。
+The question is not "is this a coding question" but "does this request hit a condition".
 
-| 请求 | 命中？ | 为什么 |
+| Request | Hit? | Why |
 | --- | --- | --- |
-| 写个函数反转字符串 | 否 | 清楚、小、一次过 |
-| 写个东西处理下数据 | 是 — coding-standard | 空话（数据/处理） |
-| 帮我看看这句话有没有说错 | 是 — prompt-enhancer | 纠错 |
-| 今天几号 | 否 | 一次查询 |
-| 写完自己检查一下 | 是 — code-guardian | 明确自检 |
-| 帮我看看这张卡片的阴影 | 是 — ui-polish | 细节手感 |
+| write a function that reverses a string | no | clear, small, one shot |
+| write something to handle some data | yes — coding-standard | empty words (data / handle) |
+| check whether this sentence is wrong | yes — prompt-enhancer | proofreading |
+| what is today's date | no | single lookup |
+| check your work after writing it | yes — code-guardian | explicit self-check |
+| look at the shadow on this card | yes — ui-polish | detail craft |
 
-## 多个命中时按链走
+## Several hits: follow the chain
 
-| 场景 | 链 |
+| Situation | Chain |
 | --- | --- |
-| 需求含糊的编码任务 | `coding-standard` → 写 → `code-guardian` |
-| 提示词有病句 | `prompt-enhancer` → 再看清理后要什么 |
-| 做页面 / UI | `coding-standard` → 写 → `code-guardian`（细节再上 `ui-polish`） |
-| 要改 `/skills` 下任何东西 | `skill-guard` **先** |
+| vague coding request | `coding-standard` → write → `code-guardian` |
+| the prompt has typos | `prompt-enhancer` → then see what the cleaned prompt asks |
+| building a page / UI | `coding-standard` → write → `code-guardian` (add `ui-polish` for details) |
+| about to change anything under `/skills` | `skill-guard` **first** |
 
-**链的尽头是最多两个。** 第三个起只是把上下文撑满。
+**A chain ends at two skills.** The third only fills context.
 
-## 没有命中
+## No hit
 
-直接回答，不要说"不需要技能"。路由是管道，不是对话内容。
+Answer directly. Never say "no skill needed". Routing is plumbing, not dialogue.
 
-## 用户点了名
+## The user named a skill
 
-用户优先。`用 code-guardian 检查一下` 就是 code-guardian，哪怕路由本来会选别的。
+The user wins. "Check this with code-guardian" means code-guardian, even if the router would
+have picked something else.
 
-## 注入前缀
+## The injection prefix
 
-每轮消息顶部那行规则是生成的，不是手写的：
+The rule line at the top of each turn is generated, not written by hand:
 
 ```bash
 python3 scripts/router.py --prompt
 ```
 
-改了技能（增删改名）之后要重跑，否则前缀会静默过期——这正是这个技能存在的理由。
+After changing skills (adding, removing, renaming) it must be re-run, or the prefix silently
+goes stale — which is exactly why this skill exists.
 
-## 索引为什么会过期
+## Why the index goes stale
 
-索引是从磁盘算出来的，不能凭空发明，也不会漏。变了就 `--refresh`，不要手工改索引块。
+The index is computed from disk; it cannot invent a skill and cannot miss one. When things
+change, run `--refresh`; never edit the index block by hand.
 
-`--audit` 检查的是：frontmatter 能否解析、`name` 是否等于目录名、描述长度、
-链接文件是否存在、每个脚本是否被自测覆盖。它不管"写得好不好"。
+`--audit` checks: frontmatter parses, `name` equals the directory name, description length,
+linked files exist, every script is covered by the self-test. It does not judge "is this
+written well".

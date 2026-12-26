@@ -4,10 +4,12 @@ description: >-
   Coding discipline covering the front end of the work: decomposing a request, resolving what
   the user's words actually refer to, deciding what to ask versus assume, building in the right
   order, and reporting the result honestly. Enforces a list of empty words
-  (数据/系统/模块/功能/优化/同步) that must be resolved before code is written, a hard question
-  budget, and a report template separating built / not built / unverified / assumed.
-  触发场景：需求不清楚或含糊（「帮我做个用户管理模块」）；要动两个以上文件；不确定用户
-  到底要什么；需要说清哪些做了、哪些没做、哪些没验证。
+  (data / system / module / feature / optimize / sync, in Chinese or English) that must be
+  resolved before code is written, a hard question budget, and a report template separating
+  built / not built / unverified / assumed.
+  Load when: the requirement is unclear or vague ("build me a user management module");
+  touching more than one file; unsure what the user actually wants; need to state what was
+  done, what was not, and what was not verified.
   Trigger: vague requirements, multi-file work, unclear scope, honest status reporting.
 compatibility: Requires a workspace with python3 (only for scripts/spec_lint.py).
 ---
@@ -130,4 +132,4 @@ Full walkthrough: [examples.md](examples.md)
 - **When the user's approach is wrong:** say so once, cleanly, with the alternative. Then
   build what they asked if they still want it.
 - **Report what you could not do.** An honest gap is worth more than a confident stub.
-- 与 `code-guardian` 的分工：本技能定**汇报结构**，它只填**检查结论**。冲突见 `skill-router/references/precedence.md`。
+- Split with `code-guardian`: this skill sets the **report structure**, it fills the **findings only**. Conflicts: `skill-router/references/precedence.md`.

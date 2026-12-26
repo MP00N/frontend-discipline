@@ -95,11 +95,11 @@ The one loaded later does not automatically win. Resolve by scope:
 
 ## What a correct chain looks like
 
-**Request:** `帮我做个用户管理模块，支持数据同步`
+**Request:** `build me a user management module with data sync`
 
 ```
 1. use_skill(name="coding-standard")
-   → "用户管理模块" and "数据同步" are empty words. Two unknowns.
+   → "user management module" and "data sync" are empty words. Two unknowns.
    → Ask one question about the sync direction.
 
 2. (user answers) → freeze the spec → write the code
@@ -108,7 +108,7 @@ The one loaded later does not automatically win. Resolve by scope:
    → seven-dimension review, quickcheck, ledger update
 ```
 
-**Request:** `用 ui-polish 看看这个卡片的阴影`
+**Request:** `use ui-polish to look at this card's shadow`
 
 ```
 1. use_skill(name="ui-polish")

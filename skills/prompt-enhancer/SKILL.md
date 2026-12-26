@@ -5,8 +5,9 @@ description: >-
   on it. Expands thin prompts using a 12-domain must-answer library; refines typos, confusable
   words, rare characters, and garbled phrasing by asking "does this sentence read coherently?"
   rather than by dictionary lookup; compresses bloated or self-contradictory requests.
-  触发场景：话太短、太模糊、太口语化（「帮我写点东西」）；有错别字或句子读不通
-  （「帮我看看这句话有没有说错」）；需求啰嗦、前后矛盾；要检查或润色提示词。
+  Load when: the message is too short, too vague, too colloquial ("write me something");
+  typos or garbled phrasing ("check whether this sentence is wrong"); bloated or
+  self-contradictory requests; checking or polishing a prompt.
   Trigger: too short, too vague, colloquial, typos, garbled phrasing, bloated requests.
 compatibility: Requires a workspace with python3 (only for scripts/text_audit.py).
 ---

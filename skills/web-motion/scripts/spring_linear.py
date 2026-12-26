@@ -83,13 +83,13 @@ def main(argv):
 
     zeta = c / (2 * math.sqrt(k * m))
     if zeta >= 1:
-        kind = "不弹（临界/过阻尼），大面积面板适用"
+        kind = "no bounce (critical/over-damped) - good for large panels"
     elif zeta >= 0.7:
-        kind = "轻微过冲，最像好用 UI 的手感"
+        kind = "slight overshoot - the feel most good UIs have"
     elif zeta >= 0.6:
-        kind = "明显回弹，给拖拽与小元件"
+        kind = "obvious rebound - drag and small elements"
     else:
-        kind = "很弹，慎用；大面积会显得廉价"
+        kind = "very bouncy, use with care - looks cheap on large areas"
 
     pts = []
     for i in range(steps + 1):

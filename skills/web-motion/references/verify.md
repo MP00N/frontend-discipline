@@ -1,64 +1,66 @@
-# 验收
+# Acceptance
 
-动效最容易被"我觉得挺顺"骗过去。三层验收，能做的都做，做不到的标注。
+Motion is the easiest thing to fool with "I think it feels smooth". Three layers of
+acceptance — do what you can, and mark what you could not.
 
-## 第一层 · 静态（总能做）
+## Layer 1 · Static (always possible)
 
 ```
 python3 scripts/motion_audit.py src/
 ```
 
-查的是**结构性问题**，不是审美：
+It looks for **structural** problems, not taste:
 
 - `transition: all`
-- 动画布局属性（`top` / `left` / `width` / `height` / `margin`）
-- 缺 `prefers-reduced-motion`
-- UI 反馈时长超过 300ms
-- `animation ... infinite` 却没提供暂停
-- `setTimeout` / `transitionend` 串动画
-- `will-change` 常驻
-- 大半径 `blur()` 参与动画
+- animating layout properties (`top` / `left` / `width` / `height` / `margin`)
+- missing `prefers-reduced-motion`
+- UI feedback longer than 300ms
+- `animation ... infinite` with no pause affordance
+- `setTimeout` / `transitionend` chaining
+- a permanent `will-change`
+- large-radius `blur()` inside an animation
 
-ERROR 必须改，WARN 逐条判断并在报告里说明保留理由。
+ERROR must be fixed; WARN is judged case by case and the reason for keeping it goes in the report.
 
-## 第二层 · 时间采样（不需要眼睛）
+## Layer 2 · Time sampling (no eyes needed)
 
-把节拍表的每个数写下来，和代码里的数对一遍：
+Write down every number from the beat sheet and compare it with the code:
 
-| 检查 | 方法 |
+| Check | Method |
 | --- | --- |
-| 总时长 | 单项时长 + 错峰 × (n-1)，算出来和预期比 |
-| 起止 | 在 `transitionend` 处打一行 `console.log(performance.now())`，看是否落在预期区间 |
-| 可中断 | 动画中途再触发一次，确认是从当前值接管（不是闪回起点） |
-| 位移 | `getComputedStyle` 读 `transform` 矩阵，确认位移量与设计一致 |
-| 层级 | 主角/次角/背景三档时长是否真的不同 |
-| 呼吸 | 表演段落里是否有 ≥300ms 的静止 |
+| total duration | single duration + stagger × (n-1); compare with the design |
+| start / end | `console.log(performance.now())` at `transitionend`; is it in the expected window |
+| interruptible | trigger again mid-animation; does it take over from the current value (no flash back to start) |
+| distance | read the `transform` matrix via `getComputedStyle`; does the travel match |
+| hierarchy | are hero / secondary / background durations actually different |
+| breathing | is there a ≥300ms hold inside the performance segment |
 
-数值对不上就是错，不用看。**这一步能抓掉一半问题。**
+A number that does not match is a defect — no need to look. **This layer catches half the problems.**
 
-## 第三层 · 真机（有条件才做）
+## Layer 3 · Real device (when available)
 
-- 手机上看一遍，尤其 iOS Safari 与中低端安卓。
-- DevTools → Animations 面板把速度调到 10%，逐个状态走：默认 / hover / focus / active / loading / 空 / 错误。
-- Performance 面板录 3 秒，看是否掉帧、是否有紫色 Layout 条。
-- 开系统「减少动态效果」，确认降级后可用且不"瞬移"。
-- 省电模式跑一遍（降频会放大掉帧）。
+- Look at it on a phone, especially iOS Safari and mid-range Android.
+- DevTools → Animations at 10% speed, walk every state: default / hover / focus / active /
+  loading / empty / error.
+- Record 3s in the Performance panel: dropped frames? purple Layout bars?
+- Turn on the OS "reduce motion" setting; is it still usable and does nothing teleport?
+- Run once in battery saver (throttling amplifies dropped frames).
 
-## 报告怎么写
+## How to write the report
 
 ```
-动效清单：6 个动作（3 反馈 / 2 结构 / 1 表演）
-静态审计：0 ERROR，2 WARN（第 41 行 blur 动画 8px，已降到 4px；第 88 行 infinite 已加暂停）
-时间采样：错峰 40ms × 6 = 200ms，总时长 420ms，预期 400~450，通过
-真机：未验证（无设备）
+motion list: 6 moves (3 feedback / 2 structure / 1 performance)
+static audit: 0 ERROR, 2 WARN (line 41 blur 8px inside animation, reduced to 4px; line 88 infinite, pause added)
+time sampling: stagger 40ms x 6 = 200ms, total 420ms, expected 400-450, pass
+real device: unverified (no device)
 ```
 
-## 常见"像 PPT"的五个病
+## The five "feels like a slideshow" diseases
 
-| 症状 | 病根 | 药 |
+| Symptom | Cause | Cure |
 | --- | --- | --- |
-| 每块内容一起淡入 | 没有错峰、没有主次 | 加 40ms 错峰，主角拉长到 400ms |
-| 一动完就下一段，喘不过气 | 没有 hold | 每段落定后加 300~500ms 静止 |
-| 全程匀速，看着"平" | 用了 `linear` 或 `ease` | 换 `ease-out`，加大位移给加速度 |
-| 所有东西都在动 | 装饰动画过多 | 只留一个主角，其余静止 |
-| 点完没反应，过一会才动 | 等数据 / 等 `transitionend` | 立即给乐观反馈，数据到了再修正 |
+| everything fades in together | no stagger, no hierarchy | 40ms stagger, hero stretched to 400ms |
+| no room to breathe, straight to the next beat | no hold | 300–500ms of stillness after each beat lands |
+| constant speed, looks flat | `linear` or `ease` | switch to `ease-out`, give larger travel more acceleration |
+| everything is moving | too much decoration | keep one hero, the rest still |
+| click does nothing, then moves later | waiting on data / `transitionend` | optimistic feedback immediately, correct when data arrives |

@@ -1,12 +1,12 @@
-# 动作库 · 24
+# The move library · 24
 
-每个动作：意图 → 参数 → 代码。参数区间是手调出来的，别自己发明数字。
+Each move: intent → parameters → code. The ranges were tuned by hand — do not invent your own.
 
-## A · 入场
+## A · Entrance
 
-### 1. stagger-rise（错峰上浮）
-意图：一组卡片依次就位。最常用，也最容易被用滥。
-参数：位移 12~16px，单项 220ms，错峰 40ms，`cubic-bezier(.25,.46,.45,.94)`。
+### 1. stagger-rise
+Intent: a group of cards arriving one after another. Most used, most abused.
+Params: 12–16px travel, 220ms each, 40ms stagger, `cubic-bezier(.25,.46,.45,.94)`.
 
 ```js
 const items = document.querySelectorAll('.card');
@@ -18,29 +18,29 @@ items.forEach((el, i) => {
 });
 ```
 
-### 2. mask-wipe（遮罩揭示）
-意图：内容像被"刷"出来，比淡入更有方向感。
-参数：260~400ms，`ease-out`。用 `clip-path` 而非 `height`。
+### 2. mask-wipe
+Intent: content feels "brushed" in — more directional than a fade.
+Params: 260–400ms, `ease-out`. Use `clip-path`, never `height`.
 
 ```css
 .reveal { clip-path: inset(0 100% 0 0); transition: clip-path 320ms cubic-bezier(.25,.46,.45,.94); }
 .reveal.in { clip-path: inset(0 0 0 0); }
 ```
 
-### 3. scale-settle（落位）
-意图：弹层、toast、卡片"放"到位置上，带一点惯性。
-参数：`scale(.94) → 1`，220ms，轻过冲曲线。
+### 3. scale-settle
+Intent: a popover, toast or card "lands" in place with a little inertia.
+Params: `scale(.94) → 1`, 220ms, light overshoot curve.
 
 ```css
 .pop { transform: scale(.94); opacity: 0; transition: transform 220ms cubic-bezier(.34,1.4,.64,1), opacity 160ms ease-out; }
 .pop.in { transform: none; opacity: 1; }
 ```
 
-## B · 文字
+## B · Text
 
-### 4. word-relay（逐词接力）
-意图：标题按词出现，句读自然。比整句淡入有节奏。
-参数：每词 40~70ms，位移 0，只做 opacity + 轻微 `translateY(6px)`。
+### 4. word-relay
+Intent: a title appears word by word, with natural punctuation rhythm. Better than a whole-line fade.
+Params: 40–70ms per word, no travel, opacity + a slight `translateY(6px)` only.
 
 ```js
 title.innerHTML = words.map(w => `<span>${w}</span>`).join(' ');
@@ -49,18 +49,18 @@ title.innerHTML = words.map(w => `<span>${w}</span>`).join(' ');
   { duration: 260, delay: i * 55, easing: 'ease-out', fill: 'both' }));
 ```
 
-### 5. blur-slide（模糊滑入）
-意图：焦点"合焦"，适合大标题。
-参数：`blur(6px) → 0`，位移 10px，300ms。**不要用于长文本**（模糊期间无法阅读）。
+### 5. blur-slide
+Intent: focus "snapping in", good for big titles.
+Params: `blur(6px) → 0`, 10px travel, 300ms. **Never on long text** (unreadable while blurred).
 
 ```css
 .t { filter: blur(6px); opacity: 0; transform: translateY(10px); transition: 300ms ease-out; }
 .t.in { filter: blur(0); opacity: 1; transform: none; }
 ```
 
-### 6. count-up（数字滚动）
-意图：读数、金额、指标。
-参数：400~900ms，必须 `tabular-nums`，末段减速。
+### 6. count-up
+Intent: readings, currency, metrics.
+Params: 400–900ms, must use `tabular-nums`, decelerate at the end.
 
 ```js
 function count(el, to, ms = 700) {
@@ -74,45 +74,49 @@ function count(el, to, ms = 700) {
 }
 ```
 
-CSS 必须加 `font-variant-numeric: tabular-nums`。
+CSS must set `font-variant-numeric: tabular-nums`.
 
-### 7. type-on（打字）
-意图：终端、代码、对话。**只给短句**，长文本用户会等。
-参数：每字符 25~45ms，光标闪烁 1s 方波。
+### 7. type-on
+Intent: terminal, code, chat. **Short strings only** — long text makes the user wait.
+Params: 25–45ms per character; caret blinks as a 1s square wave.
 
 ```js
 let i = 0;
 const tick = () => { el.textContent = text.slice(0, ++i); if (i < text.length) setTimeout(tick, 35); };
 tick();
 ```
-光标用 `border-right: 2px solid; animation: caret 1s steps(1) infinite;`。
 
-## C · 相机与深度
+Caret: `border-right: 2px solid; animation: caret 1s steps(1) infinite;`.
 
-### 8. crash-zoom（急推）
-意图：把视线一把按到某个目标上，"看这个"。
-参数：6 帧左右的冲刺（≈120ms）`ease-in`，zoom 1→2.2~2.6，到位后可选 3~6% 回弹。
-**全页最多用一次。**
+## C · Camera and depth
+
+### 8. crash-zoom
+Intent: press the viewer's eye onto one target — "look at this".
+Params: a 6-frame dash (≈120ms) `ease-in`, zoom 1→2.2–2.6, optional 3–6% settle back.
+**Once per page at most.**
 
 ```css
 .target { transform-origin: 50% 40%; transition: transform 140ms cubic-bezier(.55,.06,.68,.19); }
 .stage.zoom .target { transform: scale(2.3); }
 ```
-回弹款：到位后 80ms 用 `cubic-bezier(.34,1.56,.64,1)` 收到 `scale(2.2)`。
 
-### 9. slow-push（缓推）
-意图："请看"的礼让式强调。首屏背景或主图轻微放大。
-参数：1→1.04，6~12s，`linear` 或极缓 `ease-out`，可循环往复。
+Settle-back variant: after 80ms ease to `scale(2.2)` with `cubic-bezier(.34,1.56,.64,1)`.
+
+### 9. slow-push
+Intent: a polite "please look" emphasis. First-screen background or hero image drifts larger.
+Params: 1→1.04 over 6–12s, `linear` or a very slow `ease-out`, can loop back and forth.
 
 ```css
 @keyframes push { from { transform: scale(1); } to { transform: scale(1.04); } }
 .hero-img { animation: push 9s ease-in-out infinite alternate; }
 ```
-（这是少数可接受的常驻动画，因为它慢到几乎不动。开了减动效要停。）
 
-### 10. depth-parallax（多层视差）
-意图：制造纵深。前景快、背景慢。
-参数：背景 0.2~0.4 倍速，前景 1 倍，别超过 1.2。
+(One of the few acceptable permanent animations — slow enough to be nearly still. Must stop
+under reduced motion.)
+
+### 10. depth-parallax
+Intent: create depth. Foreground fast, background slow.
+Params: background 0.2–0.4×, foreground 1×, never above 1.2×.
 
 ```js
 addEventListener('scroll', () => {
@@ -121,11 +125,12 @@ addEventListener('scroll', () => {
   mid.style.transform   = `translate3d(0, ${y * .5}px, 0)`;
 }, { passive: true });
 ```
-用 `translate3d` 走合成层；`passive: true` 不能省。
 
-### 11. cursor-flyover（假光标）
-意图：演示"用户会这样点"。演示视频与落地页都好用。
-参数：移动 600~900ms `ease-in-out`，点击是 `scale(1→.88→1)` 共 180ms。
+Use `translate3d` to stay on the compositor; `passive: true` is not optional.
+
+### 11. cursor-flyover
+Intent: demonstrate "this is how the user clicks". Good for demo videos and landing pages.
+Params: move over 600–900ms `ease-in-out`; click is `scale(1→.88→1)` over 180ms.
 
 ```js
 cursor.animate(
@@ -133,40 +138,43 @@ cursor.animate(
   { duration: 800, easing: 'cubic-bezier(.45,.05,.55,.95)', fill: 'forwards' }
 );
 ```
-光标形状用 SVG，末尾带一点"尾迹"（同色 20% 透明度、延迟 80ms 的第二层）。
 
-## D · 交互反馈
+Cursor shape via SVG; add a short trail (same colour at 20% opacity, delayed 80ms as a second layer).
 
-### 12. press-spring（按压）
-意图：所有可点元素的基本反馈。
-参数：`scale(.97)`，120ms，松手 160ms 回弹。
+## D · Interaction feedback
+
+### 12. press-spring
+Intent: the basic feedback on every clickable element.
+Params: `scale(.97)`, 120ms down; release rebounds in 160ms.
 
 ```css
 .btn { transition: transform 160ms cubic-bezier(.34,1.4,.64,1); }
 .btn:active { transform: scale(.97); transition-duration: 90ms; }
 ```
 
-### 13. sheet-from-origin（从触发点展开）
-意图：菜单、popover、sheet 从被点的那个角长出来，而不是从屏幕中心。
-参数：150~200ms，`scale(.96) + opacity`，`transform-origin` 指向触发元素。
+### 13. sheet-from-origin
+Intent: menu, popover and sheet grow out of the corner you clicked — not from screen centre.
+Params: 150–200ms, `scale(.96) + opacity`, `transform-origin` pointing at the trigger.
 
 ```js
 const r = trigger.getBoundingClientRect(), p = panel.getBoundingClientRect();
 panel.style.transformOrigin = `${r.left + r.width/2 - p.left}px ${r.top + r.height - p.top}px`;
 ```
 
-### 14. toggle-morph（开关）
-意图：开关滑块、tab 指示器。**滑块平移，不要两个状态互相淡入淡出**。
-参数：180~240ms 弹簧；指示器用 `translateX` + 宽度变化（宽度变化会重排，量少可接受）。
+### 14. toggle-morph
+Intent: switch knob, tab indicator. **Slide the knob — never cross-fade two states.**
+Params: 180–240ms spring; the indicator uses `translateX` plus a width change (width relayouts;
+acceptable for a small element).
 
 ```css
 .knob { transform: translateX(0); transition: transform 200ms cubic-bezier(.34,1.3,.64,1); }
 [aria-checked="true"] .knob { transform: translateX(20px); }
 ```
 
-### 15. hover-magnet（磁吸）
-意图：按钮轻微追随指针，增加"活"的感觉。
-参数：跟随幅度 ≤ 6px，用阻尼插值，离开后 400ms 归位。**不要用于列表中的每个元素。**
+### 15. hover-magnet
+Intent: a button that follows the pointer a little, feeling "alive".
+Params: follow amplitude ≤ 6px, damped interpolation, returns over 400ms on leave.
+**Never on every item in a list.**
 
 ```js
 btn.addEventListener('pointermove', e => {
@@ -176,9 +184,10 @@ btn.addEventListener('pointermove', e => {
 btn.addEventListener('pointerleave', () => { btn.style.transform = ''; });
 ```
 
-### 16. drag-inertia（拖拽 + 惯性吸附）
-意图：轮播、卡片堆、底部抽屉。
-参数：拖拽中 `transition: none`；松手用最近 100ms 的速度投影，上限 14 px/帧，吸附 40ms 弹簧。
+### 16. drag-inertia
+Intent: carousel, card stack, bottom sheet.
+Params: `transition: none` while dragging; on release project using the last 100ms of velocity,
+cap at 14 px/frame, snap with a 40ms spring.
 
 ```js
 let track = 0, last = { t: 0, x: 0 }, v = 0;
@@ -197,42 +206,43 @@ el.addEventListener('pointerup', () => {
 });
 ```
 
-## E · 转场
+## E · Transitions
 
-### 17. shared-element（共享元素）
-意图：列表项 → 详情页，同一个东西连续放大，视觉上"没有跳转"。
-参数：300~420ms，浏览器原生做插值。
+### 17. shared-element
+Intent: list item → detail page, the same object grows in place — visually "no navigation".
+Params: 300–420ms, the browser interpolates natively.
 
 ```js
 document.querySelector('.thumb').style.viewTransitionName = 'hero';
 document.startViewTransition(() => renderDetail());
 ```
 
-### 18. iris-wipe（圆形遮罩）
-意图：从一个点"开一个洞"露出下一个画面。
-参数：400~600ms，`ease-in-out`，半径盖过屏幕对角。
+### 18. iris-wipe
+Intent: open a hole from one point to reveal the next view.
+Params: 400–600ms, `ease-in-out`, radius past the screen diagonal.
 
 ```css
 ::view-transition-new(root) { animation: iris 520ms ease-in-out; clip-path: circle(0 at var(--x) var(--y)); }
 @keyframes iris { to { clip-path: circle(150% at var(--x) var(--y)); } }
 ```
 
-### 19. hidden-cut（隐藏切点）
-意图：两段内容必须在同一位置切换，但不想看到"跳"。
-参数：用一个与底色同色的遮罩快速过一下（120ms 进 / 120ms 出），切点在遮罩最不透明处。
-要点：**切点必须被挡住**，否则就是闪烁。
+### 19. hidden-cut
+Intent: two pieces of content must swap at the same spot without a visible jump.
+Params: a veil in the page background colour sweeps across (120ms in / 120ms out); cut at its
+most opaque point. **The cut must be covered**, or it flashes.
 
 ```css
 @keyframes veil { 0%{opacity:0} 50%{opacity:1} 100%{opacity:0} }
 .veil { background: var(--bg); animation: veil 240ms ease-in-out; }
 ```
-JS 在 120ms 处替换 DOM。
 
-## F · 数据与环境
+Swap the DOM in JS at the 120ms mark.
 
-### 20. chart-draw（图表绘制）
-意图：折线/面积图"画"出来。
-参数：按路径长度估算，`length / 800` 秒；`ease-out`。
+## F · Data and ambient
+
+### 20. chart-draw
+Intent: a line or area chart "draws" itself.
+Params: estimated from path length, `length / 800` seconds; `ease-out`.
 
 ```js
 const len = path.getTotalLength();
@@ -241,28 +251,29 @@ path.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }],
   { duration: len / 0.8, easing: 'ease-out', fill: 'forwards' });
 ```
 
-### 21. gauge-sweep（仪表）
-意图：环形进度、分数表。
-参数：600~900ms，`ease-out`，数字同步 count-up。
+### 21. gauge-sweep
+Intent: ring progress, score gauges.
+Params: 600–900ms, `ease-out`, with a count-up in sync.
 
 ```css
 .ring { stroke-dasharray: 283; stroke-dashoffset: 283; transition: stroke-dashoffset 800ms cubic-bezier(.25,.46,.45,.94); }
 ```
 
-### 22. marquee-loop（无缝循环）
-意图：logo 墙、滚动公告。
-参数：20~40s 一轮，`linear`，必须复制一份内容保证无缝，hover 暂停。
+### 22. marquee-loop
+Intent: logo wall, announcement ticker.
+Params: 20–40s per cycle, `linear`, duplicate the content for seamlessness, pause on hover.
 
 ```css
 .track { display: flex; animation: roll 30s linear infinite; }
 .track:hover { animation-play-state: paused; }
 @keyframes roll { to { transform: translateX(-50%); } }
 ```
-减动效时改成静态网格，别硬停在一半。
 
-### 23. glow-sweep（扫光）
-意图：CTA、卡片边缘的高光扫过，强调一次。
-参数：700~900ms，只扫**一次**，`ease-in-out`。**一个页面最多一处。**
+Under reduced motion turn it into a static grid — do not freeze it mid-cycle.
+
+### 23. glow-sweep
+Intent: a highlight sweeping a CTA or card edge, once.
+Params: 700–900ms, **once**, `ease-in-out`. **One per page at most.**
 
 ```css
 .sweep::after {
@@ -273,9 +284,9 @@ path.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }],
 .sweep:hover::after { transform: translateX(120%); }
 ```
 
-### 24. flip-insert（列表插入连续性）
-意图：列表增删、排序时不要"闪一下"。
-参数：250~350ms，先记录旧位置，改 DOM，再反向位移并回弹。
+### 24. flip-insert
+Intent: list add/remove/reorder without a flash.
+Params: 250–350ms; record old positions, mutate the DOM, translate back, then release.
 
 ```js
 const first = new Map([...list.children].map(el => [el.dataset.id, el.getBoundingClientRect()]));
@@ -291,12 +302,12 @@ for (const el of list.children) {
 
 ---
 
-## 别做的事
+## Do not
 
-- 逐帧子帧叠加做运动模糊（40 层合成，移动端必掉帧）。
-- `transition: all`。
-- 动画 `height` / `top` / `width` / `margin`。
-- 无限装饰动画同时开三个以上。
-- 用 `setTimeout` 串动画。
-- 让动效在 `prefers-reduced-motion: reduce` 下照演。
-- 同一个页面里 crash-zoom 出现两次。
+- Stack sub-frames for motion blur (40 composite layers; mobile drops frames).
+- `transition: all`.
+- Animate `height` / `top` / `width` / `margin`.
+- Run three or more endless decorative animations at once.
+- Chain animations with `setTimeout`.
+- Let motion play under `prefers-reduced-motion: reduce`.
+- Put crash-zoom on the same page twice.

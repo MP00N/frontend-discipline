@@ -4,7 +4,7 @@
 
 ![license](https://img.shields.io/badge/license-MIT-blue)
 ![skills](https://img.shields.io/badge/workflow-5%20stages%20%C2%B7%2013%20lite%20%2F%2058%20full-green)
-![size](https://img.shields.io/badge/size-507%20KB%20%2F%2055%20MB-lightgrey)
+![size](https://img.shields.io/badge/size-511%20KB%20%2F%2055%20MB-lightgrey)
 ![lang](https://img.shields.io/badge/lang-zh%20%7C%20zh--TW%20%7C%20en-informational)
 
 **An AI frontend workflow for coding agents — five stages, each wired to a loadable skill.**
@@ -190,7 +190,7 @@ no structural motion problems found.
 
 | | **lite** | **full** |
 | --- | --- | --- |
-| Size | 507 KB | ~55 MB |
+| Size | 511 KB | ~55 MB |
 | Files | 101 | 2326 |
 | Skills | 13 | 58 |
 | Language | Chinese | Upstream (mostly English) |
@@ -205,7 +205,7 @@ no structural motion problems found.
 
 ## What is in lite
 
-Thirteen skills, 99 files, all authored here — **no upstream files at all**.
+Thirteen skills, 101 files, all authored here — **no upstream files at all**.
 
 | Skill | Does | Group |
 | --- | --- | --- |

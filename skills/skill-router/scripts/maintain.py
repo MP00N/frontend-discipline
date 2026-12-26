@@ -33,10 +33,10 @@ TIMEOUT = 300
 
 
 def owned_roots():
-    """只检查本包管的技能。
+    """Only check the skills this pack owns.
 
-    带 .vendored 的是上游原样搬运，改不得，也不该被本机 lint 卡住；
-    不在 .frontend-discipline 清单里的（用户自己装的 bt-* 等）同样不归本包管。
+    .vendored skills are upstream, copied verbatim - not ours to edit, and not ours to lint.
+    Anything not in .frontend-discipline (user-installed bt-*, etc.) is out of scope too.
     """
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import router as _router

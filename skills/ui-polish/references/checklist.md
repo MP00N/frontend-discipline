@@ -1,55 +1,61 @@
-# 完整清单
+# Full checklist
 
-`SKILL.md` 只列最容易中的五条，这里是全量。**按需读，不必整套背。**
+`SKILL.md` lists only the five most common misses; this is the whole set. **Read on demand —
+do not memorise the page.**
 
-## 一、形状与表面
+## 1. Shape and surface
 
-- **同心圆角**：外圆角 = 内圆角 + 间距。卡片 16px、内 padding 8px，里面的按钮就该是 8px。
-- **光学对齐优先于几何对齐**：圆形、三角、尖角图标按几何居中会偏，手动挪 1~2px。
-  文字与图标的垂直对齐看基线，不看盒子。
-- **分隔靠描边**：1px 半透明黑或白边（`rgb(0 0 0 / .06)`）比灰底干净。
-- **阴影叠层**：近距小阴影（1px 2px，低透明度）+ 远距大阴影（8px 24px，更低透明度）。
-  单层 `0 4px 24px` 显脏。
-- **图片描边**：浅色图在白底上糊边，加 1px inset 描边。
-- **命中区与视觉尺寸解耦**：视觉 24px 的图标按钮，命中区补到 40×40（移动端 44×44），
-  用 padding 或伪元素扩大，不要放大图标。
+- **Concentric radii**: outer radius = inner radius + gap. Card 16px with 8px padding → the
+  button inside is 8px.
+- **Optical alignment beats geometric**: circular, triangular and pointed icons drift when
+  centred geometrically; nudge 1–2px. Align text to icon by baseline, not by box.
+- **Separate with a stroke**: a 1px translucent black or white line (`rgb(0 0 0 / .06)`) is
+  cleaner than a grey fill.
+- **Stacked shadows**: a near small shadow (1px 2px, low alpha) + a far large shadow (8px 24px,
+  lower alpha). A single `0 4px 24px` looks dirty.
+- **Image stroke**: light images bleed on white — add a 1px inset stroke.
+- **Hit area decoupled from visual size**: a 24px icon button gets a 40×40 hit area (44×44 on
+  mobile), via padding or a pseudo-element — never by enlarging the icon.
 
-## 二、文字
+## 2. Text
 
-- **数字用 `font-variant-numeric: tabular-nums`**：表格、价格、计时器、百分比、进度。
-- **行宽**：正文不超过约 70 个字符，超了加 `max-width`。
-- **标题换行**：`text-wrap: balance`；正文 `pretty` 避免孤字。
-- **字体平滑**：`-webkit-font-smoothing: antialiased` 只在深底浅字时用，浅底会让字变细发虚。
-- **中文层级**靠字号与颜色对比，别堆字重。只有 400/500/700 时不假装有 600。
+- **Numbers use `font-variant-numeric: tabular-nums`**: tables, prices, timers, percentages,
+  progress.
+- **Measure**: body text at most ~70 characters; add `max-width` beyond that.
+- **Heading wrap**: `text-wrap: balance`; body `pretty` to avoid orphans.
+- **Font smoothing**: `-webkit-font-smoothing: antialiased` only for light text on a dark
+  ground — on a light ground it thins the glyphs.
+- **Chinese hierarchy** comes from size and colour contrast, not stacked weights. If only
+  400/500/700 exist, do not pretend there is a 600.
 
-## 三、动效
+## 3. Motion
 
-| 场景 | 时长 | 说明 |
+| Context | Duration | Note |
 | --- | --- | --- |
-| hover / 按压反馈 | 100~150ms | 超过 200ms 就黏手 |
-| 弹层、菜单、tooltip | 150~200ms | 配轻微缩放 0.96→1 |
-| 页面级入场 | 200~300ms | 只对首屏做 |
-| 出场 | 入场的 70~80% | 走开要快 |
+| hover / press feedback | 100–150ms | past 200ms it sticks to the cursor |
+| popover, menu, tooltip | 150–200ms | pair with a slight 0.96→1 scale |
+| page-level entrance | 200–300ms | first screen only |
+| exit | 70–80% of entrance | leaving is fast |
 
-- 只过渡 `transform` / `opacity` / `filter`，别 `transition: all`。
-- 按压态 `scale(0.97)`，不是 0.9。
-- 弹层 `transform-origin` 指向触发元素，不从中心弹出。
-- 动画必须可中断：用 CSS 过渡，不用 `animation` 排队。
-- 入场不用 `top` / `left` / `height`。
-- `prefers-reduced-motion: reduce` 里保留透明度，去掉位移与缩放。
-- 一屏只有一个主角动效；装饰性循环动画默认是噪音。
+- Transition `transform` / `opacity` / `filter` only — never `transition: all`.
+- Press state `scale(0.97)`, not 0.9.
+- `transform-origin` points at the trigger, not the centre.
+- Animation must be interruptible: use a CSS transition, not a queued `animation`.
+- Entrance never animates `top` / `left` / `height`.
+- Under `prefers-reduced-motion: reduce` keep opacity, drop translation and scaling.
+- One hero motion per screen; decorative loops are noise by default.
 
-## 四、图标
+## 4. Icons
 
-- 统一描边粗细：一套界面只用一个值，1.5 或 2。
-- 状态用 `currentColor`，不要为 hover 换图标文件。
-- 不要用 filled 版本表达 hover：视觉重量不同会跳。
-- 尺寸取整到 16 / 20 / 24。
+- One stroke width across the whole interface: 1.5 or 2.
+- State via `currentColor`; never swap icon files for hover.
+- Do not use a filled variant for hover — the visual weight jumps.
+- Sizes snap to 16 / 20 / 24.
 
-## 五、交付格式
+## 5. Delivery format
 
-| 位置 | 问题 | 改法 | 验证方式 |
+| Where | Problem | Fix | Verified by |
 | --- | --- | --- | --- |
-| `Card.tsx:42` | 内层按钮半径 16，与外层不等距 | 内层改 8 | 截图对比 |
+| `Card.tsx:42` | inner button radius 16 mismatches the outer | set inner to 8 | screenshot compare |
 
-末尾两行：**未验证的**、**没改的**。
+Close with two lines: **unverified**, **not changed**.

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""算每个技能的上下文成本。
+"""Context cost per skill.
 
     python3 cost.py [--skills /skills] [--json]
 
-token 是估算：中文按 1 字 ≈ 1.1 token，英文按 4 字符 ≈ 1 token，两者混排时按字符类别分别计。
-数字不准，但相对大小是对的——用来决定"装哪些"，不用来报账。
+Token counts are estimates: CJK at ~1.1 tokens per char, Latin at ~1 token per 4 chars,
+counted separately for mixed text. The absolute number is rough but the relative size is
+right - use it to decide what to install, not to report a bill.
 """
 
 import argparse
@@ -83,7 +84,7 @@ def main(argv=None):
     print("-" * 52)
     print("%-20s %6s %6s %8d %8d" % ("total", "", "", total, refs))
     print()
-    print("载入一个技能 ≈ 它的 tokens；references 只在被点名时才读。")
+    print("loading a skill ≈ its token count; references are read only when named.")
     return 0
 
 

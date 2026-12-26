@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""中文 AI 腔扫描器。
+"""Chinese AI-voice scanner.
 
-    python3 slop_audit.py <文件或目录> [...] [--warn]
+    python3 slop_audit.py <file-or-dir> [...] [--warn]
 
-四类：复读当回应 / 比较当程度 / 姿态代替内容 / 小说腔陈词。
-命中退出码 1；--warn 时退出码恒为 0。
+Four categories: echo-as-answer / comparison-as-magnitude / posture-for-content / novelistic cliche.
+Exit 1 on hits; `--warn` always exits 0.
 """
 
 import os
@@ -15,32 +15,32 @@ EXTS = {".md", ".txt", ".json", ".html", ".yaml", ".yml", ""}
 SKIP_DIRS = {"node_modules", ".git", "dist", "build", ".venv", "__pycache__"}
 MAX_BYTES = 1024 * 1024
 
-# (类别, 正则, 说明)
+# (category, regex, fix)
 RULES = [
-    # 一、复读当回应
-    ("echo", r"这(句)?话[，,、\s]?(我)?[，,、\s]?(记下|记住|收下|留着)了", "复读当回应：删掉接收动作，直接给内容"),
-    ("echo", r"这个我认|行[，,]?\s*我认", "复读当回应：说清认的是哪一条"),
-    ("echo", r"这句(话)?接(住|得)了|这条我不接|没接你那句", "复读当回应：讨论不是接球"),
-    ("echo", r"我(说|补)一句", "复读当回应：铺垫是废字，直接说你那句"),
-    ("echo", r"^(破案了|懂了|明白了)[。！]?$", "复读当回应：给结论，不给反应"),
+    # 1. echo as answer
+    ("echo", r"这(句)?话[，,、\s]?(我)?[，,、\s]?(记下|记住|收下|留着)了", "echo as answer: drop the reception, give the content"),
+    ("echo", r"这个我认|行[，,]?\s*我认", "echo as answer: say which item you accept"),
+    ("echo", r"这句(话)?接(住|得)了|这条我不接|没接你那句", "echo as answer: a discussion is not catching a ball"),
+    ("echo", r"我(说|补)一句", "echo as answer: the preamble is filler, say your line"),
+    ("echo", r"^(破案了|懂了|明白了)[。！]?$", "echo as answer: give the verdict, not a reaction"),
 
-    # 二、拿比较当程度
-    ("compare", r"比(刚才|之前|上次|以前|原来|想象中?)[^，。；\n]{0,4}(稳|轻|重|平|强|弱|冷|热|沉|快|慢)", "拿比较当程度：给出具体数字或基准"),
-    ("compare", r"比[^，。；\n]{1,6}(都|更)(重|轻|强|弱|稳|好|差)", "拿比较当程度：说清和什么比、差多少"),
-    ("compare", r"(快|慢|好|强|稳)(了)?(很多|不少|一截)", "拿比较当程度：换成倍数或绝对值"),
+    # 2. comparison as magnitude
+    ("compare", r"比(刚才|之前|上次|以前|原来|想象中?)[^，。；\n]{0,4}(稳|轻|重|平|强|弱|冷|热|沉|快|慢)", "comparison as magnitude: give a number or a baseline"),
+    ("compare", r"比[^，。；\n]{1,6}(都|更)(重|轻|强|弱|稳|好|差)", "comparison as magnitude: say against what, and by how much"),
+    ("compare", r"(快|慢|好|强|稳)(了)?(很多|不少|一截)", "comparison as magnitude: use a ratio or an absolute value"),
 
-    # 三、姿态代替内容
-    ("posture", r"你去[，,]\s*我跟", "姿态代替内容：谁去哪、跟什么"),
-    ("posture", r"睡吧[，,]\s*我守着|我守着", "姿态代替内容：删掉动作，留它想说的那件事"),
-    ("posture", r"慢点吃[，,]\s*没人和你抢", "姿态代替内容：这是小说腔，不是对话"),
-    ("posture", r"这笔账[，,]?\s*先记着", "姿态代替内容：说清下一步做什么"),
+    # 3. posture instead of content
+    ("posture", r"你去[，,]\s*我跟", "posture for content: say who goes where, and what follows"),
+    ("posture", r"睡吧[，,]\s*我守着|我守着", "posture for content: drop the gesture, keep the one thing it meant"),
+    ("posture", r"慢点吃[，,]\s*没人和你抢", "posture for content: that is fiction, not dialogue"),
+    ("posture", r"这笔账[，,]?\s*先记着", "posture for content: state the next step"),
 
-    # 四、小说腔陈词滥调
-    ("cliche", r"心跳漏了(一|半)拍", "小说腔：写具体行为与后果，不写情绪的名字"),
-    ("cliche", r"理智的?弦(绷|断)", "小说腔：同上"),
-    ("cliche", r"低吼(了)?一声", "小说腔：同上"),
-    ("cliche", r"声音(没|没有)抖", "小说腔：假装克制的公式"),
-    ("cliche", r"(拿了|抽了)一支烟[，,]?\s*没(抽|点)", "小说腔：没抽就没抽，不构成信息"),
+    # 4. novelistic cliche
+    ("cliche", r"心跳漏了(一|半)拍", "cliche: write the behaviour and consequence, not the emotion's name"),
+    ("cliche", r"理智的?弦(绷|断)", "cliche: same"),
+    ("cliche", r"低吼(了)?一声", "cliche: same"),
+    ("cliche", r"声音(没|没有)抖", "cliche: the formula for faked restraint"),
+    ("cliche", r"(拿了|抽了)一支烟[，,]?\s*没(抽|点)", "cliche: not smoking is not information"),
 ]
 
 COMPILED = [(cat, re.compile(pat), fix) for cat, pat, fix in RULES]

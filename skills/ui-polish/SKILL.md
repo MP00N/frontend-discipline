@@ -1,75 +1,82 @@
 ---
 name: ui-polish
 description: >-
-  界面手感检查：同心圆角、光学对齐、阴影、命中区、tabular 数字、图标描边、时长与可中断。
-  触发场景：**新建或重做任何界面**（写之前先按这里的取值定圆角/阴影/命中区/时长，不是写完再补）、
-  说不出哪里别扭、调 hover / 按压 / 弹层、看着不够精致。不做美术方向。
+  UI craft check: concentric radii, optical alignment, shadows, hit areas, tabular numbers,
+  icon stroke, timing and interruptibility.
+  Load when: **built or redesigned any UI** (set radii / shadows / hit areas / timing from
+  here before writing, not after), something feels slightly off, tuning hover / press /
+  popover, not refined enough. Not art direction.
   Trigger: UI feels slightly off; polish pass on radii, shadows, hit areas, motion timing.
-compatibility: 纯文本，无脚本。浏览器检查需手动或用 Playwright 截图。
+compatibility: Plain text, no scripts. Browser checks are manual or via Playwright screenshots.
 ---
 
 # UI Polish
 
-只回答一个问题：**为什么差一口气，改哪一行。** 美术方向交给 `frontend-design`。
+Answers one question only: **why is it one click short, and which line fixes it.** Art
+direction belongs to `frontend-design`.
 
-**这是写界面之前的取值表，不是写完之后的修图工具。** 新建页面时先从这里把圆角、阴影、
-间距、时长定下来，再动手；否则你会先做出一个丑陋的默认样式，再回头一处处救。
+**This is the value table you read before building UI, not a retoucher you run afterwards.**
+When starting a new page, fix radii, shadows, spacing and timing from here first — otherwise
+you build an ugly default and then rescue it one spot at a time.
 
-**用项目已有的样式系统表达修复**，不要为了一个圆角引入第二套方案。
+**Express the fix through the project's existing style system.** Do not introduce a second
+scheme for one corner radius.
 
-## 检查姿势
+## How to look
 
-1. DevTools Animations 面板调到 10% 速度。
-2. 逐个状态走：默认、hover、focus、active、loading、空、错误、禁用。
-3. 慢放时别扭的地方，就是全速时"说不上来"的地方。
+1. DevTools Animations panel at 10% speed.
+2. Walk every state: default, hover, focus, active, loading, empty, error, disabled.
+3. Whatever looks off at 10% is the thing you could not name at full speed.
 
-没在浏览器里看过，结论标"未验证"。
+Not seen in a browser → mark the conclusion "unverified".
 
-## 先查库，再手写
+## Look up the library before writing your own
 
-**通用组件不要从零写。** 消息弹窗、搜索面板、验证码、数字滚动、轮播、拖拽排序、日历、
-文件上传、数据表格、气泡提示——这十样都有成熟的开源库，MIT，直接用。
-表在 [references/libraries.md](references/libraries.md)。
+**Do not write generic components from scratch.** Toast, command menu, OTP input, number
+roll, carousel, drag sort, calendar, file upload, data table, popover — all ten have mature
+MIT libraries; use them. The table is [references/libraries.md](references/libraries.md).
 
-手搓的轮子既慢又丑，还一定缺状态（空 / 加载 / 错误 / 禁用 / 键盘 / 焦点 / 读屏）。
-**表里没有的（按钮、输入框、卡片）才自己写，而且照样走下面的取值。**
+Hand-rolled wheels are slow, ugly, and always missing states (empty / loading / error /
+disabled / keyboard / focus / screen reader). **Only what is not in the table (buttons,
+inputs, cards) gets written by hand — and it still follows the values below.**
 
-## 五条最容易中的
+## The five misses
 
-| 现象 | 判据 | 改法 |
+| Symptom | Rule | Fix |
 | --- | --- | --- |
-| 嵌套元素圆角不对 | 外圆角 = 内圆角 + 间距 | 卡片 16 + padding 8 → 内层按钮 8 |
-| 图标看着偏 | 几何居中 ≠ 视觉居中 | 手动挪 1~2px，看基线不看盒子 |
-| 阴影发脏 | 单层大 blur | 近距小阴影 + 远距大阴影叠层 |
-| 数字跳动 | 缺 `tabular-nums` | 表格、价格、计时器统一加 |
-| 点不到 | 视觉 24px 不等于命中区 24px | 补到 40×40，移动端 44×44 |
+| Nested radii wrong | outer radius = inner radius + gap | card 16 + padding 8 → inner button 8 |
+| Icon looks off-centre | geometric centre ≠ optical centre | nudge 1–2px, align to the baseline not the box |
+| Shadow looks dirty | one big blur | near small shadow + far large shadow, stacked |
+| Numbers jitter | missing `tabular-nums` | add to tables, prices, timers |
+| Cannot hit it | 24px visual ≠ 24px hit area | pad to 40×40, 44×44 on mobile |
 
-## 动效时长
+## Motion timing
 
-| 场景 | 时长 |
+| Context | Duration |
 | --- | --- |
-| hover / 按压 | 100~150ms |
-| 弹层、菜单、tooltip | 150~200ms |
-| 页面级入场 | 200~300ms |
-| 出场 | 入场的 70~80% |
+| hover / press | 100–150ms |
+| popover, menu, tooltip | 150–200ms |
+| page-level entrance | 200–300ms |
+| exit | 70–80% of entrance |
 
-只过渡 `transform` / `opacity` / `filter`；按压 `scale(.97)`；弹层从触发点展开；
-尊重 `prefers-reduced-motion`；一屏只有一个主角动效。
+Transition `transform` / `opacity` / `filter` only; press `scale(.97)`; popovers open from
+their trigger; honour `prefers-reduced-motion`; one hero motion per screen.
 
-完整清单（含文字、图标、动效细则）：`references/checklist.md`。
+Full list (text, icons, motion details): `references/checklist.md`.
 
-## 交付
+## Delivery
 
-按发现逐条列，不写散文：
+List findings one per row, no prose:
 
-| 位置 | 问题 | 改法 | 验证 |
+| Where | Problem | Fix | Verified by |
 | --- | --- | --- | --- |
-| `Card.tsx:42` | 内层半径 16，与外层不等距 | 改 8 | 截图 |
+| `Card.tsx:42` | inner radius 16 does not match the outer | set 8 | screenshot |
 
-末尾分开写：**未验证的**、**没改的**（超范围的美术问题）。
+End with two separate lines: **unverified**, **not changed** (art direction, out of scope).
 
-## 边界
+## Boundaries
 
-- 不换配色、不改信息架构、不引新依赖。
-- 没有设计系统的项目先指出这一点：**没有系统的细节是随机数**。
-- 文字内容归 `ai-slop-zh`，硬规则归 `ui-a11y-rules`；冲突见 `skill-router/references/precedence.md`。
+- Do not change the palette, the information architecture, or add dependencies.
+- A project with no design system: say so first — **details without a system are random numbers**.
+- Copy belongs to `ai-slop-zh`, hard rules to `ui-a11y-rules`; conflicts in
+  `skill-router/references/precedence.md`.

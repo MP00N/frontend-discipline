@@ -1,89 +1,99 @@
 ---
 name: workflow
 description: >-
-  默认工作流：澄清 → 方案 → 实现 → 检查 → 交付，每阶段有入口与出口条件，指定该加载哪个技能。
-  触发场景：任何要动代码、改文档或交付产品的任务；开工前先走这张表，别凭感觉挑技能。
+  The default pipeline: clarify -> plan -> build -> check -> deliver, each stage with an
+  entry and an exit condition, naming which skill to load. Load when: any task that changes
+  code, edits docs or ships a product; read this table before picking skills by feel.
   Trigger: any task that changes code or ships something — run this pipeline before loading others.
-compatibility: 纯文本规则，无脚本、无依赖。
+compatibility: Plain text rules, no scripts, no dependencies.
 ---
 
 # Workflow
 
-**这是硬流程，不是可选建议。** 任何要动代码、改文档、交付产品的任务，都必须从第 0 阶段
-走到第 4 阶段。**用户没有明确说"跳过某步"时，五步必须全部跑完，一步不能少。**
-"用户没提要求"不等于"可以不做"——默认就是全趟。
+**This is a hard process, not a suggestion.** Any task that changes code, edits docs or ships
+a product runs stage 0 through stage 4. **Unless the user explicitly says to skip a stage, all
+five stages run — none may be dropped.** "The user did not ask" is not permission to skip:
+the default is the full pass.
 
-非 UI 任务一次最多加载两个技能；**UI 任务按注入块的强制链全部走完，不受此限**。
+Non-UI tasks load at most two skills; **UI tasks run the whole mandatory chain from the
+inject block with no cap**.
 
-| 阶段 | 做什么 | 加载 | 出口条件 |
+| Stage | Do | Load | Exit condition |
 | --- | --- | --- | --- |
-| 0 澄清 | 把一句话变成可判定的目标 | `coding-standard` | 目标 / 约束 / 验收三项能写出来 |
-| 1 方案 | 列要动的文件和**不做什么** | 同上（拆分部分） | 文件清单 ≤ 5 行，含回滚方式 |
-| 2 实现 | 只写方案里的东西 | 无 | 能跑 / 能打开 |
-| 3 检查 | 自己先挑一遍错 | `code-guardian`；UI 另加 `ui-polish` 或 `ui-a11y-rules` | 0 ERROR；WARN 逐条有理由 |
-| 4 交付 | 说清做了什么、没做什么 | `git-love`；写 README 时加 `github-readme` | 报告含"未验证"一节 |
+| 0 clarify | turn one sentence into a decidable goal | `coding-standard` | goal / constraint / acceptance each written down |
+| 1 plan | list the files to change and **what you will not do** | same (decomposition) | file list <= 5 lines, includes the rollback |
+| 2 build | write only what the plan says | none | it runs / it opens |
+| 3 check | flag your own mistakes first | `code-guardian`; for UI also `ui-polish` or `ui-a11y-rules` | 0 ERROR; every WARN has a reason |
+| 4 deliver | say what you did and did not do | `git-love`; add `github-readme` if a README changed | report has an "unverified" section |
 
-## 阶段 0：澄清
+## Stage 0: clarify
 
-- **一次只问一个问题。** 给出 2~4 个具体选项，不问"要不要"。
-- 能从代码 / 文件里查到的，自己查，不问人。
-- 问满 3 个还没清楚：停下，把不确定的点列出来让人选，不要猜着往下做。
-- 提示词本身有病句时，先让 `prompt-enhancer` 清一遍，再谈需求。
+- **One question at a time.** Offer 2–4 concrete options; never ask "do you want X or not".
+- Anything findable in code or files: look it up, do not ask.
+- After 3 questions still unclear: stop and list the open points for the user to pick from.
+- If the prompt itself is garbled, run `prompt-enhancer` first, then scope the task.
 
-## 阶段 1：方案
+## Stage 1: plan
 
-写出来，不只在脑子里想：
+Written down, not just thought through:
 
-1. 要改哪几个文件（列出来，超过 5 个说明该拆）。
-2. **明确不做什么**——这一行必须有。
-3. 怎么验证（命令、截图、打开哪个页面）。
+1. Which files change (list them; more than 5 means it should be split).
+2. **State what you will not do** — this line is mandatory.
+3. How it will be verified (command, screenshot, which page opens).
 
-## 阶段 2：实现
+## Stage 2: build
 
-做界面时先定方向再动手：`frontend-design`（装了就用）→ `ui-polish` 取值 → `web-motion` 动效。
-用户没给限制时，**按注入块里的「UI 硬基线」走**，不要因为没人管就放飞——没人管正是最容易丑的时候。
+For UI work, set the direction before writing: `frontend-design` (if installed) → `ui-polish`
+values → `web-motion` motion. When the user gives no constraint, **follow the UI baseline in
+the inject block** — do not go loose because nobody is watching; nobody watching is exactly
+when it turns ugly.
 
-四条最小改动规则（取自 Karpathy 的约束思路）：
+Four minimal-change rules (after Karpathy):
 
-1. **不猜着补全。** 信息不够就停在第 0 阶段。
-2. **不过度设计。** 简单任务不加抽象层。
-3. **只改任务需要的代码。** 不顺手重构无关文件。
-4. **保留无关代码与原格式。** 不重排、不改注释风格。
+1. **Do not fill gaps by guessing.** Not enough information → back to stage 0.
+2. **No over-design.** No abstraction layer for a simple task.
+3. **Change only what the task needs.** Do not refactor unrelated files along the way.
+4. **Keep unrelated code and its formatting.** Do not reflow or restyle comments.
 
-## 阶段 3：检查
+## Stage 3: check
 
-- 代码：`code-guardian` 的七维自检 + 静态检查。
-- 界面：**都要** —— `ui-polish`（手感）+ `ui-a11y-rules`（硬规则）+ `code-guardian`；
-  有动效再加 `motion-quality`（门禁）与 `web-motion`（写法）。写之前先过 `ui-polish` 与 `web-motion`
-  的取值，不是写完再补。
-- 文字：`ai-slop-zh`（有文案时）。
-- Markdown：`github-readme` 的 `md_check.py`（渲染期坑：Mermaid 标签、嵌套围栏、死锚点、表格列数）。
-- 技能本身被改：先 `skill-guard`。
-- **发现的问题当场修**，不写进清单里等下次。
+- Code: `code-guardian` seven-dimension review + static check.
+- UI: **all of them** — `ui-polish` (craft) + `ui-a11y-rules` (hard rules) + `code-guardian`;
+  with motion add `motion-quality` (gate) and `web-motion` (how to write). Read the `ui-polish`
+  and `web-motion` values *before* writing, not after.
+- Copy: `ai-slop-zh` (when there is copy).
+- Markdown: `github-readme`'s `md_check.py` (render-time pitfalls: Mermaid labels, nested
+  fences, dead anchors, table columns).
+- Skill files themselves changed: run `skill-guard` first.
+- **Fix findings on the spot**, do not write a list for next time.
 
-## 阶段 4：交付
+## Stage 4: deliver
 
-- 提交走 `git-love`：先 `git status`，拆成小提交，破坏性命令先说退路。
-- 报告分三块：**做了什么 / 没做什么 / 没验证什么**。
-- 有截图或命令输出就贴，不写"已验证"三个字了事。
-- **踩过的坑写回技能。** 一个 bug 修完不算完：找到本该拦住它的那条规则，写进对应技能
-  （规则 → `code-guardian/ledger/lessons.md`；检查 → 加脚本 + 自测用例），否则下一个人照踩。
+- Commit through `git-love`: `git status` first, small commits, state the escape hatch before
+  any destructive command.
+- Report in three blocks: **what was done / what was not / what was not verified**.
+- Paste the screenshot or command output; "verified" alone is not a report.
+- **Write the pitfall back into the skill.** Fixing a bug is not finished until the rule that
+  should have caught it exists (rules → `code-guardian/ledger/lessons.md`; checks → a script
+  plus a self-test case), or the next person steps on it.
 
-## 什么时候跳出这条线
+## When to leave this line
 
-只有这三种情况可以不走全趟，**其余一律全趟**：
+Only these three cases may skip the full pass; **everything else runs it**:
 
-- 用户**明确说**"跳过 / 只做一步 / 先别管这些" → 按用户说的，但交付里要写明跳了哪步。
-- 单纯的问答、查资料、闲聊（不产出文件）→ 不启动。
-- 任务本身就是一个技能的范围（如"审一下这个 PR"）→ 直接用那个技能，从它那一阶段进。
+- The user **explicitly says** "skip / just one step / leave that for now" → obey, but name
+  the skipped step in the delivery.
+- A pure question, lookup or chat (no file produced) → do not start.
+- The task is exactly one skill's scope (e.g. "review this PR") → use that skill and enter at
+  its stage.
 
-**用户点名某个技能不等于只做那一步。** 点名只是指定入口，后面该有的检查照样要跑；
-除非用户明确说"只做这一步"。
+**The user naming a skill does not mean only that step runs.** It selects the entry point;
+the checks still apply unless the user explicitly says "only this step".
 
-**没做某一步还说自己做完了 = 违规。** 交付报告里必须逐条列出：做了什么 / 跳了哪步、
-为什么、用户是否明确要求跳过 / 没验证什么。
+**Leaving out a stage and calling it done = a failed delivery.** The report must list: what
+was done / which step was skipped, why, whether the user asked for the skip / what was not verified.
 
-## 和其他技能的关系
+## Relation to other skills
 
-`skill-router` 负责"有哪些技能"，本技能负责"按什么顺序用"。
-冲突裁决见 `skill-router/references/precedence.md`。
+`skill-router` answers "which skills exist"; this skill answers "in what order". Conflict
+rulings: `skill-router/references/precedence.md`.

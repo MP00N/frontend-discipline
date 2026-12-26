@@ -1,125 +1,146 @@
 ---
 name: web-motion
 description: >-
-  网页动效的「手」：把「有个想法」写成能跑的时间轴。含 24 个可复制的动作库、时序语法
-  （缓动 / 弹簧 / 错峰 / 呼吸节拍）、视频运镜到网页的等价换算、以及无浏览器时的验收方法。
-  触发场景：**新建或重做任何界面**（没写动效的页面 = 只做了一半）、要做动效但不知道从哪下手；写出来像 PPT 一样硬；AI 生成的页面"有审美但不会动"；
-  要入场 / 转场 / 滚动联动 / 拖拽惯性 / 数字滚动 / 图表绘制；「加个动效」「让它活起来」
-  「转场太生硬」。不做美术方向，也不做细节体检（那是 ui-polish）。
+  The hands of web motion: turn "it would be nice if it moved" into a runnable timeline.
+  Contains 24 copyable moves, timing grammar (easing / springs / stagger / breathing),
+  video camera moves converted to the web, and an acceptance method that works without a browser.
+  Load when: **building or redesigning any UI** (a page with no motion is half done); wants
+  motion but does not know where to start; the result looks stiff like a slideshow; an
+  AI-generated page "has taste but does not move"; entrance / transition / scroll-linked /
+  drag inertia / number roll / chart draw; "add some motion", "make it feel alive",
+  "the transition is too harsh". No art direction, no detail audit (that is ui-polish).
   Trigger: write motion, animate a page, entrance or transition, scroll-linked animation,
   stagger, spring, drag inertia, count-up, chart draw, "make it feel alive", "feels like PPT".
-compatibility: 纯文本规则 + python3 脚本（静态审计与弹簧曲线生成），无需浏览器与网络。
+compatibility: Plain-text rules + python3 scripts (static audit, spring curve generator).
+  No browser, no network.
 ---
 
 # Web Motion
 
-`frontend-design` 决定**长什么样**，`ui-polish` 检查**哪里不对劲**。
-这个 skill 管中间那层：**东西怎么动起来，节奏对不对。**
+`frontend-design` decides **what it looks like**; `ui-polish` checks **what feels wrong**.
+This skill owns the layer between: **how it moves, and whether the rhythm is right.**
 
-一句话判断标准：**动效是时间轴上的排版。** 排版错位靠眼睛看得出来，时间轴错位要靠
-"它从哪来、到哪去、凭什么停"三个问题问出来。
+The test in one line: **motion is typography on a timeline.** A layout misalignment is visible;
+a timing misalignment only shows up when you ask "where did it come from, where does it go,
+on what grounds does it stop".
 
-## 一、视频的东西能不能搬到网页
+## 1. Can video techniques go to the web?
 
-能，但要换算。视频是**预渲染的逐帧像素**，网页是**每帧实时合成**，同一个意图在两边实现不同：
+Yes, with conversion. Video is **pre-rendered per-frame pixels**; the web is **composited every
+frame live**. The same intent lands differently:
 
-| 视频手法 | 网页等价 | 换算代价 |
+| Video technique | Web equivalent | Conversion cost |
 | --- | --- | --- |
-| 机位推近 / 拉远 | `transform: scale()` 或改变视口滚动 | 无损，首选 |
-| 摇镜 / 平移 | `translate` 或 `scroll-linked` 位移 | 无损 |
-| 运动模糊 | 方向性 `filter: blur()`，或 WebGL shader | CSS 模糊是全向的，快速位移时会「糊成一团」；WHAM 级效果要 canvas |
-| 子帧叠加（一帧 40 层） | 几乎不要做 | 每帧多 40 个合成层，移动端必掉帧 |
-| 剪辑 / 跳切 | 路由切换、`view-transition` | 网页有"同一文档"假设，硬切会丢状态 |
-| 一镜到底 | 滚动驱动的连续序列 | 最容易出彩，也最容易做成一堆人抢镜头 |
-| 过冲回弹 | 弹簧缓动 / `linear()` | 无损 |
-| 节拍卡点 | 固定 ms 时间轴 | 网页没有 BPM，节拍要自己写死 |
-| 颗粒 / 胶片噪点 | `feTurbulence` 或 tile PNG | 常驻滤镜很贵，静止时别开着 |
+| camera push in / out | `transform: scale()` or change viewport scroll | lossless, preferred |
+| pan / dolly | `translate` or `scroll-linked` displacement | lossless |
+| motion blur | directional `filter: blur()` or a WebGL shader | CSS blur is omnidirectional; fast moves turn into mush. WHAM-level needs canvas |
+| sub-frame stacking (40 layers per frame) | almost never | 40 extra composite layers per frame; mobile drops frames |
+| cuts / jump cuts | route change, `view-transition` | the web assumes one document; a hard cut loses state |
+| one-take | a scroll-driven continuous sequence | the most rewarding, and the easiest to turn into a crowd of competing shots |
+| overshoot / spring back | spring easing / `linear()` | lossless |
+| beat sync | a fixed ms timeline | the web has no BPM; write the beats down |
+| grain / film noise | `feTurbulence` or a tiled PNG | a permanent filter is expensive — turn it off when still |
 
-**结论**：构图与运镜的语言 100% 可用，逐帧合成那套（运动模糊、子帧、调色）要换成
-性能可接受的等价物。说"HTML 不能做"的人，通常是在指后者。
+**Conclusion**: the language of composition and camera moves is 100% transferable; per-frame
+compositing (motion blur, sub-frames, grading) needs a performance-acceptable substitute.
+People who say "HTML cannot do this" usually mean the latter.
 
-## 二、协议：四步，不跳
+## 2. The protocol: four steps, none skipped
 
-### 1 · 先有参考，再动手
+### 1 · Find a reference first
 
-不要凭空"加个动效"。找到那个"看起来对"的东西（一个网站、一段视频、一个现有的组件），
-把它拆成**手法清单**：谁在动、动多远、多久、用什么曲线、什么时候停。
+Do not "add some motion" out of thin air. Find the thing that looks right (a site, a clip, an
+existing component) and decompose it into a **move list**: what moves, how far, how long,
+which curve, when it stops.
 
-拆不出来就说明还没看懂，先别写代码。
+If you cannot decompose it, you have not understood it yet — do not write code.
 
-### 2 · 写节拍表，不写感觉
+### 2 · Write a beat sheet, not a feeling
 
-用毫秒写成一条时间轴，含 hold（静止）：
+Put milliseconds on a timeline, including holds:
 
 ```
-0    - 120   卡片 A 上浮 12px，opacity 0→1
-80   - 200   卡片 B 同上（错峰 80）
-200  - 700   hold（让人读完标题）
-700  - 1000  图表线条绘制
-1000 - 1600  hold（读数）
+0    - 120   card A rises 12px, opacity 0→1
+80   - 200   card B same (80ms stagger)
+200  - 700   hold (let the title be read)
+700  - 1000  chart line draws
+1000 - 1600  hold (let the number be read)
 ```
 
-**没有 hold 的动效会一直"吵"。** 关键信息落定后必须给一段静止，这是节奏的第一原则。
+**Motion without a hold never stops talking.** Once the key information lands, give it still
+time — that is the first principle of rhythm.
 
-### 3 · 从动作库里选，不要自己发明
+### 3 · Pick from the move library, do not invent
 
-24 个动作在 [references/moves.md](references/moves.md)，按 入场 / 文字 / 相机 / 交互 / 转场 / 数据环境 分组。
-每个都带可跑的代码与参数区间。**一个页面里同一种动作只用一次当主角**，其余降级成辅助。
+24 moves in [references/moves.md](references/moves.md), grouped as entrance / text / camera /
+interaction / transition / data & ambient. Each comes with runnable code and a parameter range.
+**One move may be the hero once per page**; everything else is support.
 
-### 4 · 验收，不能只靠"我觉得挺顺"
+### 4 · Accept it, not "I think it feels smooth"
 
-见 [references/verify.md](references/verify.md)。三层：
+See [references/verify.md](references/verify.md). Three layers:
 
-1. **静态**：`python3 scripts/motion_audit.py <路径>` 查反模式（布局属性动画、
-   `transition: all`、缺减动效、时长越界、无限装饰动画）。
-2. **时间采样**：关键帧的起止时刻、位移量、是否可中断，用数字对一遍。
-3. **真机**：手机上看一遍，中低端安卓 + 省电模式。模拟器不算。
+1. **Static**: `python3 scripts/motion_audit.py <path>` for anti-patterns (layout-property
+   animation, `transition: all`, missing reduced-motion, duration out of range, endless
+   decorative animation).
+2. **Time sampling**: check the start / end of every keyframe, the distance, interruptibility —
+   with numbers.
+3. **Real device**: look at it on a phone, mid-range Android, battery saver on. An emulator
+   does not count.
 
-没做第 2、3 层就标注「未验证」。
+Layers 2 and 3 not done → mark it "unverified".
 
-## 三、五条铁律
+## 3. Five iron rules
 
-1. **加速度制造速度感，匀速不会。** 一样的距离，`ease-in` 比 `linear` 快；全程匀速再快也像加载条。
-2. **落定后要呼吸。** 任何信息出现后至少留 300~500ms 静止，否则观众读不到。
-3. **一种手法只当一次主角。** 全页第三次"从下往上淡入"时，它已经变成噪音了。
-4. **终点必须是真实槽位。** 元素飞入要落在布局里本来就该在的位置，不能悬空后再跳一下。
-5. **必须可打断。** 用户不等动画演完。任何排队、`animation-fill-mode: forwards` 等待、
-   `transitionend` 串联，都是 bug 预备役。
+1. **Acceleration creates speed; constant speed does not.** Over the same distance, `ease-in`
+   reads faster than `linear`; constant speed reads like a loading bar.
+2. **Breathe after it lands.** Leave at least 300–500ms of stillness after any information
+   appears, or nobody reads it.
+3. **One technique, one hero slot.** The third "fade up from the bottom" on the page is noise.
+4. **The endpoint is the real slot.** A flying element must land where the layout would have
+   put it — not hover, then jump.
+5. **Must be interruptible.** Users do not wait for animations. Any queue,
+   `animation-fill-mode: forwards` wait, or `transitionend` chain is a bug in waiting.
 
-## 四、动效的三层预算
+## 4. The three motion budgets
 
-| 层级 | 谁在用 | 允许的复杂度 | 例子 |
+| Layer | Who uses it | Allowed complexity | Example |
 | --- | --- | --- | --- |
-| 反馈层 | 每次点击 / hover | 100~150ms，单属性 | 按压 `scale(.97)`、focus ring 淡入 |
-| 结构层 | 进入页面 / 切换视图 | 200~400ms，2~3 个元素 | 列表错峰、面板展开、tab 切换 |
-| 表演层 | 首屏一次 | 600ms~2s，允许编排 | 品牌字标组装、图表绘制、连续运镜 |
+| feedback | every click / hover | 100–150ms, one property | press `scale(.97)`, focus ring fade |
+| structure | entering a page / switching views | 200–400ms, 2–3 elements | list stagger, panel expand, tab switch |
+| performance | once per first screen | 600ms–2s, choreography allowed | wordmark assembly, chart draw, one continuous camera |
 
-**页面 95% 的动效属于前两层。** 表演层一屏只准有一个，多了就互相抢。
+**95% of the motion on a page belongs to the first two layers.** One performance piece per
+screen, at most — more than one and they fight.
 
-## 五、交付格式
+## 5. Delivery format
 
 ```
-动效清单
-| 元素 | 动作（库里的名字） | 起止 ms | 曲线 | 备注 |
+motion list
+| element | move (name from the library) | start-end ms | curve | note |
 | --- | --- | --- | --- | --- |
 
-未做的：…
-未验证的：…（真机 / 减动效 / 低端机）
+not done: ...
+unverified: ... (real device / reduced motion / low-end phone)
 ```
 
-代码里每个动效旁边留一行注释写明它在节拍表里的位置，否则后面没人敢改。
+Leave a comment next to each motion in the code saying where it sits in the beat sheet —
+otherwise nobody dares to change it later.
 
-## 六、边界
+## 6. Boundaries
 
-- 不做配色与版式（`frontend-design`），不逐个抠圆角阴影（`ui-polish`）。
-- 不引动画库来"解决问题"：CSS + WAAPI 能做 90%；需要手势惯性再考虑。
-- 不加常驻滤镜、不做逐帧子帧叠加、不让动效挡住可读性。
-- 用户开了「减少动态效果」，动效要降级成透明度或直接省略，而不是照演。
+- No palette or layout (`frontend-design`), no per-pixel radius and shadow work (`ui-polish`).
+- Do not reach for an animation library to "solve it": CSS + WAAPI do 90%; consider one only
+  for gesture inertia.
+- No permanent filters, no sub-frame stacking, never let motion block readability.
+- When the user has "reduce motion" on, degrade to opacity or drop it — do not play it anyway.
 
-## 来源
+## Sources
 
-时序语法与动作库为本 skill 原创整理，参考了两份思路：
-《video-shotcraft》（github.com/Vincentwei1021/video-shotcraft，Apache-2.0）的镜头配方与节奏判例、
-《onetake》（github.com/feitangyuan/onetake，PolyForm Noncommercial）的单镜连续原则。
-仅采用方法论，未复制其文本或代码。
-- 写法归本技能，门禁归 `motion-quality`；时长以 `ui-polish` 为准。冲突见 `skill-router/references/precedence.md`。
+The timing grammar and move library are original to this skill, informed by two lines of
+thinking: *video-shotcraft* (github.com/Vincentwei1021/video-shotcraft, Apache-2.0) for shot
+recipes and rhythm, and *onetake* (github.com/feitangyuan/onetake, PolyForm Noncommercial) for
+the continuous-shot principle. Only the method is used; no text or code is copied.
+
+- How to write motion belongs here, the gate belongs to `motion-quality`; duration values
+  follow `ui-polish`. Conflicts: `skill-router/references/precedence.md`.

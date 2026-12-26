@@ -23,36 +23,36 @@ LAYOUT_PROPS = r"(?:top|right|bottom|left|width|height|margin[\w-]*|padding[\w-]
 # (severity, regex, rule, message, fix)
 LINE_RULES = [
     ("ERROR", re.compile(r"transition\s*:\s*all\b", re.I),
-     "transition-all", "transition: all 会过渡一切属性，包括布局属性",
-     "改成具体属性：transition: transform 160ms, opacity 160ms"),
+     "transition-all", "transition: all animates every property, including layout",
+     "list the properties: transition: transform 160ms, opacity 160ms"),
 
     ("ERROR", re.compile(r"transition\s*:[^;{}]*\b" + LAYOUT_PROPS + r"\b", re.I),
-     "layout-transition", "过渡布局属性会触发布局重排，必然掉帧",
-     "改用 transform / opacity 表达同样的位移"),
+     "layout-transition", "transitioning a layout property triggers reflow and drops frames",
+     "express the same movement with transform / opacity"),
 
     ("ERROR", re.compile(r"(?:transition|animation)[^;{}]*\ball\b\s*(?:\d|\d*\.?\d*\s*m?s)?\s*(?:,|;|$)", re.I),
-     "shorthand-all", "过渡/动画简写里带了 all",
-     "拆成两个声明，各写各的属性"),
+     "shorthand-all", "shorthand contains all",
+     "split into two declarations, one property each"),
 
     ("WARN", re.compile(r"animation[^;{}]*\binfinite\b", re.I),
-     "infinite-motion", "无限循环动画需要可暂停入口，且必须尊重减动效",
-     "加 :hover 暂停或暂停按钮，并在 reduce 媒体查询里停掉"),
+     "infinite-motion", "an endless loop needs a pause affordance and must honour reduced motion",
+     "add :hover pause or a pause button, and stop it in the reduce media query"),
 
     ("WARN", re.compile(r"transitionend|animationend|animationiteration", re.I),
-     "timeline-chaining", "用动画结束事件串状态，动画被打断就会卡死",
-     "状态由数据决定，动画只是表现；用 CSS 过渡自然接管"),
+     "timeline-chaining", "chaining state on animation end events deadlocks when interrupted",
+     "state comes from data, motion only expresses it; let a CSS transition take over"),
 
     ("WARN", re.compile(r"will-change\s*:", re.I),
-     "will-change", "will-change 常驻会吃显存，且不被回收",
-     "只在动画即将开始时加，结束（transitionend / 300ms 后）移除"),
+     "will-change", "a permanent will-change holds GPU memory and is never released",
+     "add it only just before the animation, remove it after (transitionend / 300ms)"),
 
     ("WARN", re.compile(r"setTimeout\s*\([^,]*,\s*(?:[1-9]\d?)\s*\)", re.I),
-     "timeout-animation", "用 setTimeout 以毫秒级间隔驱动动画",
-     "改用 CSS transition 或 requestAnimationFrame"),
+     "timeout-animation", "driving an animation with a millisecond setTimeout",
+     "use a CSS transition or requestAnimationFrame"),
 
     ("WARN", re.compile(r"blur\s*\(\s*(?:[89]|[1-9]\d+)(?:\.\d+)?px\s*\)", re.I),
-     "heavy-blur", "大半径模糊参与动画时开销很高",
-     "降到 4~6px，或改成一次性滤镜而非动画属性"),
+     "heavy-blur", "a large-radius blur inside an animation is expensive",
+     "drop to 4-6px, or make it a one-shot filter instead of an animated property"),
 ]
 
 DURATION_RE = re.compile(r"(?:transition|animation)(?:-duration)?\s*:[^;{}]*?(?:^|[\s,])"
@@ -117,23 +117,23 @@ def audit(path):
         ms = value * 1000 if m.group(2).lower() == "s" else value
         if ms > 300 and ms < 600:
             found.append(("WARN", path, text[:m.start()].count("\n") + 1, "slow-feedback",
-                          "单次过渡 %dms，超过 300ms 的反馈会显黏" % ms,
-                          "压到 100~200ms；确实需要慢的（面板、转场）在注释里写明理由"))
+                          "single transition %dms - feedback past 300ms feels sticky" % ms,
+                          "press to 100-200ms; if it must be slow (panels, transitions) state why in a comment"))
         elif ms >= 600:
             found.append(("WARN", path, text[:m.start()].count("\n") + 1, "long-transition",
-                          "单次过渡 %dms，只有表演层才该这么长" % ms,
-                          "确认它是表演层而非交互反馈，并配上 hold"))
+                          "single transition %dms - only a performance layer should be that long" % ms,
+                          "confirm it is a performance layer, not interaction feedback, and pair it with a hold"))
     for line_no, block in keyframe_blocks(text):
         hit = re.search(r"(^|[;{\s])" + LAYOUT_PROPS + r"\s*:", block, re.I)
         if hit:
             found.append(("ERROR", path, line_no, "layout-keyframes",
-                          "关键帧里改了布局属性（%s）" % hit.group(0).strip(" {;"),
-                          "改成 transform: translate / scale，再确认不掉帧"))
+                          "keyframes animate a layout property (%s)" % hit.group(0).strip(" {;"),
+                          "use transform: translate / scale, then confirm no dropped frames"))
 
     if MOTION_RE.search(text) and not REDUCED_RE.search(text):
         found.append(("ERROR", path, 0, "no-reduced-motion",
-                      "文件里有动效，但没有 prefers-reduced-motion 降级",
-                      "加 @media (prefers-reduced-motion: reduce) 段：保留透明度，去掉位移与缩放"))
+                      "file has motion but no prefers-reduced-motion fallback",
+                      "add @media (prefers-reduced-motion: reduce): keep opacity, drop translate and scale"))
 
     return found
 

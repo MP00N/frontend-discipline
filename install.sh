@@ -4,7 +4,7 @@
 #   sh install.sh [--full|--lite] [--clean] [目标目录]   默认 --full，目标 $HOME/.claude/skills
 #
 #   --full   默认：skills/ 13 个自建 + vendors/ 45 个上游 = 58 个技能
-#   --lite   只装 skills/：13 个自建技能，100 文件，零第三方依赖（受限环境用）
+#   --lite   只装 skills/：13 个自建技能，101 文件，零第三方依赖（受限环境用）
 #   --clean  先删掉本包此前装过的技能目录（换档用；别的目录不动）
 #
 # 装完把根 LICENSE 和 NOTICE.md 一并拷进目标目录（上游技能多为 MIT，需要版权声明）。

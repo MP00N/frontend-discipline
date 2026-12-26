@@ -1,48 +1,60 @@
 ---
 name: ai-slop-zh
 description: >-
-  中文「AI 腔」黑名单与改写规则：复读当回应、比较当程度、姿态代替内容、小说腔陈词。
-  触发场景：文字一眼是 AI 写的、满篇「我记住了 / 比刚才稳 / 心跳漏了一拍」、要检查文案有没有这股味。
+  Chinese "AI voice" blacklist and rewrite rules: echoing as an answer, comparison as
+  magnitude, posture instead of content, novelistic clichés.
+  Load when: copy reads AI-generated, full of "I've noted that / steadier than before /
+  my heart skipped a beat", or when writing copy that must sound human.
   Trigger: Chinese copy that reads AI-generated; echo-replies, fake restraint, cliché metaphor.
-compatibility: 纯文本 + python3 脚本（slop_audit.py），无第三方依赖。
+compatibility: Plain text + python3 script (slop_audit.py), no third-party deps.
 ---
 
-# 中文 AI 腔
+# Chinese AI Voice
 
-判断标准一句：**把"接收"当成"产出"。**
+One test: **mistaking acknowledgment for output.**
 
-问一件事，答"这话我记下了"——没回答任何问题，只表演了"我在听"。字数涨了，信息没涨。
+You ask something; the reply is "I've noted that" — it answered nothing, it performed "I am
+listening". More characters, no more information.
 
-## 四类
+## Four categories
 
-| 类别 | 长什么样 | 改法 |
+| Category | Looks like | Rewrite |
 | --- | --- | --- |
-| 复读当回应 | 这话我记下了 / 行，我认 / 这句接住了 | 删掉接收动作，直接给内容 |
-| 比较当程度 | 比刚才稳 / 比之前的都重 / 快了不止一点 | 程度用数字，没有数字就是没判断 |
-| 姿态代替内容 | 你去，我跟 / 睡吧，我守着 / 行，我认 | 删掉动作，留它想表达的那件事 |
-| 小说腔陈词 | 心跳漏了一拍 / 理智的弦绷断了 / 低吼一声 | 写具体行为与后果，不写情绪的名字 |
+| Echo as answer | "I've noted that" / "fine, I accept that" / "that landed" | delete the reception; give the content |
+| Comparison as magnitude | "steadier than before" / "heavier than the last one" | use a number; no number means no judgement |
+| Posture instead of content | "you go, I'll follow" / "sleep, I'll keep watch" | delete the gesture, keep the one thing it meant |
+| Novelistic cliché | "my heart skipped a beat" / "the string of reason snapped" | write the behaviour and its consequence, not the emotion's name |
 
-完整词表与逐条判据：`references/patterns.md`（被点名时再读）。
+Full word list and per-pattern criteria: `references/patterns.md` (read only when named).
 
-## 三条规则
+## Three rules
 
-1. **程度用数字。** 错：这次比上次快很多。对：这次 1.2 秒，上次 3.4 秒。
-2. **接话接内容，不接句式。** 回应对方说的事，不是回应他说话的姿势。
-3. **真没内容就少说一句。** 空话比沉默更伤。
+1. **Magnitude gets a number.** Bad: this time it was much faster. Good: 1.2s this time,
+   3.4s before.
+2. **Answer the content, not the phrasing.** Respond to what they said, not to how they said it.
+3. **If there is nothing to say, say less.** Filler hurts more than silence.
 
-## 用脚本，不背词表
+## Use the script, do not memorise the list
 
 ```console
 $ python3 scripts/slop_audit.py README.md docs/
-[echo] README.md:12  这话我记下了
-[compare] README.md:18  比刚才稳
+[echo] README.md:12  I've noted that
+[compare] README.md:18  steadier than before
 ```
 
-退出码 1 = 有命中，`--warn` 只报告。**只读命中的那几行，不要整份词表塞进上下文。**
+Exit code 1 = hits found; `--warn` reports only. **Read the hit lines only — do not put the
+whole word list into context.**
 
-## 边界
+## Boundaries
 
-- 针对说明文、文案、对话回复；写小说不在射程内。
-- 不禁止比喻，禁止的是**用烂了的比喻当结论**。
-- 命中了也不一定是错（引用、反面教材、测试用例），要人判断。
-- 和 `ui-polish` 的分工：视觉细节归它，文字归这里。冲突见 `skill-router/references/precedence.md`。
+- Aimed at prose, copy and chat replies; fiction is out of scope.
+- Metaphor is not banned; **stale metaphor used as a conclusion** is.
+- A hit is not proof (quotation, counter-example, test fixture) — a human decides.
+- Split with `ui-polish`: visual details belong there, words belong here. Conflicts:
+  `skill-router/references/precedence.md`.
+
+## Language note
+
+This skill exists because Chinese AI-writing habits are specific to Chinese — the patterns and
+the regex list in `patterns.md` / `slop_audit.py` stay in Chinese on purpose. The rules, and
+everything an English-speaking model needs to apply them, are here.
