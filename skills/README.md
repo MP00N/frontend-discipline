@@ -5,6 +5,10 @@
 For environments that can only read `SKILL.md` — no browser, no npx. English text throughout;
 the python scripts use the standard library only.
 
+**Language:** all 13 skills are English (SKILL.md, references, examples, scripts, inject block).
+The only Chinese left is the detector's own vocabulary — `ai-slop-zh`'s pattern list and
+`coding-standard`'s empty-word table — because translating those would delete the check.
+
 ## Install
 
 ```bash

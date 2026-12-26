@@ -48,6 +48,7 @@ flowchart LR
 - [環境相容性](#環境相容性)
 - [驗證記錄](#驗證記錄)
 - [已知限制](#已知限制)
+- [常見故障排查](#常見故障排查)
 - [常見問題](#常見問題)
 - [許可](#許可)
 
@@ -190,7 +191,7 @@ no structural motion problems found.
 | 體積 | 891 KB | 約 15 MB |
 | 檔案數 | 101 | 2326 |
 | 技能數 | 13 | 58 |
-| 語言 | 中文 | 原語言（英文為主） |
+| 語言 | 英文 | 原語言（英文為主） |
 | 執行期依賴 | 無（python3 可選） | 部分需 node / npx / 瀏覽器 / API key |
 | 內容性質 | 自建技能，重寫的規則 + 可執行腳本 | 自建 + 上游原檔案，一字未改 |
 | 適合 | 不知名或受限的 agent、零依賴環境 | 功能齊全的 agent 的預設檔：任何專案、任何環境 |
@@ -342,11 +343,11 @@ flowchart TD
     R --> F[full<br/>15 個上游 原樣]
     L --> S1[13 skills<br/>workflow first]
     L --> S2[router.py<br/>index + audit]
-    L --> S3[web-motion<br/>+ 兩個 python 腳本]
+    L --> S3[python3<br/>no deps]
     F --> V1[jakub-skills 8]
     F --> V2[emil-skills 21]
     F --> V3[diagram-design 1<br/>uizze 5<br/>+ 7 more]
-    S3 --> A[掃描 src/<br/>退出碼 0/1]
+    S3 --> A[cost.py<br/>token 估算]
     S1 --> B["/skills 目錄"]
     S2 --> B
     V1 --> B
@@ -365,7 +366,7 @@ flowchart TD
 | 能力 | 需要什麼 | 沒有會怎樣 |
 | --- | --- | --- |
 | 讀 `SKILL.md` | 任何 agent | 正常 |
-| 兩個 python 腳本 | python3 | 正常（stdlib，無第三方依賴） |
+| python 腳本（audit / router / cost / vault …） | python3 | 正常（stdlib，無第三方依賴） |
 | Claude Code `hooks` | 外掛系統 | 靜默不生效，不報錯 |
 | `npx impeccable` | node + 網路 | 部分 reference 拿不到 |
 | `export_png.py` / `export_pdf.py` | playwright 或 inkscape | 只能出 SVG / HTML |
@@ -402,7 +403,40 @@ flowchart TD
 
 ---
 
+## 常見故障排查
+
+建包、用包時真踩過的坑——現象、原因、改法。
+
+| 現象 | 原因 | 改法 |
+| --- | --- | --- |
+| 宿主把技能換了目錄後 `audit` 全掛 | 舊版在 SKILL.md、腳本、審計正則裡寫死了 `/skills` 路徑 | 2026-12-17 已修：路徑相對 `__file__`，`--skills` 預設推導 |
+| `--audit` 對 `frontend-design` 或自己裝的技能報 FAIL | 審計把根目錄下每個目錄都當成本包的 | 已修：只管自建；其他打 `[SKIP]`，註明「第三方，不歸本包管」 |
+| 並排版的 `cc.ccdroid` 官方更新後沒跟上 | 自簽名 APK 蓋不過別人簽名的包 | 不是包的問題，等官方發版；官方包只有官方鑰匙能升級 |
+| `install.sh` 重複裝後出現 `x/x` 巢狀 | `cp -r` 到已存在目錄會再套一層 | 已修：`copydir` 拷貝內容，重複安裝冪等 |
+| `--full` 後再 `--lite`，目錄還在（53 個） | 另一檔沒清理 | 用 `--clean`（只刪本包裝的）或 `upgrade.sh --tier` |
+| README 編輯器裡好好的，GitHub 上渲染壞了 | Mermaid 標籤以 `/` 開頭、圍欄巢狀、死錨點、表格欄數錯 | `python3 scripts/md_check.py README*.md docs/` |
+| 每個小請求都載入技能 | `WHEN` 表寫太寬；skill-router 的規則被當成建議 | 注入塊已改成 `[MANDATORY]` 並列出精確命中行 |
+| 索引裡某技能描述是被截斷的半句 | 該 vendored 技能沒有 `WHEN`，回退到前 78 字元 | 61 個全有 WHEN；`--audit` 會報還在走回退的 |
+| `cost.py` 算少了 | 只統計了 `references/` | 現在算 `ledger/`、`modules/`、`fixtures/`、`probe/` 全部 |
+| `ui-polish` 的取值表被當成「事後」檢查 | 描述寫成了「打磨檢查」 | 描述改成「**新建或重做介面**——先取值」 |
+| 安裝器按目前專案裁掉了技能 | bootstrap 裡有一步「Step 4：按專案裁剪」 | 已刪——明天開新會話可能就是前端任務 |
+| `upgrade.sh --tier lite` 沒換檔 | `for arg in "$@"` 加 `shift` 把參數搞亂 | 改成 `while [ $# -gt 0 ]` 迴圈 |
+| `archify` 有 29 MB | 含 `modules/code-analysis`（18 MB）和 9.9 MB 的 `typescript.cjs` | 整裝（不裁）；用 `fetch4.py` 25 秒下完 |
+| 下載 500 個小檔案要幾分鐘、還擠佔網路 | 逐檔案 raw 請求每個 4~6 秒 TLS；12 並發分同一頻寬還搶你的流量 | `fetch4.py`：單流 tarball（~2.5 MB/s），可選限速 `--rate`，可續傳 |
+| `vault.py restore ../escape.md` 寫到技能根外 | 清單裡的路徑直接用 | 已修：`commonpath` 拒絕越界路徑 |
+| `slop_audit.py /nope` 說「乾淨」 | 路徑不存在當成空掃描 | 已修：路徑不存在一律退出碼 2 |
+
+---
+
 ## 常見問題
+
+**Q：精簡版是中文還是英文？**
+A：英文。2026-12-25 起，全部自建技能——SKILL.md、references、examples、腳本、注入塊——都轉成英文。
+中文只留在一處，是故意的：`ai-slop-zh` 的病徵詞表和 `coding-standard` 的空詞表是**被檢測的對象**，
+不是說明文字；翻了它就叫把檢測器刪了。
+
+**Q：為什麼用英文？**
+A：中文有歧義、英文沒有，模型讀英文規則也更照字面。
 
 **Q：為什麼不直接把上游壓縮一下當精簡版？**
 A：上游大量依賴 `hooks`、`allowed-tools`、`npx`。在只認 `SKILL.md` 的環境裡這些**不報錯、只是不生效**——比沒有更糟。精簡版把需要執行期的效果換成可執行的替代物（真能算的彈簧腳本、真能掃的審計腳本）。
@@ -432,6 +466,8 @@ A：可以，每份檔案都標了來源與許可，單獨取用不受本倉庫�
 
 | 日期 | 變更 |
 | --- | --- |
+| 2026-12-25 | lite 全量转英文：13 个技能的正文、references、脚本、注入块；中文只留在检测词表 |
+| 2026-12-25 | 新增 5 个上游技能（modern-web-guidance / hallmark / ui-ux-pro-max / frontend-slides / archify）；full 53 → 58 |
 | 2026-12-20 | Added `upgrade.sh`: in-place upgrade via `.frontend-discipline` manifest, removed skills go to `.removed/`, prompt block refreshed |
 | 2026-12-19 | install.sh copies LICENSE + NOTICE.md to the target, adds `--clean` (full -> lite leaves 53 dirs behind), docs: 99 files / 494 KB |
 | 2026-12-19 | Inject block now splits web-motion (how) from motion-quality (gate); `--audit` reports built-in exemptions and trigger fallbacks; 3 selftest cases |

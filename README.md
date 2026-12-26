@@ -48,6 +48,7 @@ flowchart LR
 - [Environment compatibility](#environment-compatibility)
 - [Verification](#verification)
 - [Known limitations](#known-limitations)
+- [Troubleshooting](#troubleshooting)
 - [FAQ](#faq)
 - [License](#license)
 
@@ -193,7 +194,7 @@ no structural motion problems found.
 | Size | 511 KB | ~55 MB |
 | Files | 101 | 2326 |
 | Skills | 13 | 58 |
-| Language | Chinese | Upstream (mostly English) |
+| Language | English | Upstream (mostly English) |
 | Runtime deps | None (python3 optional) | Some need node / npx / browser / API key |
 | Nature | Authored rules + runnable scripts | Authored + upstream, unmodified |
 | Good for | Unknown or restricted agents, zero-dep environments | Default for capable agents: any project, any environment |
@@ -217,7 +218,7 @@ Thirteen skills, 101 files, all authored here — **no upstream files at all**.
 | `ui-a11y-rules` | Accessibility and interaction floors, binary checks | Frontend |
 | `web-motion` | 24 moves + timing grammar + audit script | Frontend |
 | `motion-quality` | Motion contract: tokenised base, gesture-driven maths, gate scanner | Frontend |
-| `ai-slop-zh` | Chinese AI-slop blacklist + checker | Frontend |
+| `ai-slop-zh` | Chinese AI-voice blacklist + checker (patterns stay Chinese — they are the object) | Frontend |
 | `git-love` | Commit, branch, conflict, rollback; safe path before destructive commands | Delivery |
 | `github-readme` | Fixed README skeleton, badges, diagrams, multilingual sync; `md_check.py` for render-time lint | Delivery |
 | `skill-router` | Skill index: check the table before any non-trivial request | System |
@@ -368,7 +369,7 @@ Vendored skills carry a `.vendored` marker (JSON: source, path, license, fetch d
 | Capability | Needs | Without it |
 | --- | --- | --- |
 | Reading `SKILL.md` | Any agent | Works |
-| The two python scripts | python3 | Works (stdlib only) |
+| The python scripts (audit / router / cost / vault …) | python3 | Works (stdlib only) |
 | Claude Code `hooks` | Plugin runtime | Silently ignored, no error |
 | `npx impeccable` | node + network | Some references unavailable |
 | `export_png.py` / `export_pdf.py` | playwright or inkscape | SVG / HTML only |
@@ -405,7 +406,41 @@ Vendored skills carry a `.vendored` marker (JSON: source, path, license, fetch d
 
 ---
 
+## Troubleshooting
+
+Real problems hit while building and using this pack — symptom, cause, fix.
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| `audit` fails after the host app moved skills to another root | An old version hard-coded `/skills` paths in SKILL.md, scripts and the audit regex | Fixed 2026-12-17: paths are relative to `__file__`, `--skills` defaults there |
+| `--audit` fails on `frontend-design` / skills you installed yourself | The audit policed every directory in the root | Fixed: only authored skills are policed; others print `[SKIP]`, noting "third-party, not policed" |
+| The side-by-side `cc.ccdroid` package did not survive official updates | Self-signed APK cannot upgrade an app signed by someone else | Not a pack bug; the fix was upstream's release. Only the official signing can update the official app |
+| `install.sh` on an already-installed dir nests `x/x` | `cp -r` into an existing dir copies into it | Fixed: `copydir` copies contents; reinstall is idempotent |
+| `--full` then `--lite` leaves 53 dirs behind | No cleanup for the other tier | Use `--clean` (removes only dirs this pack installed) or `upgrade.sh --tier` |
+| A README renders broken on GitHub although the editor looks fine | Mermaid label starting with `/`, nested fences, dead anchors, wrong table column count | `python3 scripts/md_check.py README*.md docs/` |
+| A skill is loaded on every trivial request | `WHEN` table too broad; skill-router's rule was read as a suggestion | Inject block now says `[MANDATORY]` and lists the exact match lines |
+| Skill descriptions in the index show a truncated sentence | A vendored skill had no `WHEN` entry; `trigger_for()` fell back to the first 78 chars | All 61 have WHEN entries now; `--audit` reports any skill still on the fallback |
+| `cost.py` under-counted | Only `references/` was counted | Now every on-demand dir (`ledger/`, `modules/`, `fixtures/`, `probe/`) is counted |
+| The `ui-polish` value table was read as "after the fact" check | Description said "polishing pass" | Descriptions now say "**new or redesigned UI** — set values first" |
+| Skills were pruned away by the installer after judging the current project | A "Step 4: tune to the project" rule in the bootstrap prompt | Removed — a fresh session tomorrow could be a frontend task |
+| `upgrade.sh --tier lite` did not switch tier | `for arg in "$@"` + `shift` mis-parsed the option | Rewritten as a `while [ $# -gt 0 ]` loop |
+| Upstream-listed `archify` was 29 MB | Includes `modules/code-analysis` (18 MB) and a 9.9 MB `typescript.cjs` | Vendored whole (not trimmed); fetch with `fetch4.py` in 25 s |
+| Fetching 500 small files took minutes and sat on the link | Per-file raw requests cost 4–6 s of TLS each; 12 parallel connections split the same bandwidth and starved the user's own traffic | `fetch4.py`: one tarball stream (~2.5 MB/s), pacing optional (`--rate`), resumable |
+| `vault.py restore ../escape.md` wrote outside the skills root | Manifest path used as-is | Fixed: `commonpath` check rejects escaping paths |
+| `slop_audit.py /nope` said "clean" | Missing path was treated as empty scan | Fixed: missing path exits 2 everywhere |
+
+---
+
 ## FAQ
+
+**Is lite in Chinese or English?**
+English. Every authored skill — SKILL.md, references, examples, scripts and the inject block —
+was translated on 2026-12-25. Chinese remains in exactly one place on purpose: the pattern lists
+in `ai-slop-zh` and the empty-word table in `coding-standard` are the object being detected, not
+prose. Translating those would delete the detector.
+
+**Why English?**
+Chinese carries ambiguity English does not, and models follow English rules more literally.
 
 **Why not just compress upstream into lite?**
 Because upstream leans on `hooks`, `allowed-tools` and `npx`. In an environment that only reads `SKILL.md`, those **do not error — they just do nothing**, which is worse than absent. Lite replaces runtime effects with runnable substitutes: a real spring calculator, a real static audit.
@@ -435,6 +470,8 @@ Fetched 2026-12-06. Upstream keeps moving; this pack does not follow automatical
 
 | Date | Change |
 | --- | --- |
+| 2026-12-25 | Translated the whole lite tier (13 skills, references, scripts, inject block) to English; Chinese kept only as the detector's pattern lists |
+| 2026-12-25 | Added 5 upstream skills (modern-web-guidance, hallmark, ui-ux-pro-max, frontend-slides, archify); full 53 -> 58 |
 | 2026-12-20 | Added `upgrade.sh`: in-place upgrade via `.frontend-discipline` manifest, removed skills go to `.removed/`, prompt block refreshed |
 | 2026-12-19 | install.sh copies LICENSE + NOTICE.md to the target, adds `--clean` (full -> lite leaves 53 dirs behind), docs: 99 files / 494 KB |
 | 2026-12-19 | Inject block now splits web-motion (how) from motion-quality (gate); `--audit` reports built-in exemptions and trigger fallbacks; 3 selftest cases |
