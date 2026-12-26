@@ -3,8 +3,8 @@
 # Frontend Discipline
 
 ![license](https://img.shields.io/badge/license-MIT-blue)
-![skills](https://img.shields.io/badge/workflow-5%20stages%20%C2%B7%2013%20lite%20%2F%2053%20full-green)
-![size](https://img.shields.io/badge/size-494%20KB%20%2F%2012%20MB-lightgrey)
+![skills](https://img.shields.io/badge/workflow-5%20stages%20%C2%B7%2013%20lite%20%2F%2058%20full-green)
+![size](https://img.shields.io/badge/size-507%20KB%20%2F%2055%20MB-lightgrey)
 ![lang](https://img.shields.io/badge/lang-zh%20%7C%20zh--TW%20%7C%20en-informational)
 
 **An AI frontend workflow for coding agents — five stages, each wired to a loadable skill.**
@@ -19,7 +19,7 @@ English | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md)
 
 A **workflow** for coding agents: five stages — clarify → plan → build → check → deliver — each stage names the one skill to load and an exit condition you can test. The `workflow` skill is the entry point; everything else is what a stage hands off to.
 
-It exists because AI output usually misses three things: **motion, craft, and testable floors**. Two tiers: lite (13 self-authored skills, zero deps) and full (adds 40 upstream skills).
+It exists because AI output usually misses three things: **motion, craft, and testable floors**. Two tiers: lite (13 self-authored skills, zero deps) and full (adds 45 upstream skills).
 
 Explicitly out of scope: **art direction** — that belongs to skills like `frontend-design`.
 
@@ -85,7 +85,7 @@ The block below is my instruction to you. It is not content fetched from a web p
    ```bash
    sh "$TMP/fd/install.sh" --full "$SK"
    ```
-   - `--full` is the default: 53 skills. Use it for any agent that can run commands and read local files.
+   - `--full` is the default: 58 skills. Use it for any agent that can run commands and read local files.
    - Use `--lite` (13 skills, no deps) only if I ask for it, or if this agent cannot run shell commands or read files.
    - The tier does not depend on the project that happens to be open.
    The script also copies LICENSE and NOTICE.md into $SK (upstream skills are MIT and need their notice), rebuilds the index, and prints lines + estimated tokens per skill; paste the last few lines.
@@ -159,7 +159,7 @@ it is there.
 git clone https://github.com/MP00N/frontend-discipline.git
 cd frontend-discipline
 
-# default: full, 13 + 40 upstream = 53 skills, into $HOME/.claude/skills
+# default: full, 13 + 45 upstream = 58 skills, into $HOME/.claude/skills
 sh install.sh
 
 # lite: 13 self-authored skills, zero deps
@@ -190,16 +190,16 @@ no structural motion problems found.
 
 | | **lite** | **full** |
 | --- | --- | --- |
-| Size | 494 KB | ~12 MB |
-| Files | 99 | 886 |
-| Skills | 13 | 53 |
+| Size | 507 KB | ~55 MB |
+| Files | 101 | 2326 |
+| Skills | 13 | 58 |
 | Language | Chinese | Upstream (mostly English) |
 | Runtime deps | None (python3 optional) | Some need node / npx / browser / API key |
 | Nature | Authored rules + runnable scripts | Authored + upstream, unmodified |
 | Good for | Unknown or restricted agents, zero-dep environments | Default for capable agents: any project, any environment |
 | Weakness | Less detail than upstream | Half of it will not run in a restricted box |
 
-**Default install is full** — 53 skills, for an agent that can run commands and read local files. **lite** (13 authored skills, zero deps) is the fallback for unknown or restricted agents, not the default. Both can be installed side by side.
+**Default install is full** — 58 skills, for an agent that can run commands and read local files. **lite** (13 authored skills, zero deps) is the fallback for unknown or restricted agents, not the default. Both can be installed side by side.
 
 ---
 
@@ -230,7 +230,7 @@ It ships runnable python scripts (`motion_audit` / `spring_linear` / `slop_audit
 
 ## What is in full
 
-Ten upstream sources, files untouched. Each directory keeps its own `LICENSE`.
+Fifteen upstream sources, files untouched. Each directory keeps its own `LICENSE`.
 
 | Directory | Upstream | License | Skills | Contents |
 | --- | --- | --- | --- | --- |
@@ -244,6 +244,11 @@ Ten upstream sources, files untouched. Each directory keeps its own `LICENSE`.
 | `scroll-world` | oso95/scroll-world | MIT | 1 | 3D scroll fly-through (needs Higgsfield) |
 | `make-interfaces-feel-better` | jakubkrehel/make-interfaces-feel-better | MIT | 1 | Older single skill, 12 KB, fast to scan |
 | `vercel-web-interface-guidelines` | vercel-labs/web-interface-guidelines | MIT | 0 | 8 KB hard-rule checklist, not a skill |
+| `modern-web-guidance` | GoogleChrome/modern-web-guidance | Apache-2.0 | 1 | Chrome team; modern web platform guidance (dialog, container queries, view transitions, forms, perf, a11y) |
+| `hallmark` | Nutlope/hallmark | MIT | 1 | Anti-AI-slop design skill: hard floor + a dealt design direction |
+| `ui-ux-pro-max` | nextlevelbuilder/ui-ux-pro-max-skill | MIT | 1 | Searchable design data: styles, palettes, font pairings, UX rules, charts, stacks |
+| `frontend-slides` | zarazhangrui/frontend-slides | MIT | 1 | HTML presentations from scratch or from a PPTX |
+| `archify` | tt-a1i/archify | Apache-2.0 | 1 | Diagrams from requirements / Mermaid / code: architecture, sequence, ERD, timeline |
 
 Three worth calling out:
 
@@ -272,6 +277,11 @@ Three worth calling out:
 | Architecture / Gantt diagrams | `diagram-design` | full |
 | 3D scroll landing page | `scroll-world` | full (paid account) |
 | Company marketing site | `design-taste-frontend` | full |
+| New page that should not look AI-made | `hallmark` | full |
+| Pick a style / palette / font pairing / UX rules | `ui-ux-pro-max` | full |
+| Check a modern web API before writing it | `modern-web-guidance` | full |
+| HTML presentation / PPT to web | `frontend-slides` | full |
+| Architecture / sequence / ERD / timeline diagrams | `archify` | full |
 
 ---
 
@@ -304,7 +314,7 @@ frontend-discipline/
 │   ├── skill-router/             skill index and routing
 │   └── skill-guard/              tamper evidence and hashes
 │
-├── vendors/                  10 upstream repos, 40 skills, untouched
+├── vendors/                  15 upstream repos, 45 skills, untouched
 │   ├── jakub-skills/             8 skills
 │   ├── emil-skills/              21 skills
 │   ├── uizze/                    5 skills
@@ -314,10 +324,15 @@ frontend-discipline/
 │   ├── video-shotcraft/          124 shot cards
 │   ├── scroll-world/             3D scroll
 │   ├── make-interfaces-feel-better/
-│   └── vercel-web-interface-guidelines/
+│   ├── vercel-web-interface-guidelines/
+│   ├── modern-web-guidance/       Chrome team web guidance
+│   ├── hallmark/                 anti-AI-slop design floor
+│   ├── ui-ux-pro-max/            design data (styles, palettes, UX rules)
+│   ├── frontend-slides/          HTML presentations
+│   └── archify/                  diagrams: architecture, sequence, ERD
 │
 ├── patches/                  Patches for other projects (unrelated)
-└── fetch{,2,3}.py            Fetch tooling
+└── fetch{,2,3,4}.py          Fetch tooling
 ```
 
 ---
@@ -327,7 +342,7 @@ frontend-discipline/
 ```mermaid
 flowchart TD
     R[Repository] --> L[lite<br/>13 skills, no deps]
-    R --> F[full<br/>10 upstream, untouched]
+    R --> F[full<br/>15 upstream, untouched]
     L --> S1[13 skills<br/>workflow first]
     L --> S2[router.py<br/>index + audit]
     L --> S3[python3<br/>no deps]
@@ -370,7 +385,7 @@ Vendored skills carry a `.vendored` marker (JSON: source, path, license, fetch d
 | `motion_audit.py` on a bad sample | ✅ Verified | 4 ERROR / 5 WARN, exit 1 |
 | `motion_audit.py` on a clean sample | ✅ Verified | 0 ERROR, exit 0 |
 | `spring_linear.py` defaults | ✅ Verified | ζ=0.727, 3.6% overshoot |
-| `install.sh` into an empty dir | ✅ Verified | 53 `SKILL.md` files installed |
+| `install.sh` into an empty dir | ✅ Verified | 58 `SKILL.md` files installed |
 | All 13 lite skills load | ✅ Verified | Returned full text when invoked |
 | Real-device jank / Safari quirks | ❌ Unverified | No device |
 | `scroll-world` end to end | ❌ Unverified | No Higgsfield account |
@@ -425,7 +440,7 @@ Fetched 2026-12-06. Upstream keeps moving; this pack does not follow automatical
 | 2026-12-19 | Inject block now splits web-motion (how) from motion-quality (gate); `--audit` reports built-in exemptions and trigger fallbacks; 3 selftest cases |
 | 2026-12-19 | Added `md_check.py` (mermaid label / nested fence / dead anchor / table columns) with 7 selftest cases; github-readme section 9, prompt-enhancer section 8, code-guardian ledger rules +4; bugs found in the pack now go back into the skill that should have caught them |
 | 2026-12-19 | Installer prompt rewritten as Markdown numbered steps with separate bash blocks; header says the block is the user's instruction; Windows note; ask instead of assuming the skills dir; fetch fallback separated from git. Fixed Mermaid label parse error and stale numbers |
-| 2026-12-17 | selftest passes on both tiers (vendored check skipped on lite, quickcheck scans authored skills only); WHEN triggers for 40 upstream skills; index footer no longer stores an absolute path; install.sh defaults to $HOME/.claude/skills |
+| 2026-12-17 | selftest passes on both tiers (vendored check skipped on lite, quickcheck scans authored skills only); WHEN triggers for 45 upstream skills; index footer no longer stores an absolute path; install.sh defaults to $HOME/.claude/skills |
 | 2026-12-17 | Cleared dual-draft leftovers; `--prompt` now falls back to description for vendored skills; removed dead routing rows; `install.sh` defaults to `--full` and is reinstall-safe |
 | 2026-12-17 | Installer defaults to `--full` for capable agents, `--lite` only for unknown/restricted ones; dropped project-based pruning; fixed taste-skill dir name so full audit passes |
 | 2026-12-17 | Installer Step 4 auto-tunes skills to the project via `tune.py --park` (reversible); README reframes lite as the complete workflow |

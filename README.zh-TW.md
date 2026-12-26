@@ -3,8 +3,8 @@
 # Frontend Discipline
 
 ![license](https://img.shields.io/badge/license-MIT-blue)
-![skills](https://img.shields.io/badge/workflow-5%20stages%20%C2%B7%2013%20lite%20%2F%2053%20full-green)
-![size](https://img.shields.io/badge/size-494%20KB%20%2F%2012%20MB-lightgrey)
+![skills](https://img.shields.io/badge/workflow-5%20stages%20%C2%B7%2013%20lite%20%2F%2058%20full-green)
+![size](https://img.shields.io/badge/size-507%20KB%20%2F%2055%20MB-lightgrey)
 ![lang](https://img.shields.io/badge/lang-zh%20%7C%20zh--TW%20%7C%20en-informational)
 
 **給 AI 編碼代理的一套前端工作流——五個階段，每階段接一個可載入的技能。**
@@ -19,7 +19,7 @@
 
 一套給 AI 編碼代理的**工作流**：五個階段——澄清 → 方案 → 實現 → 檢查 → 交付，每個階段寫明該載入哪個技能，以及一個能判定的出口條件。`workflow` 是入口，其餘技能是各階段交接的對象。
 
-它存在是因為 AI 的產物常缺三樣：**動效、手感、可判定的底線**。兩個檔位：精簡版（13 個自建技能，零依賴）與完整版（再載入 40 個上游技能）。
+它存在是因為 AI 的產物常缺三樣：**動效、手感、可判定的底線**。兩個檔位：精簡版（13 個自建技能，零依賴）與完整版（再載入 45 個上游技能）。
 
 不解決的事：**審美方向**歸 `frontend-design` 那類技能。
 
@@ -84,7 +84,7 @@ flowchart LR
    ```bash
    sh "$TMP/fd/install.sh" --full "$SK"
    ```
-   - `--full` 是默认档：53 个技能。能执行命令、能读本地文件的 agent 都用它。
+   - `--full` 是默认档：58 个技能。能执行命令、能读本地文件的 agent 都用它。
    - 只有我说要小档，或者这个 agent 不能执行 shell、读不了文件时，才用 `--lite`（13 个技能，零依赖）。
    - 选哪一档跟当前打开的是什么项目无关。
    脚本还会把 LICENSE 和 NOTICE.md 拷进 $SK（上游技能多为 MIT，需要版权声明），然后重建索引并打印每个技能的行数与 token 估算，把最后几行贴出来。
@@ -156,7 +156,7 @@ sh upgrade.sh --dry-run     # 只顯示會變什麼，不動任何檔案
 git clone https://github.com/MP00N/frontend-discipline.git
 cd frontend-discipline
 
-# default: full, 13 + 40 upstream = 53 skills, into $HOME/.claude/skills
+# default: full, 13 + 45 upstream = 58 skills, into $HOME/.claude/skills
 sh install.sh
 
 # lite: 13 self-authored skills, zero deps
@@ -188,15 +188,15 @@ no structural motion problems found.
 | | **lite** 精簡版 | **full** 完整版 |
 | --- | --- | --- |
 | 體積 | 891 KB | 約 15 MB |
-| 檔案數 | 99 | 886 |
-| 技能數 | 13 | 53 |
+| 檔案數 | 101 | 2326 |
+| 技能數 | 13 | 58 |
 | 語言 | 中文 | 原語言（英文為主） |
 | 執行期依賴 | 無（python3 可選） | 部分需 node / npx / 瀏覽器 / API key |
 | 內容性質 | 自建技能，重寫的規則 + 可執行腳本 | 自建 + 上游原檔案，一字未改 |
 | 適合 | 不知名或受限的 agent、零依賴環境 | 功能齊全的 agent 的預設檔：任何專案、任何環境 |
 | 短板 | 細節密度不如上游 | 一半技能在受限環境跑不動 |
 
-**預設裝的是完整版**——53 個技能，給能執行命令、能讀本地檔案的 agent。**精簡版**（13 個自建技能，零依賴）是給不知名或受限 agent 的退路，不是預設檔。兩者可以同時裝，目錄名不衝突。
+**預設裝的是完整版**——58 個技能，給能執行命令、能讀本地檔案的 agent。**精簡版**（13 個自建技能，零依賴）是給不知名或受限 agent 的退路，不是預設檔。兩者可以同時裝，目錄名不衝突。
 
 ---
 
@@ -227,7 +227,7 @@ no structural motion problems found.
 
 ## 完整版裡有什麼
 
-十個上游來源，原檔案，一字未改。每個目錄保留各自的 `LICENSE`。
+十五個上游來源，原檔案，一字未改。每個目錄保留各自的 `LICENSE`。
 
 | 目錄 | 上游 | 許可 | 技能數 | 主要內容 |
 | --- | --- | --- | --- | --- |
@@ -241,6 +241,11 @@ no structural motion problems found.
 | `scroll-world` | oso95/scroll-world | MIT | 1 | 3D 滾動運鏡（需 Higgsfield） |
 | `make-interfaces-feel-better` | jakubkrehel/make-interfaces-feel-better | MIT | 1 | 舊版單技能，12 KB，查得快 |
 | `vercel-web-interface-guidelines` | vercel-labs/web-interface-guidelines | MIT | 0 | 8 KB 硬規則清單，不是技能 |
+| `modern-web-guidance` | GoogleChrome/modern-web-guidance | Apache-2.0 | 1 | Chrome 團隊：現代 Web 平台指南（dialog、容器查詢、檢視轉場、表單、效能、無障礙） |
+| `hallmark` | Nutlope/hallmark | MIT | 1 | 反 AI 味設計：硬性底線 + 明確的設計方向 |
+| `ui-ux-pro-max` | nextlevelbuilder/ui-ux-pro-max-skill | MIT | 1 | 可搜尋的設計資料：風格、配色、字體搭配、UX 規則、圖表、技術棧 |
+| `frontend-slides` | zarazhangrui/frontend-slides | MIT | 1 | 從零或從 PPTX 做 HTML 簡報 |
+| `archify` | tt-a1i/archify | Apache-2.0 | 1 | 從需求 / Mermaid / 程式碼畫圖：架構、時序、ERD、時間軸 |
 
 三個值得單獨說：
 
@@ -269,6 +274,11 @@ no structural motion problems found.
 | 畫架構圖 / 甘特圖 | `diagram-design` | full |
 | 3D 飛行式滾動落地頁 | `scroll-world` | full（需帳號） |
 | 做公司官網 | `design-taste-frontend` | full |
+| 新頁面不能有 AI 味 | `hallmark` | full |
+| 選風格 / 配色 / 字體搭配 / UX 規則 | `ui-ux-pro-max` | full |
+| 寫之前查現代 Web API 與坑 | `modern-web-guidance` | full |
+| HTML 簡報 / PPT 轉網頁 | `frontend-slides` | full |
+| 架構 / 時序 / ERD / 時間軸圖 | `archify` | full |
 
 ---
 
@@ -301,7 +311,7 @@ frontend-discipline/
 │   ├── skill-router/             技能索引與路由
 │   └── skill-guard/              防篡改與雜湊清單
 │
-├── vendors/                  10 個上游倉庫，40 個技能，原檔案
+├── vendors/                  15 個上游倉庫，45 個技能，原檔案
 │   ├── jakub-skills/             8 個技能
 │   ├── emil-skills/              21 個技能
 │   ├── uizze/                    5 個技能
@@ -311,7 +321,12 @@ frontend-discipline/
 │   ├── video-shotcraft/          124 張鏡頭卡
 │   ├── scroll-world/             3D 滾動
 │   ├── make-interfaces-feel-better/
-│   └── vercel-web-interface-guidelines/
+│   ├── vercel-web-interface-guidelines/
+│   ├── modern-web-guidance/       Chrome team web guidance
+│   ├── hallmark/                 anti-AI-slop design floor
+│   ├── ui-ux-pro-max/            design data (styles, palettes, UX rules)
+│   ├── frontend-slides/          HTML presentations
+│   └── archify/                  diagrams: architecture, sequence, ERD
 │
 ├── patches/                  給別的專案打的補丁（與技能無關）
 └── fetch{,2,3}.py            抓取工具
@@ -324,7 +339,7 @@ frontend-discipline/
 ```mermaid
 flowchart TD
     R[倉庫] --> L[lite<br/>13 技能 零依賴]
-    R --> F[full<br/>10 個上游 原樣]
+    R --> F[full<br/>15 個上游 原樣]
     L --> S1[13 skills<br/>workflow first]
     L --> S2[router.py<br/>index + audit]
     L --> S3[web-motion<br/>+ 兩個 python 腳本]
@@ -367,7 +382,7 @@ flowchart TD
 | `motion_audit.py` 對壞樣本 | ✅ 已驗證 | 4 ERROR / 5 WARN，退出碼 1 |
 | `motion_audit.py` 對好樣本 | ✅ 已驗證 | 0 ERROR，退出碼 0 |
 | `spring_linear.py` 預設參數 | ✅ 已驗證 | ζ=0.727，過衝 3.6% |
-| `install.sh` 裝到空目錄 | ✅ 已驗證 | 得到 53 個 `SKILL.md` |
+| `install.sh` 裝到空目錄 | ✅ 已驗證 | 得到 58 個 `SKILL.md` |
 | 三個 lite 技能可被載入 | ✅ 已驗證 | 實際呼叫返回全文 |
 | 真機掉幀 / Safari 差異 | ❌ 未驗證 | 無裝置 |
 | `scroll-world` 端到端出片 | ❌ 未驗證 | 無 Higgsfield 帳號 |
@@ -422,7 +437,7 @@ A：可以，每份檔案都標了來源與許可，單獨取用不受本倉庫�
 | 2026-12-19 | Inject block now splits web-motion (how) from motion-quality (gate); `--audit` reports built-in exemptions and trigger fallbacks; 3 selftest cases |
 | 2026-12-19 | Added `md_check.py` (mermaid label / nested fence / dead anchor / table columns) with 7 selftest cases; github-readme section 9, prompt-enhancer section 8, code-guardian ledger rules +4; bugs found in the pack now go back into the skill that should have caught them |
 | 2026-12-19 | Installer prompt rewritten as Markdown numbered steps with separate bash blocks; header says the block is the user's instruction; Windows note; ask instead of assuming the skills dir; fetch fallback separated from git. Fixed Mermaid label parse error and stale numbers |
-| 2026-12-17 | selftest passes on both tiers (vendored check skipped on lite, quickcheck scans authored skills only); WHEN triggers for 40 upstream skills; index footer no longer stores an absolute path; install.sh defaults to $HOME/.claude/skills |
+| 2026-12-17 | selftest passes on both tiers (vendored check skipped on lite, quickcheck scans authored skills only); WHEN triggers for 45 upstream skills; index footer no longer stores an absolute path; install.sh defaults to $HOME/.claude/skills |
 | 2026-12-17 | Cleared dual-draft leftovers; `--prompt` now falls back to description for vendored skills; removed dead routing rows; `install.sh` defaults to `--full` and is reinstall-safe |
 | 2026-12-17 | Installer defaults to `--full` for capable agents, `--lite` only for unknown/restricted ones; dropped project-based pruning; fixed taste-skill dir name so full audit passes |
 | 2026-12-17 | Installer Step 4 auto-tunes skills to the project via `tune.py --park` (reversible); README reframes lite as the complete workflow |

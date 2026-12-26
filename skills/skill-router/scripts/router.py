@@ -84,6 +84,11 @@ WHEN = {
     "ui-radar": "找真实 UI 参考：同类应用、流程、布局、组件、交互状态",
     "uizze-ui": "用 Uizze 的案例与资源做 UI/UX：设计系统、字体、图标、交互",
     "video-shotcraft": "做产品视频：Remotion、真实页面录制、分镜卡、节拍与音效",
+    "modern-web-guidance": "写 HTML/CSS/客户端 JS 前先查现代 Web 最佳实践（弹窗、容器查询、视图过渡、滚动动画、表单、性能、可访问性）",
+    "hallmark": "要做一个看起来不像 AI 生成的网站 / 新页面：硬性底线 + 明确的设计方向",
+    "ui-ux-pro-max": "要选设计风格 / 配色 / 字体搭配 / UX 规则 / 图标 / 图表类型，或按技术栈查 UI 实现",
+    "frontend-slides": "做 HTML 演示文稿，或把 PPT 转成网页",
+    "archify": "把需求 / Mermaid / 代码画成架构图、流程图、时序图、ERD、类图、甘特图",
     "write-swift": "写现代 Swift：值类型、Swift 6 并发安全、协议与泛型、Swift Testing",
 }
 

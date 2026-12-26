@@ -24,6 +24,11 @@
 | `jakub-skills` | Jakub Krehel · github.com/jakubkrehel/skills | MIT | `skills/` 下 8 个技能（better-motion / better-typography / better-colors / better-layout / better-accessibility / better-ui / better-writing / better-interface）；另有 9 个外围技能（afk / break / variant / state-machine / upskill / build-design / explain-interface / interface-review / viewport-audit）未收录 | — |
 | `scroll-world` | oso95 · github.com/oso95/scroll-world | MIT | 全部（SKILL.md + references + scrub engine） | — |
 | `diagram-design` | Cathryn Lavery · github.com/cathrynlavery/diagram-design | MIT | `skills/diagram-design/`（54 类图表 + 导出脚本 + 参考） | `assets/`（示例产物，约 35 MB） |
+| `modern-web-guidance` | Google Chrome · github.com/GoogleChrome/modern-web-guidance | Apache-2.0 | `skills/modern-web-guidance/`（SKILL.md + 284 篇 guides） | — |
+| `hallmark` | Nutlope · github.com/Nutlope/hallmark | MIT | `skills/hallmark/`（SKILL.md + references + scripts） | `site/` `docs/` `eval/` |
+| `ui-ux-pro-max` | Next Level Builder · github.com/nextlevelbuilder/ui-ux-pro-max-skill | MIT | `.claude/skills/ui-ux-pro-max/`（SKILL.md + data + scripts + references） | `cli/` `src/` `stack/` `screenshots/` |
+| `frontend-slides` | Zara Zhang · github.com/zarazhangrui/frontend-slides | MIT | 全部（SKILL.md + templates + scripts） | — |
+| `archify` | tt-a1i · github.com/tt-a1i/archify | Apache-2.0 | `archify/`（SKILL.md + bin + references + modules + renderers） | `docs/` `examples/` `test/` `website/` |
 
 ## 明确未收录
 

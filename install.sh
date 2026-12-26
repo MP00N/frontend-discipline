@@ -3,8 +3,8 @@
 #
 #   sh install.sh [--full|--lite] [--clean] [目标目录]   默认 --full，目标 $HOME/.claude/skills
 #
-#   --full   默认：skills/ 13 个自建 + vendors/ 40 个上游 = 53 个技能
-#   --lite   只装 skills/：13 个自建技能，99 文件，零第三方依赖（受限环境用）
+#   --full   默认：skills/ 13 个自建 + vendors/ 45 个上游 = 58 个技能
+#   --lite   只装 skills/：13 个自建技能，100 文件，零第三方依赖（受限环境用）
 #   --clean  先删掉本包此前装过的技能目录（换档用；别的目录不动）
 #
 # 装完把根 LICENSE 和 NOTICE.md 一并拷进目标目录（上游技能多为 MIT，需要版权声明）。
@@ -66,7 +66,7 @@ if [ "$CLEAN" = 1 ]; then
       n=$(basename "$d")
       if [ -d "$DEST/$n" ]; then rm -rf "$DEST/$n"; fi
     done
-    for n in scroll-world diagram-design video-shotcraft design-taste-frontend make-interfaces-feel-better impeccable; do
+    for n in scroll-world diagram-design video-shotcraft design-taste-frontend make-interfaces-feel-better impeccable modern-web-guidance hallmark ui-ux-pro-max frontend-slides archify; do
       if [ -d "$DEST/$n" ]; then rm -rf "$DEST/$n"; fi
     done
   fi
@@ -88,7 +88,7 @@ if [ "$MODE" = full ]; then
     echo "找不到 vendors/（$V）。用 git clone 拿完整仓库，或改用 --lite。" >&2
     exit 2
   fi
-  echo "▸ 上游技能（40 个）"
+  echo "▸ 上游技能（45 个）"
 
   for name in scroll-world diagram-design video-shotcraft; do
     copydir "$V/$name" "$DEST/$name"
@@ -106,6 +106,12 @@ if [ "$MODE" = full ]; then
   copydir "$V"/make-interfaces-feel-better/skills/make-interfaces-feel-better "$DEST/make-interfaces-feel-better"; echo "make-interfaces-feel-better" >> "$LIST"
   copydir "$V"/impeccable/.agent/skills/impeccable "$DEST/impeccable"; echo "impeccable" >> "$LIST"
   say "taste-skill / make-interfaces-feel-better / impeccable"
+  copydir "$V/modern-web-guidance/skills/modern-web-guidance" "$DEST/modern-web-guidance"; echo modern-web-guidance >> "$LIST"
+  copydir "$V/hallmark/skills/hallmark" "$DEST/hallmark"; echo hallmark >> "$LIST"
+  copydir "$V/ui-ux-pro-max/skills/ui-ux-pro-max" "$DEST/ui-ux-pro-max"; echo ui-ux-pro-max >> "$LIST"
+  copydir "$V/frontend-slides" "$DEST/frontend-slides"; echo frontend-slides >> "$LIST"
+  copydir "$V/archify" "$DEST/archify"; echo archify >> "$LIST"
+  say "modern-web-guidance / hallmark / ui-ux-pro-max / frontend-slides / archify"
   say "vercel-web-interface-guidelines 是规则清单，没有 SKILL.md，不装：$V/vercel-web-interface-guidelines"
 fi
 
