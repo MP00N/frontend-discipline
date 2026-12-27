@@ -439,6 +439,11 @@ was translated on 2026-12-25. Chinese remains in exactly one place on purpose: t
 in `ai-slop-zh` and the empty-word table in `coding-standard` are the object being detected, not
 prose. Translating those would delete the detector.
 
+**What does the inject block list per skill?**
+Two lines: **what it does** (`WHAT`, hand-written one-liner) then **when to load it** (`WHEN`).
+Upstream skills without a `WHAT` fall back to the first sentence of their description. Use
+`router.py --prompt --brief` for the trigger-only list (same size as before).
+
 **Why English?**
 Chinese carries ambiguity English does not, and models follow English rules more literally.
 
@@ -470,6 +475,7 @@ Fetched 2026-12-06. Upstream keeps moving; this pack does not follow automatical
 
 | Date | Change |
 | --- | --- |
+| 2026-12-25 | Inject block now prints what each skill does (WHAT) plus when to load it (WHEN); `--prompt --brief` keeps the old trigger-only list |
 | 2026-12-25 | Translated the whole lite tier (13 skills, references, scripts, inject block) to English; Chinese kept only as the detector's pattern lists |
 | 2026-12-25 | Added 5 upstream skills (modern-web-guidance, hallmark, ui-ux-pro-max, frontend-slides, archify); full 53 -> 58 |
 | 2026-12-20 | Added `upgrade.sh`: in-place upgrade via `.frontend-discipline` manifest, removed skills go to `.removed/`, prompt block refreshed |

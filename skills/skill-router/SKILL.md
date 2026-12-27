@@ -56,8 +56,15 @@ _13 skill(s) · fingerprint 49d3bcd8b3788add_
 python3 scripts/router.py --refresh    # rebuild the index
 python3 scripts/router.py --audit      # format check (name, description, links, script coverage)
 python3 scripts/router.py --check      # is the index in sync with disk
+python3 scripts/router.py --prompt     # paste-ready injection block: what + when per skill
+python3 scripts/router.py --prompt --brief   # trigger-only, same size as before
 python3 scripts/cost.py                # token cost per skill
 ```
+
+The injection block prints, per skill: **what it does** (one line, `WHAT`) then **when to
+load it** (`WHEN`). Upstream skills with no `WHAT` use the first sentence of their
+description. The block is larger than a trigger-only list by design — a model can pick a
+skill by function, not only by a trigger phrase.
 
 ## Conflict rulings
 

@@ -435,6 +435,10 @@ A：英文。2026-12-25 起，全部自建技能——SKILL.md、references、ex
 中文只留在一處，是故意的：`ai-slop-zh` 的病徵詞表和 `coding-standard` 的空詞表是**被檢測的對象**，
 不是說明文字；翻了它就叫把檢測器刪了。
 
+**Q：注入塊裡每個技能寫什麼？**
+兩行：**它做什麼**（`WHAT`，手寫一行）＋ **什麼時候載它**（`WHEN`）。上游技能沒寫 `WHAT` 的，
+取它 description 的第一句。要舊的純觸發詞清單用 `router.py --prompt --brief`（體積和以前一樣）。
+
 **Q：為什麼用英文？**
 A：中文有歧義、英文沒有，模型讀英文規則也更照字面。
 
@@ -466,6 +470,7 @@ A：可以，每份檔案都標了來源與許可，單獨取用不受本倉庫�
 
 | 日期 | 變更 |
 | --- | --- |
+| 2026-12-25 | 注入塊每個技能加「它做什麼」（WHAT）＋「什麼時候載」（WHEN）；`--prompt --brief` 保留舊的純觸發詞版 |
 | 2026-12-25 | lite 全量转英文：13 个技能的正文、references、脚本、注入块；中文只留在检测词表 |
 | 2026-12-25 | 新增 5 个上游技能（modern-web-guidance / hallmark / ui-ux-pro-max / frontend-slides / archify）；full 53 → 58 |
 | 2026-12-20 | Added `upgrade.sh`: in-place upgrade via `.frontend-discipline` manifest, removed skills go to `.removed/`, prompt block refreshed |

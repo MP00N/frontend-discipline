@@ -390,6 +390,14 @@ def build_cases(tmp):
     add("router", "prompt carries the UI baseline", [ROUTER, "--prompt"], 0, "[UI BASELINE - HARD]")
     add("router", "prompt makes the full pass mandatory", [ROUTER, "--prompt"], 0, "[NO SKIPPING]")
     add("router", "prompt says to look up libraries first", [ROUTER, "--prompt"], 0, "look up the library before writing your own")
+    add("router", "every authored skill has a WHAT line", [sys.executable, "-c",
+        "import sys; sys.path.insert(0, %r); import router; "
+        "sk=router.scan_skills(%r); m=router.managed_names(%r); "
+        "missing=[s['name'] for s in sk if router.is_managed(s, m) and s['name'] not in router.WHAT and s['name'] not in router.BUILTIN_MAYBE]; "
+        "assert not missing, 'no WHAT for: %%s' %% missing; print('all authored have WHAT')"
+        % (os.path.dirname(ROUTER), SKILLS, SKILLS)], 0, "all authored have WHAT")
+    add("router", "prompt prints what-it-does before when", [ROUTER, "--prompt"], 0, "loaded when:")
+    add("router", "--brief drops the what line", [ROUTER, "--prompt", "--brief"], 0, "- skill-router")
     add("router", "nonexistent root errors",
         [ROUTER, "--list", "--skills", "/no/such/root"], 2, "no skills found")
     add("router", "refresh on a current index is a no-op",

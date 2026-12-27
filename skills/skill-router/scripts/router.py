@@ -101,6 +101,24 @@ PROMPT_WHEN = {
 }
 
 # Display order for the generated prompt: router first, then the rest.
+# One-line "what it does" per authored skill. The inject block prints WHAT + WHEN so a model
+# can pick by function, not only guess from a trigger phrase. Hand-written, like WHEN.
+WHAT = {
+    "skill-router": "the index and routing table: lists every installed skill, what it does and when to load it",
+    "workflow": "the five-stage pipeline clarify → plan → build → check → deliver, with exit conditions",
+    "prompt-enhancer": "scores and repairs the user's prompt: expands thin ones, fixes typos and garbled phrasing, compresses bloated ones",
+    "coding-standard": "turns a vague request into a scope: empty words, referents, ask-vs-assume, honest report format",
+    "code-guardian": "seven-dimension self-review + static checks (mutable defaults, bare excepts, secrets…) and a lesson ledger",
+    "skill-guard": "hash manifest + tamper evidence for the skills directory; verifies on demand, never reseals drift",
+    "ui-polish": "the value table for UI craft: radii, shadows, hit areas, timing, optical alignment, and which UI library to use",
+    "ui-a11y-rules": "yes/no accessibility checklist: ARIA, focus, forms, keyboard, contrast, target size, reduced motion",
+    "web-motion": "24 motion moves + timing grammar (curves, springs, stagger, holds) + an acceptance method",
+    "motion-quality": "motion contract with machine-checkable gates: tokenised base, gesture maths, scanner, gate",
+    "ai-slop-zh": "Chinese AI-voice blacklist and rewrite rules (echo replies, fake restraint, cliché metaphors) + scanner",
+    "git-love": "git discipline: branch/status check, commit message format, conflict, rollback, safer alternatives",
+    "github-readme": "fixed README skeleton: badges, language switcher, diagrams, verification, limitations, sync — plus md_check.py",
+}
+
 PROMPT_ORDER = [
     "skill-router", "workflow", "prompt-enhancer", "coding-standard",
     "code-guardian", "skill-guard",
@@ -363,6 +381,7 @@ def cmd_refresh(args, skills):
 
 def cmd_prompt(args, skills):
     """Emit a paste-ready instruction block, generated from what is actually installed."""
+    brief = getattr(args, "brief", False)
     names = [s["name"] for s in skills]
     ordered = [n for n in PROMPT_ORDER if n in names]
     ordered += sorted(n for n in names if n not in PROMPT_ORDER)
@@ -395,7 +414,26 @@ def cmd_prompt(args, skills):
         when = PROMPT_WHEN.get(n) or WHEN.get(n)
         if not when:
             when = trigger_for(by_name[n]) or "**UNMAPPED — add a WHEN entry**"
-        print("- %s%s" % (n.ljust(width), when))
+        what = WHAT.get(n) if not brief else None
+        if what:
+            print("- %s%s" % (n.ljust(width), what))
+            print("  %s loaded when: %s" % (" " * (width - 2), when))
+            continue
+        if brief:
+            print("- %s%s" % (n.ljust(width), when))
+            continue
+        # upstream skills: no hand-written WHAT. The WHEN line already encodes the trigger;
+        # the description first sentence is the closest thing to "what it does" - keep it
+        # on one line, truncated, without repeating the when-line (they overlap).
+        desc = " ".join(by_name[n].get("description", "").split())
+        first = desc.split(". ")[0]
+        if first and len(first) < len(desc):
+            if len(first) > 110:
+                first = first[:107].rstrip() + "..."
+            print("- %s%s" % (n.ljust(width), first))
+            print("  %s loaded when: %s" % (" " * (width - 2), when))
+        else:
+            print("- %s%s" % (n.ljust(width), when))
     return 0
 
 
@@ -659,6 +697,8 @@ def main():
     ap.add_argument("--refresh", action="store_true", help="rewrite the index block")
     ap.add_argument("--prompt", action="store_true",
                     help="print a paste-ready injection block")
+    ap.add_argument("--brief", action="store_true",
+                    help="with --prompt: one line per skill (trigger only), skip the what-it-does line")
     ap.add_argument("--audit", action="store_true",
                     help="format conformance check across all skills")
     args = ap.parse_args()
