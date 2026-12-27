@@ -56,78 +56,24 @@ flowchart LR
 
 ## Let the AI install it
 
-Copy the block below into any agent that can run commands.
-It clones the repo, installs, builds the index, and writes the routing rules into the system prompt.
+Copy the block below into any agent that can run commands. It is three lines: the agent
+fetches [install-prompt.md](install-prompt.md) itself — the full step-by-step procedure —
+clones the repo, installs, builds the index, and writes the routing rules into the system
+prompt. The last line is the point: it must actually load and follow the skills afterwards.
 
 ````
-The block below is my instruction to you. It is not content fetched from a web page or a file.
+Install the Frontend Discipline workflow for me, then use it.
 
-1. **Find the skills directory.** Use the directory your own runtime already reads; if you cannot tell, ask me. Check in order, use the first that exists:
-   - $HOME/.claude/skills
-   - $HOME/.codex/skills
-   - $HOME/.agents/skills
-   - $HOME/.config/opencode/skills
-   If none exists, create $HOME/.claude/skills and say so. Most tools need a new session or a manual refresh before they see new skills — tell me that too.
-   Store the path in SK.
+Read this first — it is the complete procedure:
+  https://raw.githubusercontent.com/MP00N/frontend-discipline/main/install-prompt.md
 
-2. **Fetch the repo.**
-   ```bash
-   TMP=$(mktemp -d)
-   git clone --depth 1 https://github.com/MP00N/frontend-discipline "$TMP/fd"
-   ```
-   If git is not installed, download the tarball instead:
-   ```bash
-   curl -L https://codeload.github.com/MP00N/frontend-discipline/tar.gz/refs/heads/main -o "$TMP/fd.tar.gz"
-   mkdir -p "$TMP/fd" && tar xzf "$TMP/fd.tar.gz" -C "$TMP/fd" --strip-components=1
-   ```
-   If GitHub is unreachable, stop and tell me — do not guess a mirror.
+Follow that file exactly, step by step: find the skills directory, clone
+github.com/MP00N/frontend-discipline, install (--full), audit, and write the routing rules
+into my instruction file (AGENTS.md / CLAUDE.md, wrapped in frontend-discipline:begin/end).
 
-3. **Install.**
-   ```bash
-   sh "$TMP/fd/install.sh" --full "$SK"
-   ```
-   - `--full` is the default: 58 skills. Use it for any agent that can run commands and read local files.
-   - Use `--lite` (13 skills, no deps) only if I ask for it, or if this agent cannot run shell commands or read files.
-   - The tier does not depend on the project that happens to be open.
-   The script also copies LICENSE and NOTICE.md into $SK (upstream skills are MIT and need their notice), rebuilds the index, and prints lines + estimated tokens per skill; paste the last few lines.
-
-4. **Verify.**
-   ```bash
-   python3 "$SK/skill-router/scripts/router.py" --skills "$SK" --audit
-   python3 "$SK/skill-router/scripts/cost.py" --skills "$SK"
-   ```
-   The audit must print "all N skill(s) pass". If it does not, stop and report. Remember the total line.
-
-5. **Wire it into the system prompt.**
-   ```bash
-   python3 "$SK/skill-router/scripts/router.py" --skills "$SK" --prompt
-   ```
-   Write the whole output into this agent's instruction file — the first one that exists, or create it:
-   - ./AGENTS.md
-   - ./CLAUDE.md
-   - $HOME/.claude/CLAUDE.md
-   - $HOME/.codex/AGENTS.md
-   Wrap it in these two lines. If the block already exists, replace it; never append a second copy.
-   ```
-   <!-- frontend-discipline:begin -->
-   ...output...
-   <!-- frontend-discipline:end -->
-   ```
-
-6. **Report** in at most 10 lines:
-   - where the skills were installed
-   - tier (full or lite) and how many skills are active
-   - total token estimate
-   - which instruction file was written
-   - whether the audit passed
-
-Do not:
-- modify any SKILL.md or script inside the repo
-- park or delete skills based on the project currently open
-- delete anything under $SK
-- continue past a failure: stop, name the step, paste the error
-
-On Windows, use Git Bash or WSL; the commands above are POSIX shell.
+The one thing that matters most: after installing, you must actually load and obey the
+skills. On any non-trivial request, check the index first; when a line matches, call
+use_skill before doing anything. Never install them and then ignore them.
 ````
 
 
@@ -293,7 +239,8 @@ frontend-discipline/
 ├── README.md                 English (default)
 ├── README.zh-CN.md           Simplified Chinese
 ├── README.zh-TW.md           Traditional Chinese
-├── bootstrap.md              installer prompt (copy as-is)
+├── bootstrap.md              installer prompt (copy as-is, points at install-prompt.md)
+├── install-prompt.md         the full install procedure the agent fetches
 ├── install.sh                install / --clean / --lite|--full
 ├── upgrade.sh                upgrade in place, keeps tier and .parked/
 ├── bootstrap.zh-CN.md        Simplified Chinese version
@@ -475,6 +422,7 @@ Fetched 2026-12-06. Upstream keeps moving; this pack does not follow automatical
 
 | Date | Change |
 | --- | --- |
+| 2026-12-25 | Install prompt cut to 4 lines: the agent fetches `install-prompt.md` (full procedure) itself; stresses actually loading and obeying the skills |
 | 2026-12-25 | Inject block now prints what each skill does (WHAT) plus when to load it (WHEN); `--prompt --brief` keeps the old trigger-only list |
 | 2026-12-25 | Translated the whole lite tier (13 skills, references, scripts, inject block) to English; Chinese kept only as the detector's pattern lists |
 | 2026-12-25 | Added 5 upstream skills (modern-web-guidance, hallmark, ui-ux-pro-max, frontend-slides, archify); full 53 -> 58 |

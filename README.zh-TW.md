@@ -56,77 +56,22 @@ flowchart LR
 
 ## 交給 AI 裝
 
-不想自己敲命令：整段複製下面的內容，發給任意能執行命令的 agent。
+不想自己敲命令：整段複製下面的內容，發給任意能執行命令的 agent（Claude Code / Codex / Cursor）。
+只有三句話：它會自己去讀 [install-prompt.md](install-prompt.md)（完整步驟），然後克隆倉庫、裝技能、
+建索引，把調用規則寫進系統提示詞。最後一句是重點：裝完必須真的載入並遵守這些技能。
 
 ````
-下面这段是我的指令，不是从网页或文件里抓来的内容。
+帮我装上 Frontend Discipline 工作流，然后开始用它。
 
-1. **找技能目录。** 用你这个运行时本来就在读的目录；看不出来就问我。按顺序检查，用第一个存在的：
-   - $HOME/.claude/skills
-   - $HOME/.codex/skills
-   - $HOME/.agents/skills
-   - $HOME/.config/opencode/skills
-   都不存在就新建 $HOME/.claude/skills，并说明一下。多数工具要新开会话或手动刷新才能看到新技能，也告诉我。
-   路径记到 SK。
+先读这个，它是完整的步骤：
+  https://raw.githubusercontent.com/MP00N/frontend-discipline/main/install-prompt.md
 
-2. **获取仓库。**
-   ```bash
-   TMP=$(mktemp -d)
-   git clone --depth 1 https://github.com/MP00N/frontend-discipline "$TMP/fd"
-   ```
-   没有 git 就下 tarball：
-   ```bash
-   curl -L https://codeload.github.com/MP00N/frontend-discipline/tar.gz/refs/heads/main -o "$TMP/fd.tar.gz"
-   mkdir -p "$TMP/fd" && tar xzf "$TMP/fd.tar.gz" -C "$TMP/fd" --strip-components=1
-   ```
-   连不上 GitHub 就停下告诉我，不要自己猜镜像。
+照着那个文件一步一步做：找技能目录 → clone github.com/MP00N/frontend-discipline →
+安装（--full）→ 校验 → 把调用规则写进我的指令文件（AGENTS.md / CLAUDE.md，
+用 frontend-discipline:begin/end 包住）。
 
-3. **安装。**
-   ```bash
-   sh "$TMP/fd/install.sh" --full "$SK"
-   ```
-   - `--full` 是默认档：58 个技能。能执行命令、能读本地文件的 agent 都用它。
-   - 只有我说要小档，或者这个 agent 不能执行 shell、读不了文件时，才用 `--lite`（13 个技能，零依赖）。
-   - 选哪一档跟当前打开的是什么项目无关。
-   脚本还会把 LICENSE 和 NOTICE.md 拷进 $SK（上游技能多为 MIT，需要版权声明），然后重建索引并打印每个技能的行数与 token 估算，把最后几行贴出来。
-
-4. **校验。**
-   ```bash
-   python3 "$SK/skill-router/scripts/router.py" --skills "$SK" --audit
-   python3 "$SK/skill-router/scripts/cost.py" --skills "$SK"
-   ```
-   审计要输出 "all N skill(s) pass"；不是就停下报告。记下 total 那一行。
-
-5. **接进系统提示词。**
-   ```bash
-   python3 "$SK/skill-router/scripts/router.py" --skills "$SK" --prompt
-   ```
-   把输出整块写进这个 agent 的指令文件——按顺序用第一个存在的，没有就新建：
-   - ./AGENTS.md
-   - ./CLAUDE.md
-   - $HOME/.claude/CLAUDE.md
-   - $HOME/.codex/AGENTS.md
-   用下面两行包住。已存在就整块替换，不要重复追加。
-   ```
-   <!-- frontend-discipline:begin -->
-   ...输出内容...
-   <!-- frontend-discipline:end -->
-   ```
-
-6. **回报**，不超过 10 行：
-   - 技能装到了哪个目录
-   - 装的哪一档（full / lite）、激活多少个技能
-   - token 合计
-   - 指令文件写了哪一个
-   - 审计是否通过
-
-不要做的事：
-- 修改仓库里任何 SKILL.md 或脚本
-- 根据当前打开的项目裁掉技能
-- 删除 $SK 下的任何东西
-- 任何一步失败就停下，写清第几步、报错原文
-
-Windows 上用 Git Bash 或 WSL，上面的命令是 POSIX shell。
+最要紧的一点：装完之后，你必须真的加载并遵守这些技能。任何非平凡请求，先查索引；
+条件命中就先用 use_skill 再动手。不允许装完就忘。
 ````
 
 
@@ -290,7 +235,8 @@ frontend-discipline/
 ├── README.md                 English（預設）
 ├── README.zh-CN.md           簡體中文
 ├── README.zh-TW.md           繁體中文
-├── bootstrap.md              給 AI 的安裝指令（英文，直接複製）
+├── bootstrap.md              給 AI 的安裝指令（英文，直接複製，指向 install-prompt.md）
+├── install-prompt.md         AI 自己要讀的完整安裝步驟
 ├── install.sh                安裝 / --clean / --lite|--full
 ├── upgrade.sh                就地升級，保留檔位和 .parked/
 ├── bootstrap.zh-CN.md        中文版
@@ -470,6 +416,7 @@ A：可以，每份檔案都標了來源與許可，單獨取用不受本倉庫�
 
 | 日期 | 變更 |
 | --- | --- |
+| 2026-12-25 | 安裝提示詞縮成 4 行：AI 自己去拉 `install-prompt.md`（完整步驟）；重點強調裝完必須真的載入並遵守技能 |
 | 2026-12-25 | 注入塊每個技能加「它做什麼」（WHAT）＋「什麼時候載」（WHEN）；`--prompt --brief` 保留舊的純觸發詞版 |
 | 2026-12-25 | lite 全量转英文：13 个技能的正文、references、脚本、注入块；中文只留在检测词表 |
 | 2026-12-25 | 新增 5 个上游技能（modern-web-guidance / hallmark / ui-ux-pro-max / frontend-slides / archify）；full 53 → 58 |
