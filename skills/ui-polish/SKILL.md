@@ -78,5 +78,5 @@ End with two separate lines: **unverified**, **not changed** (art direction, out
 
 - Do not change the palette, the information architecture, or add dependencies.
 - A project with no design system: say so first — **details without a system are random numbers**.
-- Copy belongs to `ai-slop-zh`, hard rules to `ui-a11y-rules`; conflicts in
+- Copy belongs to `human-copy`, hard rules to `ui-a11y-rules`; conflicts in
   `skill-router/references/precedence.md`.

@@ -80,7 +80,7 @@ for d in "$S"/*/; do
   echo "$n" >> "$LIST"
 done
 say "prompt-enhancer coding-standard code-guardian workflow"
-say "ui-polish ui-a11y-rules web-motion motion-quality ai-slop-zh"
+say "ui-polish ui-a11y-rules web-motion motion-quality human-copy"
 say "git-love github-readme skill-router skill-guard"
 
 if [ "$MODE" = full ]; then

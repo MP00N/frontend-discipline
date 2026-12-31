@@ -30,7 +30,7 @@ flowchart LR
     B --> K[check<br/>code-guardian]
     K --> D[deliver<br/>git-love]
     K -. UI .-> U[ui-polish<br/>ui-a11y-rules<br/>web-motion]
-    K -. copy .-> S[ai-slop-zh<br/>slop checker]
+    K -. copy .-> S[human-copy<br/>copy checker]
 ```
 
 ---
@@ -164,13 +164,13 @@ Thirteen skills, 101 files, all authored here — **no upstream files at all**.
 | `ui-a11y-rules` | Accessibility and interaction floors, binary checks | Frontend |
 | `web-motion` | 24 moves + timing grammar + audit script | Frontend |
 | `motion-quality` | Motion contract: tokenised base, gesture-driven maths, gate scanner | Frontend |
-| `ai-slop-zh` | Chinese AI-voice blacklist + checker (patterns stay Chinese — they are the object) | Frontend |
+| `human-copy` | Chinese AI-voice checker + rewrite rules (patterns stay Chinese — they are the object) | Frontend |
 | `git-love` | Commit, branch, conflict, rollback; safe path before destructive commands | Delivery |
 | `github-readme` | Fixed README skeleton, badges, diagrams, multilingual sync; `md_check.py` for render-time lint | Delivery |
 | `skill-router` | Skill index: check the table before any non-trivial request | System |
 | `skill-guard` | Hash manifest and tamper evidence; skill edits leave a record | System |
 
-It ships runnable python scripts (`motion_audit` / `spring_linear` / `slop_audit` / `quickcheck` /
+It ships runnable python scripts (`motion_audit` / `spring_linear` / `copy_audit` / `quickcheck` /
 `spec_lint` / `preflight` / `text_audit` / `router` / `vault` / `tune` / `cost` / `maintain` / `md_check`), all stdlib only.
 
 ---
@@ -256,7 +256,7 @@ frontend-discipline/
 │   ├── ui-a11y-rules/            accessibility and interaction floors
 │   ├── web-motion/               motion: 24 moves + two scripts
 │   ├── motion-quality/           motion contract with machine-checkable gates
-│   ├── ai-slop-zh/               Chinese AI-slop blacklist + checker
+│   ├── human-copy/               Chinese AI-voice checker + rewrite rules
 │   ├── git-love/                 commit, rollback, conflicts
 │   ├── github-readme/            README structure and i18n
 │   ├── skill-router/             skill index and routing
@@ -374,7 +374,7 @@ Real problems hit while building and using this pack — symptom, cause, fix.
 | Upstream-listed `archify` was 29 MB | Includes `modules/code-analysis` (18 MB) and a 9.9 MB `typescript.cjs` | Vendored whole (not trimmed); fetch with `fetch4.py` in 25 s |
 | Fetching 500 small files took minutes and sat on the link | Per-file raw requests cost 4–6 s of TLS each; 12 parallel connections split the same bandwidth and starved the user's own traffic | `fetch4.py`: one tarball stream (~2.5 MB/s), pacing optional (`--rate`), resumable |
 | `vault.py restore ../escape.md` wrote outside the skills root | Manifest path used as-is | Fixed: `commonpath` check rejects escaping paths |
-| `slop_audit.py /nope` said "clean" | Missing path was treated as empty scan | Fixed: missing path exits 2 everywhere |
+| `copy_audit.py /nope` said "clean" | Missing path was treated as empty scan | Fixed: missing path exits 2 everywhere |
 
 ---
 
@@ -384,7 +384,7 @@ Real problems hit while building and using this pack — symptom, cause, fix.
 
 English. Every authored skill — SKILL.md, references, examples, scripts and the inject block —
 was translated on 2026-12-25. Chinese remains in exactly one place on purpose: the pattern lists
-in `ai-slop-zh` and the empty-word table in `coding-standard` are the object being detected, not
+in `human-copy` and the empty-word table in `coding-standard` are the object being detected, not
 prose. Translating those would delete the detector.
 
 **What does the inject block list per skill?**
@@ -429,6 +429,7 @@ Fetched 2026-12-06. Upstream keeps moving; this pack does not follow automatical
 
 | Date | Change |
 | --- | --- |
+| 2026-12-27 | Renamed `ai-slop-zh` -> `human-copy` (and `slop_audit.py` -> `copy_audit.py`): `-zh` read as a pinyin suffix, `slop` reads as an insult |
 | 2026-12-25 | Install prompt cut to 4 lines: the agent fetches `install-prompt.md` (full procedure) itself; stresses actually loading and obeying the skills |
 | 2026-12-25 | Inject block now prints what each skill does (WHAT) plus when to load it (WHEN); `--prompt --brief` keeps the old trigger-only list |
 | 2026-12-25 | Translated the whole lite tier (13 skills, references, scripts, inject block) to English; Chinese kept only as the detector's pattern lists |

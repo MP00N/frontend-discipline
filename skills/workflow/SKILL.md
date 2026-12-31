@@ -61,7 +61,7 @@ Four minimal-change rules (after Karpathy):
 - UI: **all of them** — `ui-polish` (craft) + `ui-a11y-rules` (hard rules) + `code-guardian`;
   with motion add `motion-quality` (gate) and `web-motion` (how to write). Read the `ui-polish`
   and `web-motion` values *before* writing, not after.
-- Copy: `ai-slop-zh` (when there is copy).
+- Copy: `human-copy` (when there is copy).
 - Markdown: `github-readme`'s `md_check.py` (render-time pitfalls: Mermaid labels, nested
   fences, dead anchors, table columns).
 - Skill files themselves changed: run `skill-guard` first.

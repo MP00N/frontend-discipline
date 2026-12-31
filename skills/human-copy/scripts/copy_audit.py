@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Chinese AI-voice scanner.
 
-    python3 slop_audit.py <file-or-dir> [...] [--warn]
+    python3 copy_audit.py <file-or-dir> [...] [--warn]
 
 Four categories: echo-as-answer / comparison-as-magnitude / posture-for-content / novelistic cliche.
 Exit 1 on hits; `--warn` always exits 0.
@@ -71,7 +71,7 @@ def main(argv):
     warn_only = "--warn" in argv
     if not args:
         print(__doc__.strip().splitlines()[0])
-        print("usage: slop_audit.py <file-or-dir> [...] [--warn]")
+        print("usage: copy_audit.py <file-or-dir> [...] [--warn]")
         return 2
 
     missing = [a for a in args if not os.path.exists(a)]

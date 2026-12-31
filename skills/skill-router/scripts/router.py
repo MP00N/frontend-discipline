@@ -53,7 +53,7 @@ WHEN = {
     "diagram-design": "Architecture / flow / sequence / ER / Gantt / Sankey — 54 diagram types",
     "github-readme": "Writing or rewriting a GitHub README, adding badges / diagrams / languages, or auditing an existing README",
     "workflow": "Any task that changes code / docs / ships a product — run this table first, then load the stage's skill",
-    "ai-slop-zh": "Text that reads like AI wrote it — full of echo-replies and clichés; or writing human-sounding copy",
+    "human-copy": "Text that reads like AI wrote it — full of echo-replies and clichés; or writing human-sounding copy",
     "motion-quality": "Writing or editing front-end motion, motion acceptance, drag / snap feel, CSS-JS quality review, static asset delivery",
     "animate": "Build an animation from scratch: whether to animate, which curve and duration, how it is interrupted",
     "animate-expo": "Animations in React Native / Expo (same decision order, Expo edition)",
@@ -114,7 +114,7 @@ WHAT = {
     "ui-a11y-rules": "yes/no accessibility checklist: ARIA, focus, forms, keyboard, contrast, target size, reduced motion",
     "web-motion": "24 motion moves + timing grammar (curves, springs, stagger, holds) + an acceptance method",
     "motion-quality": "motion contract with machine-checkable gates: tokenised base, gesture maths, scanner, gate",
-    "ai-slop-zh": "Chinese AI-voice blacklist and rewrite rules (echo replies, fake restraint, cliché metaphors) + scanner",
+    "human-copy": "Chinese AI-voice blacklist and rewrite rules (echo replies, fake restraint, cliché metaphors) + scanner",
     "git-love": "git discipline: branch/status check, commit message format, conflict, rollback, safer alternatives",
     "github-readme": "fixed README skeleton: badges, language switcher, diagrams, verification, limitations, sync — plus md_check.py",
 }

@@ -33,11 +33,11 @@ match. So: one index that is always read first, plus one hard rule — load only
 <!-- BEGIN INDEX -->
 | Skill | Load when |
 | --- | --- |
-| `ai-slop-zh` | Text that reads like AI wrote it — full of echo-replies and clichés; or writing human-sounding copy |
 | `code-guardian` | After writing or editing code, building a page or UI — needs a self-check |
 | `coding-standard` | Before writing code: vague requirement, empty words, touching 2+ files; the start of any multi-file task |
 | `git-love` | Committing, writing a commit message, branching, resolving conflicts, rolling back |
 | `github-readme` | Writing or rewriting a GitHub README, adding badges / diagrams / languages, or auditing an existing README |
+| `human-copy` | Text that reads like AI wrote it — full of echo-replies and clichés; or writing human-sounding copy |
 | `motion-quality` | Writing or editing front-end motion, motion acceptance, drag / snap feel, CSS-JS quality review, static asset delivery |
 | `prompt-enhancer` | The user's message is too short / vague / has typos / reads wrong / is bloated |
 | `skill-guard` | Someone is about to edit / delete / audit a skill |
@@ -47,7 +47,7 @@ match. So: one index that is always read first, plus one hard rule — load only
 | `web-motion` | **New or redesigned UI** (no motion = half done); entrance / transition / scroll-linked / drag inertia, or a page that moves like a slideshow |
 | `workflow` | Any task that changes code / docs / ships a product — run this table first, then load the stage's skill |
 
-_13 skill(s) · fingerprint 49d3bcd8b3788add_
+_13 skill(s) · fingerprint f62cc95805dc0694_
 <!-- END INDEX -->
 
 ## Commands
@@ -69,7 +69,7 @@ skill by function, not only by a trigger phrase.
 ## Conflict rulings
 
 When two skills both apply and disagree, `references/precedence.md` decides — do not improvise
-a ruling on the spot. The two most common pairs: copy (`ai-slop-zh` owns words, `ui-polish`
+a ruling on the spot. The two most common pairs: copy (`human-copy` owns words, `ui-polish`
 owns visuals) and report format (`coding-standard` owns structure, `code-guardian` owns findings).
 
 ## Invariants

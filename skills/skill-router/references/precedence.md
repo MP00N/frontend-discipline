@@ -5,7 +5,7 @@ Improvising costs the model more on back-and-forth than reading either skill.
 
 | Situation | Who decides | How the other is used |
 | --- | --- | --- |
-| copy wording vs visual layout | `ai-slop-zh` owns the words | `ui-polish` owns visuals only, never rewrites copy |
+| copy wording vs visual layout | `human-copy` owns the words | `ui-polish` owns visuals only, never rewrites copy |
 | report structure vs findings | `coding-standard` sets structure (done / not done / unverified / assumed) | `code-guardian` fills "findings" only, never invents a second format |
 | how motion is written vs whether it passes | `web-motion` owns how | `motion-quality` owns the gate; write first, verify after — never use the gate as the way to write |
 | a11y checklist vs code dimension | `ui-a11y-rules` owns the verdict | `code-guardian`'s a11y dimension is supplementary; the checklist wins |
@@ -18,7 +18,7 @@ Improvising costs the model more on back-and-forth than reading either skill.
 1. **The more specific one wins.** A number beats an adjective.
 2. **The later one wins.** On the same issue, a skill loaded later only supplements — never
    overturns, unless it explicitly says "overrides".
-3. **The narrower one wins.** A skill that owns one thing (`ai-slop-zh` owns Chinese voice)
+3. **The narrower one wins.** A skill that owns one thing (`human-copy` owns Chinese voice)
    beats a general one.
 
 ## Do not

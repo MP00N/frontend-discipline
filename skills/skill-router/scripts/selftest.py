@@ -44,7 +44,7 @@ TEXT_AUDIT = script("prompt-enhancer", "text_audit.py")
 SPEC_LINT = script("coding-standard", "spec_lint.py")
 MOTION_AUDIT = script("web-motion", "motion_audit.py")
 SPRING = script("web-motion", "spring_linear.py")
-SLOP = script("ai-slop-zh", "slop_audit.py")
+SLOP = script("human-copy", "copy_audit.py")
 MD_CHECK = script("github-readme", "md_check.py")
 COST = script("skill-router", "cost.py")
 

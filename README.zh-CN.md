@@ -30,7 +30,7 @@ flowchart LR
     B --> K[检查<br/>code-guardian]
     K --> D[交付<br/>git-love]
     K -. 界面 .-> U[ui-polish<br/>ui-a11y-rules<br/>web-motion]
-    K -. 文案 .-> S[ai-slop-zh]
+    K -. 文案 .-> S[human-copy]
 ```
 
 ---
@@ -160,13 +160,13 @@ no structural motion problems found.
 | `ui-a11y-rules` | 无障碍与交互硬规则，二值判断 | 前端 |
 | `web-motion` | 24 个动作 + 时序语法 + 审计脚本 | 前端 |
 | `motion-quality` | 动效契约：令牌化视觉基线、手势驱动、门禁扫描 | 前端 |
-| `ai-slop-zh` | 中文 AI 腔黑名单 + 扫描脚本 | 前端 |
+| `human-copy` | 中文 AI 腔黑名单 + 扫描脚本 | 前端 |
 | `git-love` | 提交、分支、冲突、回滚，破坏性命令先给退路 | 交付 |
 | `github-readme` | README 固定骨架、徽章、图表、多语言同步；`md_check.py` 查渲染期坑 | 交付 |
 | `skill-router` | 技能索引：任何非平凡请求先查表 | 系统 |
 | `skill-guard` | 哈希清单与防篡改，改技能要留证 | 系统 |
 
-它包含可跑的 python 脚本（`motion_audit` / `spring_linear` / `slop_audit` / `quickcheck` /
+它包含可跑的 python 脚本（`motion_audit` / `spring_linear` / `copy_audit` / `quickcheck` /
 `spec_lint` / `preflight` / `text_audit` / `router` / `vault` / `tune` / `cost` / `maintain` / `md_check`），全部只用标准库。
 
 ---
@@ -252,7 +252,7 @@ frontend-discipline/
 │   ├── ui-a11y-rules/            无障碍与交互硬规则
 │   ├── web-motion/               动效：24 个动作 + 两个脚本
 │   ├── motion-quality/           动效契约与机器可查的门禁
-│   ├── ai-slop-zh/               中文 AI 腔黑名单 + 扫描
+│   ├── human-copy/               中文 AI 腔黑名单 + 扫描
 │   ├── git-love/                 提交、回滚、冲突
 │   ├── github-readme/            README 格式与多语言
 │   ├── skill-router/             技能索引与路由
@@ -370,7 +370,7 @@ flowchart TD
 | `archify` 有 29 MB | 含 `modules/code-analysis`（18 MB）和 9.9 MB 的 `typescript.cjs` | 整装（不裁）；用 `fetch4.py` 25 秒下完 |
 | 下载 500 个小文件要几分钟、还挤占网络 | 逐文件 raw 请求每个 4~6 秒 TLS；12 并发分同一带宽还抢你的流量 | `fetch4.py`：单流 tarball（~2.5 MB/s），可选限速 `--rate`，可续传 |
 | `vault.py restore ../escape.md` 写到技能根外 | 清单里的路径直接用 | 已修：`commonpath` 拒绝越界路径 |
-| `slop_audit.py /nope` 说「干净」 | 路径不存在当成空扫描 | 已修：路径不存在一律退出码 2 |
+| `copy_audit.py /nope` 说「干净」 | 路径不存在当成空扫描 | 已修：路径不存在一律退出码 2 |
 
 ---
 
@@ -379,7 +379,7 @@ flowchart TD
 **Q：精简版是中文还是英文？**
 
 A：英文。2026-12-25 起，全部自建技能——SKILL.md、references、examples、脚本、注入块——都转成了英文。
-中文只留在一处，是故意的：`ai-slop-zh` 的病灶词表和 `coding-standard` 的空词表是**被检测的对象**，
+中文只留在一处，是故意的：`human-copy` 的病灶词表和 `coding-standard` 的空词表是**被检测的对象**，
 不是说明文字；翻了它就叫把检测器删了。
 
 **Q：注入块里每个技能写什么？**
@@ -423,6 +423,7 @@ A：可以，每份文件都标了来源与许可，单独取用不受本仓库�
 
 | 日期 | 变更 |
 | --- | --- |
+| 2026-12-27 | 改名 `ai-slop-zh` → `human-copy`（脚本 `slop_audit.py` → `copy_audit.py`）：`-zh` 像拼音后缀、`slop` 像贬义词 |
 | 2026-12-25 | 安装提示词缩成 4 行：AI 自己去拉 `install-prompt.md`（完整步骤）；重点强调装完必须真的加载并遵守技能 |
 | 2026-12-25 | 注入块每个技能加「它做什么」（WHAT）＋「什么时候载」（WHEN）；`--prompt --brief` 保留旧的纯触发词版 |
 | 2026-12-25 | lite 全量转英文：13 个技能的正文、references、脚本、注入块；中文只留在检测词表 |

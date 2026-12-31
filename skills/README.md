@@ -6,7 +6,7 @@ For environments that can only read `SKILL.md` — no browser, no npx. English t
 the python scripts use the standard library only.
 
 **Language:** all 13 skills are English (SKILL.md, references, examples, scripts, inject block).
-The only Chinese left is the detector's own vocabulary — `ai-slop-zh`'s pattern list and
+The only Chinese left is the detector's own vocabulary — `human-copy`'s pattern list and
 `coding-standard`'s empty-word table — because translating those would delete the check.
 
 ## Install
@@ -24,7 +24,7 @@ They cover one delivery end to end; this is not a "front-end only" pack:
 ```
 unclear requirement  →  prompt-enhancer / coding-standard
 write code           →  code-guardian (self-check) / workflow (five-stage pipeline)
-build UI             →  ui-polish / ui-a11y-rules / web-motion / motion-quality / ai-slop-zh
+build UI             →  ui-polish / ui-a11y-rules / web-motion / motion-quality / human-copy
 deliver              →  git-love / github-readme
 the skills themselves →  skill-router / skill-guard
 ```
@@ -39,7 +39,7 @@ the skills themselves →  skill-router / skill-guard
 | `ui-a11y-rules` | accessibility and interaction hard rules, yes/no, output `file:line / rule / fix` | front end |
 | `web-motion` | 24 moves + timing grammar + two scripts | front end |
 | `motion-quality` | motion contract: tokenised base, gesture-driven maths, gate scanner | front end |
-| `ai-slop-zh` | Chinese AI-voice patterns + blacklist + scanner | front end |
+| `human-copy` | Chinese AI-voice patterns + blacklist + scanner | front end |
 | `git-love` | commit, branch, conflict, rollback; state the escape hatch before any destructive command | delivery |
 | `github-readme` | fixed README skeleton, badges, diagrams, multilingual sync | delivery |
 | `skill-router` | skill index: read the table before any non-trivial request | system |
@@ -55,7 +55,7 @@ makes no sense.
 | --- | --- | --- |
 | `web-motion/motion_audit.py` | static motion audit, 10 classes of structural problem | python3 |
 | `web-motion/spring_linear.py` | spring parameters → CSS `linear()` | python3 |
-| `ai-slop-zh/slop_audit.py` | Chinese AI-voice scan | python3 |
+| `human-copy/copy_audit.py` | Chinese AI-voice scan | python3 |
 | `code-guardian/quickcheck.py` | static code check | python3 |
 | `coding-standard/spec_lint.py` | empty words in a spec (data / system / module…) | python3 |
 | `coding-standard/preflight.py` | pre-build scope check | python3 |
@@ -68,7 +68,7 @@ All standard library only; no network.
 ```bash
 # the three you will use most
 python3 "$SK"/web-motion/scripts/motion_audit.py src/
-python3 "$SK"/ai-slop-zh/scripts/slop_audit.py README.md docs/
+python3 "$SK"/human-copy/scripts/copy_audit.py README.md docs/
 python3 "$SK"/code-guardian/scripts/quickcheck.py .
 ```
 
@@ -79,7 +79,7 @@ python3 "$SK"/code-guardian/scripts/quickcheck.py .
 | all 13 skills load through `use_skill` | verified |
 | `motion_audit` on one good and one bad sample | verified (0 ERROR / 4 ERROR) |
 | `spring_linear` default ζ=0.727, 3.6% overshoot | verified |
-| `slop_audit` 13 hits on the sample, 0 false positives on clean text | verified |
+| `copy_audit` 13 hits on the sample, 0 false positives on clean text | verified |
 | `skill-router --audit` on all 13 | verified |
 | real-device dropped frames, Safari differences | unverified (no browser here) |
 
@@ -88,4 +88,4 @@ python3 "$SK"/code-guardian/scripts/quickcheck.py .
 - Less detail than upstream. For recipes (124 shot cards, 54 diagram types, 17 better-*),
   use `sh install.sh --full` to add the 45 upstream skills.
 - No skill here makes art-direction decisions — that is `frontend-design`.
-- `ai-slop-zh` covers prose, copy and chat; fiction is out of scope.
+- `human-copy` covers prose, copy and chat; fiction is out of scope.

@@ -1,12 +1,12 @@
 ---
-name: ai-slop-zh
+name: human-copy
 description: >-
   Chinese "AI voice" blacklist and rewrite rules: echoing as an answer, comparison as
   magnitude, posture instead of content, novelistic clichés.
   Load when: copy reads AI-generated, full of "I've noted that / steadier than before /
   my heart skipped a beat", or when writing copy that must sound human.
   Trigger: Chinese copy that reads AI-generated; echo-replies, fake restraint, cliché metaphor.
-compatibility: Plain text + python3 script (slop_audit.py), no third-party deps.
+compatibility: Plain text + python3 script (copy_audit.py), no third-party deps.
 ---
 
 # Chinese AI Voice
@@ -37,7 +37,7 @@ Full word list and per-pattern criteria: `references/patterns.md` (read only whe
 ## Use the script, do not memorise the list
 
 ```console
-$ python3 scripts/slop_audit.py README.md docs/
+$ python3 scripts/copy_audit.py README.md docs/
 [echo] README.md:12  I've noted that
 [compare] README.md:18  steadier than before
 ```
@@ -56,5 +56,5 @@ whole word list into context.**
 ## Language note
 
 This skill exists because Chinese AI-writing habits are specific to Chinese — the patterns and
-the regex list in `patterns.md` / `slop_audit.py` stay in Chinese on purpose. The rules, and
+the regex list in `patterns.md` / `copy_audit.py` stay in Chinese on purpose. The rules, and
 everything an English-speaking model needs to apply them, are here.
