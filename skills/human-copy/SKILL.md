@@ -27,6 +27,26 @@ listening". More characters, no more information.
 
 Full word list and per-pattern criteria: `references/patterns.md` (read only when named).
 
+## English prose: what the research found
+
+Five arXiv papers (survey 2510.05136; "delve" 2412.11385; human-LLM coevolution 2502.09606;
+34-language shifts 2605.25358; essay comparison 2304.14276; stylometry 2507.00838; AI
+humanizers 2612.43079) point at the same handful of signals. Detail and citations:
+[references/research.md](references/research.md).
+
+| Signal | Do instead |
+| --- | --- |
+| AI lexicon — delve, intricate, underscore, pivotal, meticulous, showcase, realm, seamless, robust, leverage | cut, or say the plain word |
+| Inflated plain words — significant, comprehensive, crucial, key, vital | say the number |
+| "what matters is…", "it is important to note…" | state the thing; no announcement |
+| No hedging anywhere | hedge sometimes: probably, seems, unless, that said |
+| Nominalizations — "a decision was made" | "we decided" |
+| Uniform sentence length, same three-item list shape | break the rhythm |
+| Small vocabulary, the same verb twice in a paragraph | vary the words |
+
+They are signals to reduce, not a mask: the papers also show "humanizers" fail because the
+difference is whether the writer had something specific to say.
+
 ## Three rules
 
 1. **Magnitude gets a number.** Bad: this time it was much faster. Good: 1.2s this time,

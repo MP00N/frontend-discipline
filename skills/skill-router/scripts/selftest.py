@@ -151,6 +151,8 @@ def build_fixtures(root):
 
     write(os.path.join(root, "slop.txt"), "这句话，我记住了。\n这个方案比上次快不少。\n")
     write(os.path.join(root, "clean_prose.txt"), "构建耗时 3.4 秒，比上次少 2.2 秒。\n")
+    write(os.path.join(root, "lexicon.txt"),
+          "We delve into the intricate tapestry of this pivotal, seamless realm.\n")
 
     os.makedirs(os.path.join(root, "empty_dir"), exist_ok=True)
     with open(os.path.join(root, "blob.bin"), "wb") as fh:
@@ -218,6 +220,10 @@ def build_cases(tmp):
     # ---- slop ---------------------------------------------------------
     add("slop", "Chinese AI voice hit", [SLOP, fx + "/slop.txt"], 1, "echo")
     add("slop", "exact numbers are not AI voice", [SLOP, fx + "/clean_prose.txt"], 0, "no cliché patterns")
+    add("slop", "English AI lexicon is off by default",
+        [SLOP, fx + "/lexicon.txt"], 0, "0 hit")
+    add("slop", "--lexicon flags the English AI lexicon",
+        [SLOP, "--lexicon", fx + "/lexicon.txt"], 1, "[lexicon]")
 
     # ---- md_check ----------------------------------------------------
     add("md_check", "clean markdown passes", [MD_CHECK, fx + "/clean.md"], 0, "0 finding")

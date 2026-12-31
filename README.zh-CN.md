@@ -466,6 +466,7 @@ A：可以，每份文件都标了来源与许可，单独取用不受本仓库�
 
 | 日期 | 变更 |
 | --- | --- |
+| 2026-12-31 | `human-copy` 新增 `references/research.md`——8 篇 arXiv 论文讲什么读着像 AI（词表、hedge、名词化、节奏），并加 `copy_audit.py --lexicon` |
 | 2026-12-31 | 注入块新增 `[LANGUAGE]`：规则里明写 ELI5，先看对方是不是专业人士（是就按专业讲），不许对用户说「ELI5 / 像给小孩讲」 |
 | 2026-12-31 | 新增 `select.py`（按项目挑技能、停用其余、写报告）与 `--prompt --router-table`（一行一个技能，约 4.5 KB） |
 | 2026-12-27 | 改名 `ai-slop-zh` → `human-copy`（脚本 `slop_audit.py` → `copy_audit.py`）：`-zh` 像拼音后缀、`slop` 像贬义词 |

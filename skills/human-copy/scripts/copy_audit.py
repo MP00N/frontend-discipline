@@ -45,6 +45,15 @@ RULES = [
 
 COMPILED = [(cat, re.compile(pat), fix) for cat, pat, fix in RULES]
 
+# English AI lexicon (arXiv 2412.11385, 2605.25358). Off by default: these words are
+# ordinary English and fire on legitimate prose too. Enable with --lexicon.
+LEXICON = [
+    ("lexicon", r"\b(delve|delves|delving|intricate|underscore|underscores|pivotal|meticulous|"
+                r"showcase|showcases|tapestry|realm|seamless|robust|leverage|leverages|"
+                r"comprehensive|crucial|vital|paramount)\b",
+     "AI lexicon word: use the plain word, or cut it"),
+]
+
 
 def read(path):
     try:
@@ -69,6 +78,7 @@ def iter_files(targets):
 def main(argv):
     args = [a for a in argv[1:] if not a.startswith("--")]
     warn_only = "--warn" in argv
+    use_lexicon = "--lexicon" in argv
     if not args:
         print(__doc__.strip().splitlines()[0])
         print("usage: copy_audit.py <file-or-dir> [...] [--warn]")
@@ -86,8 +96,9 @@ def main(argv):
         text = read(path)
         if text is None:
             continue
+        rules = COMPILED + ([(c, re.compile(p), f) for c, p, f in LEXICON] if use_lexicon else [])
         for lineno, line in enumerate(text.splitlines(), 1):
-            for cat, rx, fix in COMPILED:
+            for cat, rx, fix in rules:
                 m = rx.search(line)
                 if m:
                     hits.append((cat, path, lineno, m.group(0), fix))
