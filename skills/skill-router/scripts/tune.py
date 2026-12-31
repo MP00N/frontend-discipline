@@ -81,8 +81,12 @@ def restore(root, names):
 
 
 def refresh(root):
-    if not os.path.isfile(os.path.join(root, "skill-router", "SKILL.md")):
+    md = os.path.join(root, "skill-router", "SKILL.md")
+    if not os.path.isfile(md):
         return True  # bare skills root without the router: nothing to rebuild
+    with open(md, encoding="utf-8", errors="ignore") as fh:
+        if "<!-- BEGIN INDEX -->" not in fh.read():
+            return True  # router file without an index block: nothing to rebuild
     rc = subprocess.call(
         [sys.executable, ROUTER, "--skills", root, "--refresh"],
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,

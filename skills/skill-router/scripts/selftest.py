@@ -47,6 +47,7 @@ SPRING = script("web-motion", "spring_linear.py")
 SLOP = script("human-copy", "copy_audit.py")
 MD_CHECK = script("github-readme", "md_check.py")
 COST = script("skill-router", "cost.py")
+SELECT = script("skill-router", "select.py")
 
 
 # ---------------------------------------------------------------- delegated coverage
@@ -429,6 +430,26 @@ def build_cases(tmp):
         [TUNE, "--skills", tw, "--restore", "beta"], 0, "restored: beta")
     add("tune", "parking an unknown name changes nothing",
         [TUNE, "--skills", tw, "--park", "nope"], 1, "skipped: nope")
+
+    # ---- select ------------------------------------------------------
+    sw = os.path.join(tmp, "select-root"); os.makedirs(sw, exist_ok=True)
+    for name in ("skill-router", "workflow", "ui-polish", "unrelated-a", "unrelated-b"):
+        os.makedirs(os.path.join(sw, name), exist_ok=True)
+        with open(os.path.join(sw, name, "SKILL.md"), "w", encoding="utf-8") as fh:
+            fh.write("---\nname: %s\ndescription: %s\n---\n\nbody\n" % (name, name))
+    pw = os.path.join(tmp, "select-proj"); os.makedirs(pw, exist_ok=True)
+    with open(os.path.join(pw, "index.html"), "w", encoding="utf-8") as fh:
+        fh.write("<div></div>\n")
+    add("select", "dry-run reports a plan and changes nothing",
+        [SELECT, "--skills", sw, "--project", pw, "--auto", "--dry-run"], 0, "keep  :")
+    add("select", "after dry-run all five are still active",
+        [TUNE, "--skills", sw, "--list"], 0, "active (5)")
+    add("select", "auto parks what the project does not use",
+        [SELECT, "--skills", sw, "--project", pw, "--auto"], 0, "park")
+    add("select", "unrelated skills are parked",
+        [TUNE, "--skills", sw, "--list"], 0, "parked (2): unrelated-a, unrelated-b")
+    add("select", "report file is written",
+        [SELECT, "--skills", sw, "--project", pw, "--auto", "--report", os.path.join(tmp, "r.md")], 0, "report:")
 
     # ---- text_audit -------------------------------------------------
     add("text_audit", "clean text passes",

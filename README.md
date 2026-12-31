@@ -43,6 +43,7 @@ flowchart LR
 - [What is in lite](#what-is-in-lite)
 - [What is in full](#what-is-in-full)
 - [Which skill for which task](#which-skill-for-which-task)
+- [Pick only the skills this project needs](#pick-only-the-skills-this-project-needs)
 - [Repository layout](#repository-layout)
 - [How it works](#how-it-works)
 - [Environment compatibility](#environment-compatibility)
@@ -171,7 +172,7 @@ Thirteen skills, 101 files, all authored here — **no upstream files at all**.
 | `skill-guard` | Hash manifest and tamper evidence; skill edits leave a record | System |
 
 It ships runnable python scripts (`motion_audit` / `spring_linear` / `copy_audit` / `quickcheck` /
-`spec_lint` / `preflight` / `text_audit` / `router` / `vault` / `tune` / `cost` / `maintain` / `md_check`), all stdlib only.
+`spec_lint` / `preflight` / `text_audit` / `router` / `vault` / `tune` / `select` / `cost` / `maintain` / `md_check`), all stdlib only.
 
 ---
 
@@ -229,6 +230,38 @@ Three worth calling out:
 | Check a modern web API before writing it | `modern-web-guidance` | full |
 | HTML presentation / PPT to web | `frontend-slides` | full |
 | Architecture / sequence / ERD / timeline diagrams | `archify` | full |
+
+---
+
+## Pick only the skills this project needs
+
+A full install is 58 skills. Many hosts list only ~20 in their skill affordance (to save
+context), so the rest are invisible. Pick the roster for the project instead:
+
+```bash
+# detect from the project, keep what it uses, park the rest, write a report
+python3 "$SK/skill-router/scripts/select.py" --skills "$SK" --project . \
+        --auto --report skill-selection.md
+
+# explicit list
+python3 "$SK/skill-router/scripts/select.py" --skills "$SK" --pick ui-polish,web-motion
+
+# look before you leap
+python3 "$SK/skill-router/scripts/select.py" --skills "$SK" --project . --auto --dry-run
+```
+
+Parked skills go to `.parked/` (reversible: `tune.py --restore-all`). The report says what
+was kept, what was parked, why (detected file types), and the token total.
+
+The routing layer is always kept: `skill-router`, `workflow`, `skill-guard`,
+`prompt-enhancer`, `coding-standard`, `code-guardian`, `git-love`.
+
+**Shortest possible router table for the model.** `--prompt --router-table` emits only the
+mandatory block plus a one-line-per-skill table (`name | when`), ~4.5 KB instead of 17 KB:
+
+```bash
+python3 "$SK/skill-router/scripts/router.py" --skills "$SK" --prompt --router-table
+```
 
 ---
 
@@ -429,6 +462,7 @@ Fetched 2026-12-06. Upstream keeps moving; this pack does not follow automatical
 
 | Date | Change |
 | --- | --- |
+| 2026-12-31 | Added `select.py` (pick skills for a project, park the rest, write a report) and `--prompt --router-table` (one line per skill, ~4.5 KB) |
 | 2026-12-27 | Renamed `ai-slop-zh` -> `human-copy` (and `slop_audit.py` -> `copy_audit.py`): `-zh` read as a pinyin suffix, `slop` reads as an insult |
 | 2026-12-25 | Install prompt cut to 4 lines: the agent fetches `install-prompt.md` (full procedure) itself; stresses actually loading and obeying the skills |
 | 2026-12-25 | Inject block now prints what each skill does (WHAT) plus when to load it (WHEN); `--prompt --brief` keeps the old trigger-only list |

@@ -43,6 +43,7 @@ flowchart LR
 - [精简版里有什么](#精简版里有什么)
 - [完全版里有什么](#完全版里有什么)
 - [哪个任务用哪个技能](#哪个任务用哪个技能)
+- [只装这个项目用得上的技能](#只装这个项目用得上的技能)
 - [目录结构](#目录结构)
 - [工作原理](#工作原理)
 - [环境兼容性](#环境兼容性)
@@ -167,7 +168,7 @@ no structural motion problems found.
 | `skill-guard` | 哈希清单与防篡改，改技能要留证 | 系统 |
 
 它包含可跑的 python 脚本（`motion_audit` / `spring_linear` / `copy_audit` / `quickcheck` /
-`spec_lint` / `preflight` / `text_audit` / `router` / `vault` / `tune` / `cost` / `maintain` / `md_check`），全部只用标准库。
+`spec_lint` / `preflight` / `text_audit` / `router` / `vault` / `tune` / `select` / `cost` / `maintain` / `md_check`），全部只用标准库。
 
 ---
 
@@ -225,6 +226,38 @@ no structural motion problems found.
 | 写之前查现代 Web API 与坑 | `modern-web-guidance` | full |
 | HTML 演示文稿 / PPT 转网页 | `frontend-slides` | full |
 | 架构 / 时序 / ERD / 时间线图 | `archify` | full |
+
+---
+
+## 只装这个项目用得上的技能
+
+full 有 58 个技能。不少宿主在技能列表里只显示 ~20 个（为了省 context），剩下的等于看不见。
+按项目挑一份名单：
+
+```bash
+# 按项目自动检测，保留用得上的，其余挪进 .parked/，并写一份报告
+python3 "$SK/skill-router/scripts/select.py" --skills "$SK" --project . \
+        --auto --report skill-selection.md
+
+# 显式指定
+python3 "$SK/skill-router/scripts/select.py" --skills "$SK" --pick ui-polish,web-motion
+
+# 先看后动
+python3 "$SK/skill-router/scripts/select.py" --skills "$SK" --project . --auto --dry-run
+```
+
+停掉的进 `.parked/`（可恢复：`tune.py --restore-all`）。报告写明留了哪些、停了哪些、为什么
+（检测到的文件类型）、token 合计。
+
+路由层永远保留：`skill-router`、`workflow`、`skill-guard`、`prompt-enhancer`、
+`coding-standard`、`code-guardian`、`git-love`。
+
+**给模型的最短分流表。** `--prompt --router-table` 只输出强制块 + 一行一个技能的表
+（`名字 | 何时加载`），约 4.5 KB，比 17 KB 的完整版短得多：
+
+```bash
+python3 "$SK/skill-router/scripts/router.py" --skills "$SK" --prompt --router-table
+```
 
 ---
 
@@ -423,6 +456,7 @@ A：可以，每份文件都标了来源与许可，单独取用不受本仓库�
 
 | 日期 | 变更 |
 | --- | --- |
+| 2026-12-31 | 新增 `select.py`（按项目挑技能、停用其余、写报告）与 `--prompt --router-table`（一行一个技能，约 4.5 KB） |
 | 2026-12-27 | 改名 `ai-slop-zh` → `human-copy`（脚本 `slop_audit.py` → `copy_audit.py`）：`-zh` 像拼音后缀、`slop` 像贬义词 |
 | 2026-12-25 | 安装提示词缩成 4 行：AI 自己去拉 `install-prompt.md`（完整步骤）；重点强调装完必须真的加载并遵守技能 |
 | 2026-12-25 | 注入块每个技能加「它做什么」（WHAT）＋「什么时候载」（WHEN）；`--prompt --brief` 保留旧的纯触发词版 |

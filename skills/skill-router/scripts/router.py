@@ -382,6 +382,7 @@ def cmd_refresh(args, skills):
 def cmd_prompt(args, skills):
     """Emit a paste-ready instruction block, generated from what is actually installed."""
     brief = getattr(args, "brief", False)
+    router_table = getattr(args, "router_table", False)
     names = [s["name"] for s in skills]
     ordered = [n for n in PROMPT_ORDER if n in names]
     ordered += sorted(n for n in names if n not in PROMPT_ORDER)
@@ -410,6 +411,17 @@ def cmd_prompt(args, skills):
           "the delivery does not count.")
     width = max(len(n) for n in ordered) + 2
     by_name = {s["name"]: s for s in skills}
+    if router_table:
+        # 最短分流表：一行一个技能，触发词截到 ~60 字符。这个才是模型每次都要读的东西。
+        print()
+        print("[ROUTER TABLE] one line per skill: name -- when to load. First match wins.")
+        for n in ordered:
+            when = PROMPT_WHEN.get(n) or WHEN.get(n) or trigger_for(by_name[n]) or ""
+            when = " ".join(when.split())
+            if len(when) > 60:
+                when = when[:57].rstrip() + "..."
+            print("%s | %s" % (n, when))
+        return 0
     for n in ordered:
         when = PROMPT_WHEN.get(n) or WHEN.get(n)
         if not when:
@@ -699,6 +711,9 @@ def main():
                     help="print a paste-ready injection block")
     ap.add_argument("--brief", action="store_true",
                     help="with --prompt: one line per skill (trigger only), skip the what-it-does line")
+    ap.add_argument("--router-table", action="store_true",
+                    help="with --prompt: emit only the short router table (name + trigger), "
+                         "no per-skill what/when blocks")
     ap.add_argument("--audit", action="store_true",
                     help="format conformance check across all skills")
     args = ap.parse_args()
