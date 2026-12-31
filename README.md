@@ -386,15 +386,6 @@ Vendored skills carry a `.vendored` marker (JSON: source, path, license, fetch d
 
 ---
 
-**What is the `[LANGUAGE]` block in the inject block?**
-
-A talking style, not a skill: short sentences, plain words, conclusion first, one analogy,
-then the detail. **The model reads the other person first** — a message with precise technical
-vocabulary or a request for depth is answered at expert level with no simplification; a
-vague or casual question gets the plain version. On "explain deeper" it switches at once.
-
-It never announces itself: no "in simple terms", no "ELI5", no "for a 5-year-old" — the
-effect is in the wording, not in a preamble.
 
 ## Troubleshooting
 
@@ -425,13 +416,15 @@ Real problems hit while building and using this pack — symptom, cause, fix.
 
 **What is the `[LANGUAGE]` block in the inject block?**
 
-A talking style, not a skill: short sentences, plain words, conclusion first, one analogy,
-then the detail. **The model reads the other person first** — a message with precise technical
-vocabulary or a request for depth is answered at expert level with no simplification; a
-vague or casual question gets the plain version. On "explain deeper" it switches at once.
+A talking style, not a skill. The rule names **ELI5 explicitly** (explain it the way you would
+to a bright child, short sentences, conclusion first, one analogy) so the model knows exactly
+what is meant — then it adds: **read the other person first**. Precise technical vocabulary or
+a request for depth → answer as an expert with no simplification; vague or casual → stay plain;
+"explain deeper" → switch at once.
 
-It never announces itself: no "in simple terms", no "ELI5", no "for a 5-year-old" — the
-effect is in the wording, not in a preamble.
+The rule is for the model, never for the user: it must not say "ELI5", "like a 5-year-old" or
+"in simple terms" — some people read that as being talked down to. The style shows in the
+wording, not in a preamble.
 
 **Is lite in Chinese or English?**
 
@@ -482,7 +475,7 @@ Fetched 2026-12-06. Upstream keeps moving; this pack does not follow automatical
 
 | Date | Change |
 | --- | --- |
-| 2026-12-31 | Inject block gains `[LANGUAGE]`: default plain talk, read the reader first (experts get the full version), never announce the simplification |
+| 2026-12-31 | Inject block gains `[LANGUAGE]`: rule names ELI5 explicitly, read the reader first (experts get the full version), and forbids saying "ELI5 / like a 5-year-old" to the user |
 | 2026-12-31 | Added `select.py` (pick skills for a project, park the rest, write a report) and `--prompt --router-table` (one line per skill, ~4.5 KB) |
 | 2026-12-27 | Renamed `ai-slop-zh` -> `human-copy` (and `slop_audit.py` -> `copy_audit.py`): `-zh` read as a pinyin suffix, `slop` reads as an insult |
 | 2026-12-25 | Install prompt cut to 4 lines: the agent fetches `install-prompt.md` (full procedure) itself; stresses actually loading and obeying the skills |

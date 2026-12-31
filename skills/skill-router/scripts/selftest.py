@@ -409,7 +409,9 @@ def build_cases(tmp):
     add("router", "--brief drops the what line", [ROUTER, "--prompt", "--brief"], 0, "- skill-router")
     add("router", "prompt carries the plain-talk rule", [ROUTER, "--prompt"], 0, "[LANGUAGE]")
     add("router", "plain-talk rule says to read the reader", [ROUTER, "--prompt"], 0, "Read the other person first")
-    add("router", "plain-talk rule forbids announcing itself", [ROUTER, "--prompt"], 0, 'Never mention "ELI5"')
+    add("router", "plain-talk rule defines ELI5", [ROUTER, "--prompt"], 0, "Default to ELI5")
+    add("router", "plain-talk rule is for the model, not the user", [ROUTER, "--prompt"], 0, "This rule is for you, never for the user")
+    add("router", "plain-talk rule forbids saying it to the user", [ROUTER, "--prompt"], 0, 'Never say "ELI5"')
     add("router", "nonexistent root errors",
         [ROUTER, "--list", "--skills", "/no/such/root"], 2, "no skills found")
     add("router", "refresh on a current index is a no-op",

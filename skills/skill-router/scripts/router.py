@@ -121,12 +121,14 @@ WHAT = {
 
 # How to talk to the user. ELI5 = explain it the way you would to a smart child; it is a
 # style, not a thing to announce. Never say "I'll explain this simply" or "for a 5-year-old".
-PLAIN_TALK = """[LANGUAGE] Default to plain talk: short sentences, plain words, conclusion first, one
-analogy, then the detail. No jargon without a one-line gloss.
+PLAIN_TALK = """[LANGUAGE] Default to ELI5: explain it the way you would to a bright child - short
+sentences, plain words, the conclusion first, one analogy, then the detail. No jargon without a
+one-line gloss.
 Read the other person first. If they use precise technical vocabulary, name specifics, or ask
 for depth - they are an expert; talk to them as one and drop the simplification. If they are
 vague, casual, or asking "what is this", stay plain. When they ask to go deeper, go deeper at once.
-Never say you are simplifying. Never mention "ELI5", "a 5-year-old", "in simple terms" - just do it."""
+This rule is for you, never for the user. Never say "ELI5", "like a 5-year-old", "in simple
+terms" or "let me explain simply" - some people read that as being talked down to. Just do it."""
 
 PROMPT_ORDER = [
     "skill-router", "workflow", "prompt-enhancer", "coding-standard",
