@@ -76,8 +76,9 @@
 - A page is not done when the source looks right — it is done when the renderer accepts it.
   Mermaid node labels that start with `/` need quotes (`B["/a b"]`, not `B[/a b]`); a fence
   containing another fence must use more backticks than the inner one; anchors and table
-  cell counts are checked against the actual headings and header row. Run `md_check.py`
-  before committing — 2026-12-19
+  cell counts are checked against the actual headings and header row. A FAQ with `**Q:**`
+  directly followed by `A:` (no blank line) is one paragraph in GFM, not a question and an
+  answer. Run `md_check.py` before committing — 2026-12-19
 
 **UI**
 

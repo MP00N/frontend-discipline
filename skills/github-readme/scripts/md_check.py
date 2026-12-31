@@ -115,7 +115,31 @@ def scan(path):
                                  "](#%s) — no such heading" % lm.group(1)))
 
     findings.extend(check_tables(lines))
+    findings.extend(check_qa_blocks(lines))
     return findings
+
+
+def check_qa_blocks(lines):
+    """A **Q:** line followed directly by the answer (no blank line) renders as one paragraph.
+
+    GFM joins adjacent lines in a paragraph. A FAQ written as
+      **Q: ...**
+      A: ...
+    shows up as one run-on sentence. There must be a blank line between them.
+    """
+    out = []
+    for i, line in enumerate(lines):
+        s = line.strip()
+        if not s.startswith("**"):
+            continue
+        if not (s.startswith("**Q:") or s.startswith("**Q：") or re.match(r"^\*\*[A-Z].*\?\*\*$", s)):
+            continue
+        if i + 1 < len(lines) and lines[i + 1].strip():
+            nxt = lines[i + 1].strip()
+            if nxt.startswith("A:") or nxt.startswith("A：") or not nxt.startswith(("**", "|", "-", "#")):
+                out.append(("qa-same-block", i + 1,
+                            "Q line is directly followed by its answer; add a blank line or it renders as one paragraph"))
+    return out
 
 
 def strip_fences(lines):

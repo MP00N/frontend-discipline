@@ -180,6 +180,7 @@ Markdown that looks right in an editor can render broken on GitHub. Every row be
 | Contents anchor points at a heading that does not exist | heading renamed, contents not updated → click does nothing | run `md_check.py` against the real headings |
 | A table row has an extra cell | three cells in a two-column table → the whole table shifts | cell count equals the header |
 | Heading contains `X / Y` or parentheses | anchor becomes `#i-need-x-use-which`, nobody remembers it | plain words; compute anchors by hand if you must |
+| FAQ `**Q: …**` directly followed by `A: …` (no blank line) | GFM joins adjacent lines into one paragraph → Q and A run together | put a blank line between every Q and its A |
 
 Run it before committing:
 

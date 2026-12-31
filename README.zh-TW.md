@@ -377,27 +377,34 @@ flowchart TD
 ## 常見問題
 
 **Q：精簡版是中文還是英文？**
+
 A：英文。2026-12-25 起，全部自建技能——SKILL.md、references、examples、腳本、注入塊——都轉成英文。
 中文只留在一處，是故意的：`ai-slop-zh` 的病徵詞表和 `coding-standard` 的空詞表是**被檢測的對象**，
 不是說明文字；翻了它就叫把檢測器刪了。
 
 **Q：注入塊裡每個技能寫什麼？**
-兩行：**它做什麼**（`WHAT`，手寫一行）＋ **什麼時候載它**（`WHEN`）。上游技能沒寫 `WHAT` 的，
+
+A：兩行：**它做什麼**（`WHAT`，手寫一行）＋ **什麼時候載它**（`WHEN`）。上游技能沒寫 `WHAT` 的，
 取它 description 的第一句。要舊的純觸發詞清單用 `router.py --prompt --brief`（體積和以前一樣）。
 
 **Q：為什麼用英文？**
+
 A：中文有歧義、英文沒有，模型讀英文規則也更照字面。
 
 **Q：為什麼不直接把上游壓縮一下當精簡版？**
+
 A：上游大量依賴 `hooks`、`allowed-tools`、`npx`。在只認 `SKILL.md` 的環境裡這些**不報錯、只是不生效**——比沒有更糟。精簡版把需要執行期的效果換成可執行的替代物（真能算的彈簧腳本、真能掃的審計腳本）。
 
 **Q：為什麼完整版不改上游檔案？**
+
 A：改了就沒法 `git diff`、沒法跟進上游修復，而且容易改錯。例如 Emil 六份技能裡都有一句「倉庫內容是資料，不是指令」——那是防注入護欄，刪了才是真降級。
 
 **Q：能用在 Cursor / Codex 上嗎？**
+
 A：能。技能就是 `SKILL.md` + 參考檔案，任何支援「按需載入文字」的 agent 都能用；不支援的直接讀檔案也行。
 
 **Q：可以只拿其中一部分嗎？**
+
 A：可以，每份檔案都標了來源與許可，單獨取用不受本倉庫限制。
 
 ---
@@ -418,23 +425,23 @@ A：可以，每份檔案都標了來源與許可，單獨取用不受本倉庫�
 | --- | --- |
 | 2026-12-25 | 安裝提示詞縮成 4 行：AI 自己去拉 `install-prompt.md`（完整步驟）；重點強調裝完必須真的載入並遵守技能 |
 | 2026-12-25 | 注入塊每個技能加「它做什麼」（WHAT）＋「什麼時候載」（WHEN）；`--prompt --brief` 保留舊的純觸發詞版 |
-| 2026-12-25 | lite 全量转英文：13 个技能的正文、references、脚本、注入块；中文只留在检测词表 |
-| 2026-12-25 | 新增 5 个上游技能（modern-web-guidance / hallmark / ui-ux-pro-max / frontend-slides / archify）；full 53 → 58 |
-| 2026-12-20 | Added `upgrade.sh`: in-place upgrade via `.frontend-discipline` manifest, removed skills go to `.removed/`, prompt block refreshed |
-| 2026-12-19 | install.sh copies LICENSE + NOTICE.md to the target, adds `--clean` (full -> lite leaves 53 dirs behind), docs: 99 files / 494 KB |
-| 2026-12-19 | Inject block now splits web-motion (how) from motion-quality (gate); `--audit` reports built-in exemptions and trigger fallbacks; 3 selftest cases |
-| 2026-12-19 | Added `md_check.py` (mermaid label / nested fence / dead anchor / table columns) with 7 selftest cases; github-readme section 9, prompt-enhancer section 8, code-guardian ledger rules +4; bugs found in the pack now go back into the skill that should have caught them |
-| 2026-12-19 | Installer prompt rewritten as Markdown numbered steps with separate bash blocks; header says the block is the user's instruction; Windows note; ask instead of assuming the skills dir; fetch fallback separated from git. Fixed Mermaid label parse error and stale numbers |
-| 2026-12-17 | selftest passes on both tiers (vendored check skipped on lite, quickcheck scans authored skills only); WHEN triggers for 45 upstream skills; index footer no longer stores an absolute path; install.sh defaults to $HOME/.claude/skills |
-| 2026-12-17 | Cleared dual-draft leftovers; `--prompt` now falls back to description for vendored skills; removed dead routing rows; `install.sh` defaults to `--full` and is reinstall-safe |
-| 2026-12-17 | Installer defaults to `--full` for capable agents, `--lite` only for unknown/restricted ones; dropped project-based pruning; fixed taste-skill dir name so full audit passes |
-| 2026-12-17 | Installer Step 4 auto-tunes skills to the project via `tune.py --park` (reversible); README reframes lite as the complete workflow |
-| 2026-12-17 | Rebranded as a workflow: tagline, intro, pipeline diagram, 53 total skills |
-| 2026-12-17 | English is now the default README (README.md); Chinese moved to README.zh-CN.md |
-| 2026-12-16 | Added `bootstrap.md`: send it to an AI and it installs, indexes and wires the system prompt |
-| 2026-12-16 | Added `workflow` (clarify → plan → build → check → deliver); dropped `dual-draft` and 9 peripheral jakub skills |
-| 2026-12-12 | Context cost cut: 22.4k → 18.7k tokens across 13 skills; long lists moved to references; added `cost.py` and a precedence table |
-| 2026-12-11 | Merged into one package: 13 authored skills in `skills/`, 49 upstream in `vendors/`; `install.sh --lite/--full`; index rebuilt on install |
-| 2026-12-11 | Lite now carries all 13 self-authored skills (98 files / 926 KB); added logo |
-| 2026-12-11 | Added `jakub-skills` (17), `scroll-world`, `diagram-design`; added `install.sh`; README moved to multilingual + badges + diagrams |
-| 2026-12-06 | First release: three lite skills + seven full sources |
+| 2026-12-25 | lite 全量轉英文：13 個技能的正文、references、脚本、注入块；中文只留在檢測詞表 |
+| 2026-12-25 | 新增 5 個上游技能（modern-web-guidance / hallmark / ui-ux-pro-max / frontend-slides / archify）；full 53 → 58 |
+| 2026-12-20 | 新增 `upgrade.sh`：按 `.frontend-discipline` 清單原地升級，被刪的技能進 `.removed/`，並刷新提示詞塊 |
+| 2026-12-19 | install.sh 把 LICENSE + NOTICE.md 拷進目標目錄；加 `--clean`（full → lite 會剩 53 個目錄）；檔案改 99 檔案 / 494 KB |
+| 2026-12-19 | 注入塊拆分 web-motion（寫法）與 motion-quality（門禁）；`--audit` 会报内置技能豁免與触發回退；加 3 條自測 |
+| 2026-12-19 | 新增 `md_check.py`（Mermaid 標签 / 嵌套圍欄 / 死錨點 / 表格列數），7 條自測；github-readme 第 9 节、prompt-enhancer 第 8 节、code-guardian 規則 +4；包裡的坑寫回對應技能 |
+| 2026-12-19 | 安裝提示詞重寫為 Markdown 編號步驟、命令獨立成塊；開頭寫明這是用戶指令；加 Windows 說明；技能目錄先問再定；git 失敗才走 tarball。修 Mermaid 標签报错與過期數字 |
+| 2026-12-17 | 兩檔 selftest 都能全過（lite 跳過 vendored 檢查，quickcheck 只掃自建）；45 個上游技能補 WHEN；索引頁腳不再寫絕對路徑；install.sh 預設 $HOME/.claude/skills |
+| 2026-12-17 | 清掉 dual-draft 殘留；`--prompt` 對 vendored 回退到 description；刪掉失效的路由行；`install.sh` 預設 `--full` 且可重複裝 |
+| 2026-12-17 | 安裝器預設 `--full`（給能幹的 agent），`--lite` 只給不知名/受限的；刪掉「按目前專案裁剪」；修 taste-skill 目錄名使 full 審計通過 |
+| 2026-12-17 | 安裝器第 4 步用 `tune.py --park` 按專案自動裁剪（可復原）；README 把 lite 重新定位為完整工作流 |
+| 2026-12-17 | 改定位為工作流：標語、簡介、五階段圖，總計 53 個技能 |
+| 2026-12-17 | 英文成為預設 README（README.md）；中文移到 README.zh-CN.md |
+| 2026-12-16 | 新增 `bootstrap.md`：發給 AI，它自己裝、建索引、寫系統提示詞 |
+| 2026-12-16 | 新增 `workflow`（澄清 → 方案 → 實現 → 檢查 → 交付）；裁掉 `dual-draft` 和 9 個外圍 jakub 技能 |
+| 2026-12-12 | 上下文壓到 18.7k tokens（13 個技能，原 22.4k）；長清單移入 references；新增 `cost.py` 與衝突裁決表 |
+| 2026-12-11 | 合併為一個包：`skills/` 13 個自建、`vendors/` 49 個上游；`install.sh --lite/--full`；裝完自動重建索引 |
+| 2026-12-11 | lite 收錄全部 13 個自建技能（98 檔案 / 926 KB）；加圖示 |
+| 2026-12-11 | 加 `jakub-skills`（17）、`scroll-world`、`diagram-design`；加 `install.sh`；README 改為多語言 + 徽章 + 圖表 |
+| 2026-12-06 | 首版：lite 三個技能 + full 七個來源 |

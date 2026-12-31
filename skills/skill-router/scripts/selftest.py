@@ -120,6 +120,10 @@ def build_fixtures(root):
           "# T\n\n| a | b |\n| --- | --- |\n| `x | y` | z |\n")
     write(os.path.join(root, "fence_table.md"),
           "# T\n\n```\n| a | b |\n| --- | --- |\n| 1 | 2 | 3 |\n```\n")
+    write(os.path.join(root, "qa_bad.md"),
+          "# T\n\n**Q: is it?**\nA: yes.\n")
+    write(os.path.join(root, "qa_ok.md"),
+          "# T\n\n**Q: is it?**\n\nA: yes.\n")
     write(os.path.join(root, "table_escaped_pipe.md"),
           "# T\n\n| a | b |\n| --- | --- |\n| x \\| y | z |\n")
     write(os.path.join(root, "table_no_lead.md"),
@@ -236,6 +240,10 @@ def build_cases(tmp):
         [MD_CHECK, fx + "/table_pipe_code.md"], 0, "0 finding")
     add("md_check", "table inside a fence is ignored",
         [MD_CHECK, fx + "/fence_table.md"], 0, "0 finding")
+    add("md_check", "Q line glued to its answer is flagged",
+        [MD_CHECK, fx + "/qa_bad.md"], 1, "qa-same-block")
+    add("md_check", "Q with a blank line before the answer passes",
+        [MD_CHECK, fx + "/qa_ok.md"], 0, "0 finding")
     add("md_check", "escaped pipe is not a column separator",
         [MD_CHECK, fx + "/table_escaped_pipe.md"], 0, "0 finding")
     add("md_check", "table without a leading pipe is still checked",
