@@ -407,6 +407,9 @@ def build_cases(tmp):
         % (os.path.dirname(ROUTER), SKILLS, SKILLS)], 0, "all authored have WHAT")
     add("router", "prompt prints what-it-does before when", [ROUTER, "--prompt"], 0, "loaded when:")
     add("router", "--brief drops the what line", [ROUTER, "--prompt", "--brief"], 0, "- skill-router")
+    add("router", "prompt carries the plain-talk rule", [ROUTER, "--prompt"], 0, "[LANGUAGE]")
+    add("router", "plain-talk rule says to read the reader", [ROUTER, "--prompt"], 0, "Read the other person first")
+    add("router", "plain-talk rule forbids announcing itself", [ROUTER, "--prompt"], 0, 'Never mention "ELI5"')
     add("router", "nonexistent root errors",
         [ROUTER, "--list", "--skills", "/no/such/root"], 2, "no skills found")
     add("router", "refresh on a current index is a no-op",

@@ -119,6 +119,15 @@ WHAT = {
     "github-readme": "fixed README skeleton: badges, language switcher, diagrams, verification, limitations, sync — plus md_check.py",
 }
 
+# How to talk to the user. ELI5 = explain it the way you would to a smart child; it is a
+# style, not a thing to announce. Never say "I'll explain this simply" or "for a 5-year-old".
+PLAIN_TALK = """[LANGUAGE] Default to plain talk: short sentences, plain words, conclusion first, one
+analogy, then the detail. No jargon without a one-line gloss.
+Read the other person first. If they use precise technical vocabulary, name specifics, or ask
+for depth - they are an expert; talk to them as one and drop the simplification. If they are
+vague, casual, or asking "what is this", stay plain. When they ask to go deeper, go deeper at once.
+Never say you are simplifying. Never mention "ELI5", "a 5-year-old", "in simple terms" - just do it."""
+
 PROMPT_ORDER = [
     "skill-router", "workflow", "prompt-enhancer", "coding-standard",
     "code-guardian", "skill-guard",
@@ -409,6 +418,8 @@ def cmd_prompt(args, skills):
     print("[GLOBAL] Unless the user explicitly says 'skip', run the full workflow (five stages) plus "
           "the UI chain above. A skipped step must be named in the delivery; unmentioned = not done, "
           "the delivery does not count.")
+    print()
+    print(PLAIN_TALK)
     width = max(len(n) for n in ordered) + 2
     by_name = {s["name"]: s for s in skills}
     if router_table:
