@@ -35,6 +35,18 @@ RULES = [
     ("posture", r"慢点吃[，,]\s*没人和你抢", "posture for content: that is fiction, not dialogue"),
     ("posture", r"这笔账[，,]?\s*先记着", "posture for content: state the next step"),
 
+    # 3b. syntax layer (see references/syntax-zh.md)
+    ("syntax", r"不(是|只)[^，。；\n]{1,20}(，)?\s*而是", "翻案腔: state the positive claim directly"),
+    ("syntax", r"并非[^，。；\n]{1,20}而是", "翻案腔: state the positive claim directly"),
+    ("syntax", r"(表面|看似)[^，。；\n]{1,15}(实际|实则)", "翻案腔: say what it actually is"),
+    ("syntax", r"你以为[^，。；\n]{1,20}(其实|但)", "翻案腔: do not invent a misconception first"),
+    ("syntax", r"^(一句话总结|核心是|关键在于|原因如下|总结一下)[：:]", "提示语冒号: delete the lead-in, write the claim"),
+    ("syntax", r"^(说白了|说穿了|先说结论)[，,]?", "起手式: delete, give the judgement"),
+    ("syntax", r"^(然而|因此|此外)[，,]", "句首路标: move after the subject or use 不过/其实"),
+    ("syntax", r"对于[^，。；\n]{1,15}来说[，,]", "话题壳: delete the frame"),
+    ("syntax", r"就[^，。；\n]{1,15}而言[，,]", "话题壳: delete the frame"),
+    ("syntax", r"当[^，。；\n]{1,20}时[，,]", "「当…时」: drop 当/时 if the time relation survives"),
+
     # 4. novelistic cliche
     ("cliche", r"心跳漏了(一|半)拍", "cliche: write the behaviour and consequence, not the emotion's name"),
     ("cliche", r"理智的?弦(绷|断)", "cliche: same"),

@@ -46,3 +46,9 @@
 - `impeccable` 的 SKILL.md 声明了 `allowed-tools` 与 `npx impeccable *`，需要联网与 node。
 - `video-shotcraft` 是视频生产技能（Remotion），本包只收其**方法论与镜头配方**，
   不包含可运行的视频工程。
+
+## 参考过但未收录的（引用其公开结论，不搬文件）
+
+| 项目 | 作者 / 仓库 | 许可 | 怎么用的 |
+| --- | --- | --- | --- |
+| Lieflat Less AI Tone | github.com/larashero3-dotcom/lieflat-less-ai-tone | CC BY-NC 4.0 | 两轮对照实测的结论（翻案腔、提示语冒号等倍数；已否决清单）被参考，写进 `human-copy/references/syntax-zh.md`。**没有复制它的文件或脚本**，措辞与例子为本仓库重写。 |

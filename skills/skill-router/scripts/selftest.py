@@ -151,6 +151,8 @@ def build_fixtures(root):
 
     write(os.path.join(root, "slop.txt"), "这句话，我记住了。\n这个方案比上次快不少。\n")
     write(os.path.join(root, "clean_prose.txt"), "构建耗时 3.4 秒，比上次少 2.2 秒。\n")
+    write(os.path.join(root, "syntax.txt"),
+          "真正的壁垒不是技术，而是认知。\n一句话总结：这个方案成本太高。\n说白了，就是慢。\n")
     write(os.path.join(root, "lexicon.txt"),
           "We delve into the intricate tapestry of this pivotal, seamless realm.\n")
 
@@ -220,6 +222,9 @@ def build_cases(tmp):
     # ---- slop ---------------------------------------------------------
     add("slop", "Chinese AI voice hit", [SLOP, fx + "/slop.txt"], 1, "echo")
     add("slop", "exact numbers are not AI voice", [SLOP, fx + "/clean_prose.txt"], 0, "no cliché patterns")
+    add("slop", "syntax: 翻案腔 is flagged", [SLOP, fx + "/syntax.txt"], 1, "翻案腔")
+    add("slop", "syntax: 提示语冒号 is flagged", [SLOP, fx + "/syntax.txt"], 1, "提示语冒号")
+    add("slop", "syntax: 起手式 is flagged", [SLOP, fx + "/syntax.txt"], 1, "起手式")
     add("slop", "English AI lexicon is off by default",
         [SLOP, fx + "/lexicon.txt"], 0, "0 hit")
     add("slop", "--lexicon flags the English AI lexicon",

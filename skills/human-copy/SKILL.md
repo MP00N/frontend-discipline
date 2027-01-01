@@ -47,6 +47,17 @@ humanizers 2612.43079) point at the same handful of signals. Detail and citation
 They are signals to reduce, not a mask: the papers also show "humanizers" fail because the
 difference is whether the writer had something specific to say.
 
+## Chinese sentence structure (实测)
+
+Beyond "says nothing", there is a syntax layer: 翻案腔（「不是…而是…」）, 提示语冒号,
+起手式（「说白了」）, 翻译腔, 顿号罗列过密, 相邻句结构同款. Measured multipliers and the
+full rewrite rules: [references/syntax-zh.md](references/syntax-zh.md).
+`copy_audit.py` flags the mechanical ones.
+
+**Read the "已否决" section before editing anything.** Four widely-claimed tells were
+overturned by a matched-pair retest (序数词小标题, 「这意味着」, 冒号引列表, 概括代替数字)
+— they are *not* AI markers. Single "this reads like AI" is a candidate, not a verdict.
+
 ## Three rules
 
 1. **Magnitude gets a number.** Bad: this time it was much faster. Good: 1.2s this time,

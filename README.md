@@ -475,6 +475,7 @@ Fetched 2026-12-06. Upstream keeps moving; this pack does not follow automatical
 
 | Date | Change |
 | --- | --- |
+| 2026-12-31 | `human-copy` gains `references/syntax-zh.md`: measured Chinese syntax tells (翻案腔 3.4×, 提示语冒号 3.8×) plus the rejected list (序数词小标题, 「这意味着」… were overturned); `copy_audit.py` flags the mechanical ones |
 | 2026-12-31 | `ui-polish` gains `references/awesome-ui.md`: 14 motion component kits + 5 design reference sites, with a rule to ask the user before adding one |
 | 2026-12-31 | `human-copy` gains `references/research.md` — 8 arXiv papers on what reads as AI (lexicon, hedging, nominalization, rhythm), plus `copy_audit.py --lexicon` |
 | 2026-12-31 | Inject block gains `[LANGUAGE]`: rule names ELI5 explicitly, read the reader first (experts get the full version), and forbids saying "ELI5 / like a 5-year-old" to the user |
