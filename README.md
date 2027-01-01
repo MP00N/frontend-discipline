@@ -240,14 +240,14 @@ context), so the rest are invisible. Pick the roster for the project instead:
 
 ```bash
 # detect from the project, keep what it uses, park the rest, write a report
-python3 "$SK/skill-router/scripts/select.py" --skills "$SK" --project . \
+python3 "$SK/skill-router/scripts/select_skills.py" --skills "$SK" --project . \
         --auto --report skill-selection.md
 
 # explicit list
-python3 "$SK/skill-router/scripts/select.py" --skills "$SK" --pick ui-polish,web-motion
+python3 "$SK/skill-router/scripts/select_skills.py" --skills "$SK" --pick ui-polish,web-motion
 
 # look before you leap
-python3 "$SK/skill-router/scripts/select.py" --skills "$SK" --project . --auto --dry-run
+python3 "$SK/skill-router/scripts/select_skills.py" --skills "$SK" --project . --auto --dry-run
 ```
 
 Parked skills go to `.parked/` (reversible: `tune.py --restore-all`). The report says what
@@ -257,7 +257,7 @@ The routing layer is always kept: `skill-router`, `workflow`, `skill-guard`,
 `prompt-enhancer`, `coding-standard`, `code-guardian`, `git-love`.
 
 **Shortest possible router table for the model.** `--prompt --router-table` emits only the
-mandatory block plus a one-line-per-skill table (`name | when`), ~4.5 KB instead of 17 KB:
+mandatory block plus a one-line-per-skill table (`name | when`), ~8.9 KB instead of ~17.8 KB:
 
 ```bash
 python3 "$SK/skill-router/scripts/router.py" --skills "$SK" --prompt --router-table
@@ -477,7 +477,7 @@ Fetched 2026-12-06. Upstream keeps moving; this pack does not follow automatical
 | --- | --- |
 | 2026-12-31 | `human-copy` gains `references/research.md` — 8 arXiv papers on what reads as AI (lexicon, hedging, nominalization, rhythm), plus `copy_audit.py --lexicon` |
 | 2026-12-31 | Inject block gains `[LANGUAGE]`: rule names ELI5 explicitly, read the reader first (experts get the full version), and forbids saying "ELI5 / like a 5-year-old" to the user |
-| 2026-12-31 | Added `select.py` (pick skills for a project, park the rest, write a report) and `--prompt --router-table` (one line per skill, ~4.5 KB) |
+| 2026-12-31 | Added `select_skills.py` (pick skills for a project, park the rest, write a report) and `--prompt --router-table` (one line per skill, ~8.9 KB vs ~17.8 KB) |
 | 2026-12-27 | Renamed `ai-slop-zh` -> `human-copy` (and `slop_audit.py` -> `copy_audit.py`): `-zh` read as a pinyin suffix, `slop` reads as an insult |
 | 2026-12-25 | Install prompt cut to 4 lines: the agent fetches `install-prompt.md` (full procedure) itself; stresses actually loading and obeying the skills |
 | 2026-12-25 | Inject block now prints what each skill does (WHAT) plus when to load it (WHEN); `--prompt --brief` keeps the old trigger-only list |

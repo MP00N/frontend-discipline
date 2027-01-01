@@ -47,7 +47,7 @@ SPRING = script("web-motion", "spring_linear.py")
 SLOP = script("human-copy", "copy_audit.py")
 MD_CHECK = script("github-readme", "md_check.py")
 COST = script("skill-router", "cost.py")
-SELECT = script("skill-router", "select.py")
+SELECT = script("skill-router", "select_skills.py")
 
 
 # ---------------------------------------------------------------- delegated coverage
@@ -420,6 +420,11 @@ def build_cases(tmp):
     add("router", "plain-talk rule forbids saying it to the user", [ROUTER, "--prompt"], 0, 'Never say "ELI5"')
     add("router", "nonexistent root errors",
         [ROUTER, "--list", "--skills", "/no/such/root"], 2, "no skills found")
+    add("router", "no script is named like a stdlib module",
+        [sys.executable, "-c",
+         "import os, sys; d=%r; bad=[f[:-3] for f in os.listdir(d) if f.endswith('.py') "
+         "and f[:-3] in sys.stdlib_module_names]; assert not bad, 'shadows stdlib: %%s' %% bad; "
+         "print('no stdlib name collisions')" % os.path.dirname(ROUTER)], 0, "no stdlib name collisions")
     add("router", "refresh on a current index is a no-op",
         [ROUTER, "--refresh"], 0, "[UNCHANGED]")
     # --quick skips the self-test, so this does not recurse.

@@ -9,10 +9,10 @@ what this repo actually uses, and leaves a markdown report saying what was kept,
 and why.
 
 Modes:
-    select.py --skills ROOT --auto            detect from the files in --project
-    select.py --skills ROOT --pick a,b,c      explicit list
-    select.py --skills ROOT --auto --dry-run  print the plan, change nothing
-    select.py --skills ROOT --report FILE     write the report there
+    select_skills.py --skills ROOT --auto            detect from the files in --project
+    select_skills.py --skills ROOT --pick a,b,c      explicit list
+    select_skills.py --skills ROOT --auto --dry-run  print the plan, change nothing
+    select_skills.py --skills ROOT --report FILE     write the report there
 
 Skill selection is deterministic: a rule table keyed on file extensions and path names.
 A skill that matches nothing is parked (moved to .parked/, reversible via tune.py).

@@ -236,14 +236,14 @@ full 有 58 个技能。不少宿主在技能清單裡只顯示 ~20 个（为了
 
 ```bash
 # 按專案自動偵測，保留用得上的，其餘挪進 .parked/，並寫一份報告
-python3 "$SK/skill-router/scripts/select.py" --skills "$SK" --project . \
+python3 "$SK/skill-router/scripts/select_skills.py" --skills "$SK" --project . \
         --auto --report skill-selection.md
 
 # 明確指定
-python3 "$SK/skill-router/scripts/select.py" --skills "$SK" --pick ui-polish,web-motion
+python3 "$SK/skill-router/scripts/select_skills.py" --skills "$SK" --pick ui-polish,web-motion
 
 # 先看後動
-python3 "$SK/skill-router/scripts/select.py" --skills "$SK" --project . --auto --dry-run
+python3 "$SK/skill-router/scripts/select_skills.py" --skills "$SK" --project . --auto --dry-run
 ```
 
 停掉的進 `.parked/`（可復原：`tune.py --restore-all`）。報告寫明留了哪些、停了哪些、为什么
@@ -253,7 +253,7 @@ python3 "$SK/skill-router/scripts/select.py" --skills "$SK" --project . --auto -
 `coding-standard`、`code-guardian`、`git-love`。
 
 **給模型的最短分流表。** `--prompt --router-table` 只輸出強制塊 + 一行一個技能的表
-（`名字 | 何时加载`），约 4.5 KB，比 17 KB 的完整版短得多：
+（`名字 | 何時載入`），約 8.9 KB，比約 17.8 KB 的完整版短一半：
 
 ```bash
 python3 "$SK/skill-router/scripts/router.py" --skills "$SK" --prompt --router-table
@@ -468,7 +468,7 @@ A：可以，每份檔案都標了來源與許可，單獨取用不受本倉庫�
 | --- | --- |
 | 2026-12-31 | `human-copy` 新增 `references/research.md`——8 篇 arXiv 論文講什麼讀著像 AI（詞表、hedge、名詞化、節奏），並加 `copy_audit.py --lexicon` |
 | 2026-12-31 | 注入塊新增 `[LANGUAGE]`：規則裡明寫 ELI5，先看對方是不是專業人士（是就按專業講），不許對用戶說「ELI5 / 像給小孩講」 |
-| 2026-12-31 | 新增 `select.py`（按專案挑技能、停用其餘、寫報告）與 `--prompt --router-table`（一行一個技能，約 4.5 KB） |
+| 2026-12-31 | 新增 `select_skills.py`（按專案挑技能、停用其餘、寫報告）與 `--prompt --router-table`（一行一個技能，約 8.9 KB） |
 | 2026-12-27 | 改名 `ai-slop-zh` → `human-copy`（腳本 `slop_audit.py` → `copy_audit.py`）：`-zh` 像拼音後綴、`slop` 像貶義詞 |
 | 2026-12-25 | 安裝提示詞縮成 4 行：AI 自己去拉 `install-prompt.md`（完整步驟）；重點強調裝完必須真的載入並遵守技能 |
 | 2026-12-25 | 注入塊每個技能加「它做什麼」（WHAT）＋「什麼時候載」（WHEN）；`--prompt --brief` 保留舊的純觸發詞版 |
