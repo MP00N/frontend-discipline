@@ -47,6 +47,25 @@ link**, not a sentence like "make it look premium".
 | CTA Gallery | CTA / signup / subscribe design cases | cta.gallery |
 | Footer Design | Footer design cases | footer.design |
 
+### A real product to study: LxinWrt (OpenWrt LuCI theme)
+
+`github.com/52Lxcloud/luci-theme-lxinwrt` — Apache-2.0, pure CSS, no build output shipped,
+~55 KB gzip. A clean, restrained admin dashboard: token-only colour, light/dark via
+`[data-theme]`, a ⌘K command palette, a network-topology diagram, dense data tables.
+
+**Worth copying**: the token layer (`--lx-surface`, `--lx-border`, `--lx-text-*`), the
+four-step radius scale, the three-step shadow scale, `focus-visible` on every control.
+
+**What it does NOT do** (check these when you use it as a model):
+
+| Missing | Why it matters |
+| --- | --- |
+| no `prefers-reduced-motion` anywhere | the baseline requires it; add it yourself |
+| `transition: .12s` (no property list) | animates `all`; name the property (`transform`, `opacity`) |
+| no 44px minimum hit area | dense admin tables are mouse-first; touch targets are small |
+
+So: a good **look** reference, not a complete **rules** reference.
+
 ## 3. Platform notes
 
 - **Android**: Material Design 3 (MD3) is the default. If the user dislikes it, **MIUIX**

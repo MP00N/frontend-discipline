@@ -466,6 +466,7 @@ A：可以，每份文件都标了来源与许可，单独取用不受本仓库�
 
 | 日期 | 变更 |
 | --- | --- |
+| 2026-12-31 | `ui-polish/references/awesome-ui.md`：加入 LxinWrt（LuCI 主题）作参考案例——值得学的（token 层、圆角/阴影阶梯）和它缺的（reduced-motion、指定属性的过渡、44px 命中区） |
 | 2026-12-31 | `human-copy` 新增 `references/syntax-zh.md`：实测的中文句法特征（翻案腔 3.4×、提示语冒号 3.8×）+ 已否决清单（序数词小标题、「这意味着」… 复测后推翻）；`copy_audit.py` 能查机械的那几条 |
 | 2026-12-31 | `ui-polish` 新增 `references/awesome-ui.md`：14 个动效组件库 + 5 个设计参考站，并规定加之前先问用户 |
 | 2026-12-31 | `human-copy` 新增 `references/research.md`——8 篇 arXiv 论文讲什么读着像 AI（词表、hedge、名词化、节奏），并加 `copy_audit.py --lexicon` |
