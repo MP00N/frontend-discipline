@@ -466,6 +466,7 @@ A：可以，每份檔案都標了來源與許可，單獨取用不受本倉庫�
 
 | 日期 | 變更 |
 | --- | --- |
+| 2026-12-31 | `awesome-ui.md`：15 個工具的清單分診（各是什麼、收/不收；2 個已在包內）；DESIGN.md 作為專案設計系統格式——專案裡有就優先於 UI baseline |
 | 2026-12-31 | `ui-polish/references/awesome-ui.md`：加入 LxinWrt（LuCI 主題）作參考案例——值得學的（token 層、圓角/陰影階梯）和它缺的（reduced-motion、指定屬性的過渡、44px 命中區） |
 | 2026-12-31 | `human-copy` 新增 `references/syntax-zh.md`：實測的中文句法特徵（翻案腔 3.4×、提示語冒號 3.8×）+ 已否決清單（序數詞小標題、「這意味著」… 複測後推翻）；`copy_audit.py` 能查機械的那幾條 |
 | 2026-12-31 | `ui-polish` 新增 `references/awesome-ui.md`：14 個動效組件庫 + 5 個設計參考站，並規定加之前先問用戶 |

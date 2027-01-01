@@ -91,3 +91,45 @@ If the user is curating their agent's skill set (Muse, Codex, Claude Code), the 
 
 Verify each: safety, compatibility, overlap with what is already installed. Then ask the
 user before installing.
+
+## 6. The 15-tool list: what to take, what to skip
+
+A community list ("15 tools to take the AI feel out of your UI", Antigravity-oriented) —
+all 15 repos were checked to exist on 2026-12-31. What each one actually is, and whether it
+belongs in this pack:
+
+| # | Tool | What it is | Take it? |
+| --- | --- | --- | --- |
+| 01 | shadcn/ui | component source you copy in and own | **yes** — the default base for React UI |
+| 02 | Tailwind CSS | utility classes | yes, if the project uses it |
+| 03 | Magic UI | animated component collection, copy-paste | yes — same tier as React Bits |
+| 04 | Lucide | 2,000+ line icons, one stroke | yes — the default icon set |
+| 05 | Adobe Leonardo | contrast-driven palette generator | reference only (a web tool, not a dep) |
+| 06 | ui-ux-pro-max | injects UI style / palette / font pairing | **already in this pack** (`vendors/ui-ux-pro-max`) |
+| 07 | stitch-skills (Google Labs) | design-to-code skills | **needs Stitch MCP + API key**; not standalone |
+| 08 | taste-skill | bans purple gradients and stock cards | **already in this pack** (`vendors/taste-skill`) |
+| 09 | DESIGN.md (Google Labs) | a spec format for handing a design system to an agent | **yes** — see below |
+| 10 | Astryx (Meta) | React design system, 150+ components, StyleX | needs `@astryxdesign/cli`; 782 MB repo — skip |
+| 11 | Playwright MCP | the agent drives the page and verifies it | yes, as an MCP (user adds it) |
+| 12 | Chrome DevTools MCP | the agent opens the page, reads console errors | yes, as an MCP (user adds it) |
+| 13 | Excalidraw | hand-drawn diagram / wireframe | reference only |
+| 14 | tldraw | infinite canvas | reference only (licence key for production) |
+| 15 | rembg | one-line background removal | reference only |
+
+**The one worth adding now: DESIGN.md** (`github.com/google-labs-code/design.md`,
+Apache-2.0). It is a *format*, not a library: YAML tokens in front matter + prose rationale
+below, and a linter:
+
+```bash
+npx @google/design.md lint DESIGN.md   # checks token refs, WCAG contrast, structure
+```
+
+When a project has a `DESIGN.md`, **read it first and follow its tokens** — it is the
+project's own design system, so it outranks the generic UI baseline for colour, type and
+radius. If the project has none and the user wants one, that is the format to write.
+
+## 7. Where the "AI look" comes from
+
+The list's opening line is the useful part: purple gradients and the same stock card grid
+are the tell. That matches `taste-skill` (already in this pack) — load it for the art
+direction before picking a palette.

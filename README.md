@@ -475,6 +475,7 @@ Fetched 2026-12-06. Upstream keeps moving; this pack does not follow automatical
 
 | Date | Change |
 | --- | --- |
+| 2026-12-31 | `awesome-ui.md`: the 15-tool list triaged (what each is, take/skip; 2 already in the pack); DESIGN.md added as the project design-system format — if a project has one it outranks the UI baseline |
 | 2026-12-31 | `ui-polish/references/awesome-ui.md`: LxinWrt (LuCI theme) added as a study case — what to copy (token layer, radius/shadow scales) and what it lacks (reduced-motion, named transitions, 44px targets) |
 | 2026-12-31 | `human-copy` gains `references/syntax-zh.md`: measured Chinese syntax tells (翻案腔 3.4×, 提示语冒号 3.8×) plus the rejected list (序数词小标题, 「这意味着」… were overturned); `copy_audit.py` flags the mechanical ones |
 | 2026-12-31 | `ui-polish` gains `references/awesome-ui.md`: 14 motion component kits + 5 design reference sites, with a rule to ask the user before adding one |

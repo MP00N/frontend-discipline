@@ -155,6 +155,7 @@ UI_BASELINE = """[UI BASELINE - HARD] Every interface you build must satisfy eve
   upload (Dropzone) / table (TanStack Table) / popover (Floating UI)
 - Motion kits and design references: before picking a look, ask the user (2-3 candidates, or a
   link they gave you); the list is ui-polish/references/awesome-ui.md - never add one silently
+- If the project has a DESIGN.md, read it first and follow its tokens - it outranks the values above
 - When done, run ui-a11y-rules and code-guardian yourself. A page that merely runs is not a delivery."""
 
 UI_CHAIN = """[UI CHAIN - MANDATORY] UI tasks load these in order, not capped by the "two skills" rule:
