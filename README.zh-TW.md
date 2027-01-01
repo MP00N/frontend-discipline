@@ -466,6 +466,7 @@ A：可以，每份檔案都標了來源與許可，單獨取用不受本倉庫�
 
 | 日期 | 變更 |
 | --- | --- |
+| 2026-12-31 | `ui-polish` 新增 `references/awesome-ui.md`：14 個動效組件庫 + 5 個設計參考站，並規定加之前先問用戶 |
 | 2026-12-31 | `human-copy` 新增 `references/research.md`——8 篇 arXiv 論文講什麼讀著像 AI（詞表、hedge、名詞化、節奏），並加 `copy_audit.py --lexicon` |
 | 2026-12-31 | 注入塊新增 `[LANGUAGE]`：規則裡明寫 ELI5，先看對方是不是專業人士（是就按專業講），不許對用戶說「ELI5 / 像給小孩講」 |
 | 2026-12-31 | 新增 `select_skills.py`（按專案挑技能、停用其餘、寫報告）與 `--prompt --router-table`（一行一個技能，約 8.9 KB） |

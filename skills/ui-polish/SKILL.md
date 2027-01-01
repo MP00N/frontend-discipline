@@ -40,6 +40,13 @@ Hand-rolled wheels are slow, ugly, and always missing states (empty / loading / 
 disabled / keyboard / focus / screen reader). **Only what is not in the table (buttons,
 inputs, cards) gets written by hand — and it still follows the values below.**
 
+**Want a motion-heavy kit? Ask first.** For the look (ripple, liquid metal, glow border,
+particle loader, 3D card, jelly motion) there is a second tier: curated motion component
+kits and design reference sites, in
+[references/awesome-ui.md](references/awesome-ui.md). They add dependencies and a visual
+style, so **name 2–3 candidates and let the user pick** — never add one silently. The user
+may also hand you a link directly; that counts as picking it.
+
 ## The five misses
 
 | Symptom | Rule | Fix |

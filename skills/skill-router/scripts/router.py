@@ -153,6 +153,8 @@ UI_BASELINE = """[UI BASELINE - HARD] Every interface you build must satisfy eve
 - Generic components: look up the library before writing your own - toast (Sonner) / command menu (cmdk) /
   OTP input (input-otp) / number roll (NumberFlow) / carousel (Embla) / drag (dnd-kit) / calendar (DayPicker) /
   upload (Dropzone) / table (TanStack Table) / popover (Floating UI)
+- Motion kits and design references: before picking a look, ask the user (2-3 candidates, or a
+  link they gave you); the list is ui-polish/references/awesome-ui.md - never add one silently
 - When done, run ui-a11y-rules and code-guardian yourself. A page that merely runs is not a delivery."""
 
 UI_CHAIN = """[UI CHAIN - MANDATORY] UI tasks load these in order, not capped by the "two skills" rule:
