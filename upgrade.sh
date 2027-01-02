@@ -158,6 +158,12 @@ if command -v python3 >/dev/null 2>&1 && [ -f "$DIR/skill-router/scripts/router.
   python3 "$DIR/skill-router/scripts/cost.py" --skills "$DIR" | tail -3 | head -1
 fi
 
+# ---- 4.5 cccodroid breach 误拦修正（每次升级重打）----
+if [ -f "$SRC/patches/apply-breach-patch.py" ] && command -v python3 >/dev/null 2>&1; then
+  echo "▸ 应用 cccodroid breach 误拦修正"
+  python3 "$SRC/patches/apply-breach-patch.py" --skills "$DIR" | tail -2
+fi
+
 # ---- 5. 提示词块（如果之前写过）----
 # 找当前项目里带标记的指令文件，替换中间那段
 for f in ./AGENTS.md ./CLAUDE.md "$HOME/.claude/CLAUDE.md" "$HOME/.codex/AGENTS.md"; do

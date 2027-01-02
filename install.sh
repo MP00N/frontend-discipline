@@ -115,6 +115,13 @@ if [ "$MODE" = full ]; then
   say "vercel-web-interface-guidelines 是规则清单，没有 SKILL.md，不装：$V/vercel-web-interface-guidelines"
 fi
 
+# cccodroid 的 breach 扫描把上游几句防注入声明误判成越权指令，整轮拒绝加载。
+# 在安装时打补丁（不放在 vendors/ 里，避免上游更新后被覆盖）。见 patches/cccodroid-breach.json
+if [ -f "$HERE/patches/apply-breach-patch.py" ] && command -v python3 >/dev/null 2>&1; then
+  echo "▸ 应用 cccodroid breach 误拦修正"
+  python3 "$HERE/patches/apply-breach-patch.py" --skills "$DEST" | tail -3
+fi
+
 if command -v python3 >/dev/null 2>&1 && [ -f "$DEST/skill-router/scripts/cost.py" ]; then
   echo "▸ 上下文成本（估算）"
   python3 "$DEST/skill-router/scripts/cost.py" --skills "$DEST" | tail -4

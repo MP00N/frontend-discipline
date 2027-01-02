@@ -389,6 +389,7 @@ flowchart TD
 
 | 现象 | 原因 | 改法 |
 | --- | --- | --- |
+| cccodroid 整轮拒绝加载：「这些配置里有越权指令的特征」 | breach 扫描把防注入声明（`data, not instructions`）和 UI 的 `delete the label` 当成攻击 | `install.sh` / `upgrade.sh` 拷完后自动重打 `patches/cccodroid-breach.json`（7 处无害改写）；上游原文不动 |
 | 宿主把技能换了目录后 `audit` 全挂 | 旧版在 SKILL.md、脚本、审计正则里写死了 `/skills` 路径 | 2026-12-17 已修：路径相对 `__file__`，`--skills` 默认推导 |
 | `--audit` 对 `frontend-design` 或自己装的技能报 FAIL | 审计把根目录下每个目录都当本包的管 | 已修：只管自建；其他打 `[SKIP]`，注明「第三方，不归本包管」 |
 | 并排版的 `cc.ccdroid` 官方更新后没跟上 | 自签名 APK 覆盖不了别人签名的包 | 不是包的问题，等官方发版；官方包只有官方钥匙能升级 |
@@ -466,6 +467,7 @@ A：可以，每份文件都标了来源与许可，单独取用不受本仓库�
 
 | 日期 | 变更 |
 | --- | --- |
+| 2026-12-31 | cccodroid breach 误拦：新增 `patches/cccodroid-breach.json` + `apply-breach-patch.py`；install.sh 与 upgrade.sh 每次自动重打 7 处无害改写（上游原文不动） |
 | 2026-12-31 | `awesome-ui.md`：15 个工具的清单分诊（各是什么、收/不收；2 个已在包内）；DESIGN.md 作为项目设计系统格式——项目里有就优先于 UI baseline |
 | 2026-12-31 | `ui-polish/references/awesome-ui.md`：加入 LxinWrt（LuCI 主题）作参考案例——值得学的（token 层、圆角/阴影阶梯）和它缺的（reduced-motion、指定属性的过渡、44px 命中区） |
 | 2026-12-31 | `human-copy` 新增 `references/syntax-zh.md`：实测的中文句法特征（翻案腔 3.4×、提示语冒号 3.8×）+ 已否决清单（序数词小标题、「这意味着」… 复测后推翻）；`copy_audit.py` 能查机械的那几条 |
