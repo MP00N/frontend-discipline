@@ -504,16 +504,16 @@ Fetched 2026-12-06. Upstream keeps moving; this pack does not follow automatical
 
 | Date | Change |
 | --- | --- |
-| 2026-12-31 | `upgrade.sh` compares file hashes instead of re-copying: `.frontend-discipline.sha256` stores the **source** hash, `.frontend-discipline.patch` the breach-patch choice; only differing files are written (0-1 of 2327 on a typical upgrade); missing manifest falls back to full install; `install.sh --no-patch` skips the breach patch |
-| 2026-12-31 | Added the upgrade prompt pair: `bootstrap-upgrade.md` (4 lines) + `upgrade-prompt.md` (full steps); fixed `upgrade.sh` missing 5 vendors in its new-skill list (a full install would have moved them to `.removed/` on upgrade) |
-| 2026-12-31 | cccodroid breach false positives: `patches/cccodroid-breach.json` + `apply-breach-patch.py`; install.sh and upgrade.sh re-apply 7 harmless rewrites every time (upstream files stay untouched) |
-| 2026-12-31 | `awesome-ui.md`: the 15-tool list triaged (what each is, take/skip; 2 already in the pack); DESIGN.md added as the project design-system format — if a project has one it outranks the UI baseline |
-| 2026-12-31 | `ui-polish/references/awesome-ui.md`: LxinWrt (LuCI theme) added as a study case — what to copy (token layer, radius/shadow scales) and what it lacks (reduced-motion, named transitions, 44px targets) |
-| 2026-12-31 | `human-copy` gains `references/syntax-zh.md`: measured Chinese syntax tells (翻案腔 3.4×, 提示语冒号 3.8×) plus the rejected list (序数词小标题, 「这意味着」… were overturned); `copy_audit.py` flags the mechanical ones |
-| 2026-12-31 | `ui-polish` gains `references/awesome-ui.md`: 14 motion component kits + 5 design reference sites, with a rule to ask the user before adding one |
+| 2027-01-02 | `upgrade.sh` compares file hashes instead of re-copying: `.frontend-discipline.sha256` stores the **source** hash, `.frontend-discipline.patch` the breach-patch choice; only differing files are written (0-1 of 2327 on a typical upgrade); missing manifest falls back to full install; `install.sh --no-patch` skips the breach patch |
+| 2027-01-02 | Added the upgrade prompt pair: `bootstrap-upgrade.md` (4 lines) + `upgrade-prompt.md` (full steps); fixed `upgrade.sh` missing 5 vendors in its new-skill list (a full install would have moved them to `.removed/` on upgrade) |
+| 2027-01-02 | cccodroid breach false positives: `patches/cccodroid-breach.json` + `apply-breach-patch.py`; install.sh and upgrade.sh re-apply 7 harmless rewrites every time (upstream files stay untouched) |
+| 2027-01-01 | `awesome-ui.md`: the 15-tool list triaged (what each is, take/skip; 2 already in the pack); DESIGN.md added as the project design-system format — if a project has one it outranks the UI baseline |
+| 2027-01-01 | `ui-polish/references/awesome-ui.md`: LxinWrt (LuCI theme) added as a study case — what to copy (token layer, radius/shadow scales) and what it lacks (reduced-motion, named transitions, 44px targets) |
+| 2027-01-01 | `human-copy` gains `references/syntax-zh.md`: measured Chinese syntax tells (翻案腔 3.4×, 提示语冒号 3.8×) plus the rejected list (序数词小标题, 「这意味着」… were overturned); `copy_audit.py` flags the mechanical ones |
+| 2027-01-01 | `ui-polish` gains `references/awesome-ui.md`: 14 motion component kits + 5 design reference sites, with a rule to ask the user before adding one |
 | 2026-12-31 | `human-copy` gains `references/research.md` — 8 arXiv papers on what reads as AI (lexicon, hedging, nominalization, rhythm), plus `copy_audit.py --lexicon` |
-| 2026-12-31 | Inject block gains `[LANGUAGE]`: rule names ELI5 explicitly, read the reader first (experts get the full version), and forbids saying "ELI5 / like a 5-year-old" to the user |
-| 2026-12-31 | Added `select_skills.py` (pick skills for a project, park the rest, write a report) and `--prompt --router-table` (one line per skill, ~8.9 KB vs ~17.8 KB) |
+| 2027-01-01 | Inject block gains `[LANGUAGE]`: rule names ELI5 explicitly, read the reader first (experts get the full version), and forbids saying "ELI5 / like a 5-year-old" to the user |
+| 2027-01-01 | Added `select_skills.py` (pick skills for a project, park the rest, write a report) and `--prompt --router-table` (one line per skill, ~8.9 KB vs ~17.8 KB) |
 | 2026-12-27 | Renamed `ai-slop-zh` -> `human-copy` (and `slop_audit.py` -> `copy_audit.py`): `-zh` read as a pinyin suffix, `slop` reads as an insult |
 | 2026-12-25 | Install prompt cut to 4 lines: the agent fetches `install-prompt.md` (full procedure) itself; stresses actually loading and obeying the skills |
 | 2026-12-25 | Inject block now prints what each skill does (WHAT) plus when to load it (WHEN); `--prompt --brief` keeps the old trigger-only list |

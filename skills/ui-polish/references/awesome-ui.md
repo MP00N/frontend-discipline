@@ -6,7 +6,7 @@ the **look**: motion-heavy component kits, shader backgrounds, design reference 
 Rule of use: **ask the user first.** These pull in dependencies and a visual style. Before
 adding one, say what it is for and let the user pick. Do not add one silently.
 
-All links were reachable on 2026-12-31 (HTTP 200). Style and licence vary — check the repo
+All links were reachable on 2027-01-01 (HTTP 200). Style and licence vary — check the repo
 before adding.
 
 ---
@@ -95,7 +95,7 @@ user before installing.
 ## 6. The 15-tool list: what to take, what to skip
 
 A community list ("15 tools to take the AI feel out of your UI", Antigravity-oriented) —
-all 15 repos were checked to exist on 2026-12-31. What each one actually is, and whether it
+all 15 repos were checked to exist on 2027-01-01. What each one actually is, and whether it
 belongs in this pack:
 
 | # | Tool | What it is | Take it? |

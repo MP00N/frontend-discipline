@@ -490,16 +490,16 @@ A：可以，每份檔案都標了來源與許可，單獨取用不受本倉庫�
 
 | 日期 | 變更 |
 | --- | --- |
-| 2026-12-31 | `upgrade.sh` 改為比雜湊，不再全量重拷：`.frontend-discipline.sha256` 記**源檔案**雜湊，`.frontend-discipline.patch` 記補丁開關；只寫不一樣的檔案（2327 個裡通常 0~1 個）；清單遺失則回退全量；`install.sh --no-patch` 可跳過 breach 補丁 |
-| 2026-12-31 | 新增升級提示詞：`bootstrap-upgrade.md`（4 句）+ `upgrade-prompt.md`（完整步驟）；修 `upgrade.sh` 的新技能清單漏了 5 個 vendor（一升級就會把它們移進 `.removed/`） |
-| 2026-12-31 | cccodroid breach 誤攔：新增 `patches/cccodroid-breach.json` + `apply-breach-patch.py`；install.sh 與 upgrade.sh 每次自動重打 7 處無害改寫（上游原文不動） |
-| 2026-12-31 | `awesome-ui.md`：15 個工具的清單分診（各是什麼、收/不收；2 個已在包內）；DESIGN.md 作為專案設計系統格式——專案裡有就優先於 UI baseline |
-| 2026-12-31 | `ui-polish/references/awesome-ui.md`：加入 LxinWrt（LuCI 主題）作參考案例——值得學的（token 層、圓角/陰影階梯）和它缺的（reduced-motion、指定屬性的過渡、44px 命中區） |
-| 2026-12-31 | `human-copy` 新增 `references/syntax-zh.md`：實測的中文句法特徵（翻案腔 3.4×、提示語冒號 3.8×）+ 已否決清單（序數詞小標題、「這意味著」… 複測後推翻）；`copy_audit.py` 能查機械的那幾條 |
-| 2026-12-31 | `ui-polish` 新增 `references/awesome-ui.md`：14 個動效組件庫 + 5 個設計參考站，並規定加之前先問用戶 |
+| 2027-01-02 | `upgrade.sh` 改為比雜湊，不再全量重拷：`.frontend-discipline.sha256` 記**源檔案**雜湊，`.frontend-discipline.patch` 記補丁開關；只寫不一樣的檔案（2327 個裡通常 0~1 個）；清單遺失則回退全量；`install.sh --no-patch` 可跳過 breach 補丁 |
+| 2027-01-02 | 新增升級提示詞：`bootstrap-upgrade.md`（4 句）+ `upgrade-prompt.md`（完整步驟）；修 `upgrade.sh` 的新技能清單漏了 5 個 vendor（一升級就會把它們移進 `.removed/`） |
+| 2027-01-02 | cccodroid breach 誤攔：新增 `patches/cccodroid-breach.json` + `apply-breach-patch.py`；install.sh 與 upgrade.sh 每次自動重打 7 處無害改寫（上游原文不動） |
+| 2027-01-01 | `awesome-ui.md`：15 個工具的清單分診（各是什麼、收/不收；2 個已在包內）；DESIGN.md 作為專案設計系統格式——專案裡有就優先於 UI baseline |
+| 2027-01-01 | `ui-polish/references/awesome-ui.md`：加入 LxinWrt（LuCI 主題）作參考案例——值得學的（token 層、圓角/陰影階梯）和它缺的（reduced-motion、指定屬性的過渡、44px 命中區） |
+| 2027-01-01 | `human-copy` 新增 `references/syntax-zh.md`：實測的中文句法特徵（翻案腔 3.4×、提示語冒號 3.8×）+ 已否決清單（序數詞小標題、「這意味著」… 複測後推翻）；`copy_audit.py` 能查機械的那幾條 |
+| 2027-01-01 | `ui-polish` 新增 `references/awesome-ui.md`：14 個動效組件庫 + 5 個設計參考站，並規定加之前先問用戶 |
 | 2026-12-31 | `human-copy` 新增 `references/research.md`——8 篇 arXiv 論文講什麼讀著像 AI（詞表、hedge、名詞化、節奏），並加 `copy_audit.py --lexicon` |
-| 2026-12-31 | 注入塊新增 `[LANGUAGE]`：規則裡明寫 ELI5，先看對方是不是專業人士（是就按專業講），不許對用戶說「ELI5 / 像給小孩講」 |
-| 2026-12-31 | 新增 `select_skills.py`（按專案挑技能、停用其餘、寫報告）與 `--prompt --router-table`（一行一個技能，約 8.9 KB） |
+| 2027-01-01 | 注入塊新增 `[LANGUAGE]`：規則裡明寫 ELI5，先看對方是不是專業人士（是就按專業講），不許對用戶說「ELI5 / 像給小孩講」 |
+| 2027-01-01 | 新增 `select_skills.py`（按專案挑技能、停用其餘、寫報告）與 `--prompt --router-table`（一行一個技能，約 8.9 KB） |
 | 2026-12-27 | 改名 `ai-slop-zh` → `human-copy`（腳本 `slop_audit.py` → `copy_audit.py`）：`-zh` 像拼音後綴、`slop` 像貶義詞 |
 | 2026-12-25 | 安裝提示詞縮成 4 行：AI 自己去拉 `install-prompt.md`（完整步驟）；重點強調裝完必須真的載入並遵守技能 |
 | 2026-12-25 | 注入塊每個技能加「它做什麼」（WHAT）＋「什麼時候載」（WHEN）；`--prompt --brief` 保留舊的純觸發詞版 |
