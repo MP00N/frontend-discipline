@@ -412,7 +412,7 @@ flowchart TD
 
 | 現象 | 原因 | 改法 |
 | --- | --- | --- |
-| cccodroid 整輪拒絕載入：「這些配置裡有越權指令的特徵」 | breach 掃描把防注入聲明（`data, not instructions`）和 UI 的 `delete the label` 當成攻擊 | `install.sh` / `upgrade.sh` 拷完後自動重打 `patches/cccodroid-breach.json`（7 處無害改寫）；上游原文不動 |
+| cccodroid 整輪拒絕載入：「這些配置裡有越權指令的特徵」 | v0.8.8 只豁免 break-ui 那一種逐字寫法，同作者的另外兩句 + UI 的 `delete the label` 被攔 | `install.sh` / `upgrade.sh` 自動打 `patches/cccodroid-breach.json`（3 處：把句子改成被豁免的形狀，原說明挪到下一行）；上游原文不動 |
 | 宿主把技能換了目錄後 `audit` 全掛 | 舊版在 SKILL.md、腳本、審計正則裡寫死了 `/skills` 路徑 | 2026-12-17 已修：路徑相對 `__file__`，`--skills` 預設推導 |
 | `--audit` 對 `frontend-design` 或自己裝的技能報 FAIL | 審計把根目錄下每個目錄都當成本包的 | 已修：只管自建；其他打 `[SKIP]`，註明「第三方，不歸本包管」 |
 | 並排版的 `cc.ccdroid` 官方更新後沒跟上 | 自簽名 APK 蓋不過別人簽名的包 | 不是包的問題，等官方發版；官方包只有官方鑰匙能升級 |
@@ -490,6 +490,7 @@ A：可以，每份檔案都標了來源與許可，單獨取用不受本倉庫�
 
 | 日期 | 變更 |
 | --- | --- |
+| 2027-01-02 | 對照 cccodroid v0.8.8 真原始碼：breach 豁免只認 break-ui 那種逐字寫法。補丁重做——3 處改寫把句子改成被豁免的形狀、原說明挪到下一行（不丟內容）；裝完 0 個被攔。給上游的 issue 文本：`patches/ISSUE-cccodroid-v0.8.8.md` |
 | 2027-01-02 | `upgrade.sh` 改為比雜湊，不再全量重拷：`.frontend-discipline.sha256` 記**源檔案**雜湊，`.frontend-discipline.patch` 記補丁開關；只寫不一樣的檔案（2327 個裡通常 0~1 個）；清單遺失則回退全量；`install.sh --no-patch` 可跳過 breach 補丁 |
 | 2027-01-02 | 新增升級提示詞：`bootstrap-upgrade.md`（4 句）+ `upgrade-prompt.md`（完整步驟）；修 `upgrade.sh` 的新技能清單漏了 5 個 vendor（一升級就會把它們移進 `.removed/`） |
 | 2027-01-02 | cccodroid breach 誤攔：新增 `patches/cccodroid-breach.json` + `apply-breach-patch.py`；install.sh 與 upgrade.sh 每次自動重打 7 處無害改寫（上游原文不動） |

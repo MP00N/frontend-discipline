@@ -421,7 +421,7 @@ Real problems hit while building and using this pack — symptom, cause, fix.
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| cccodroid refuses a whole round: "these configs contain override instructions" | Its breach scanner reads defensive text (`data, not instructions`) and the UI phrase `delete the label` as attacks | `install.sh` / `upgrade.sh` re-apply `patches/cccodroid-breach.json` (7 harmless rewrites) after copying; upstream stays untouched |
+| cccodroid refuses a whole round: "these configs contain override instructions" | v0.8.8 only exempts the exact break-ui phrasing, so two sibling files + the UI phrase `delete the label` are flagged | `install.sh` / `upgrade.sh` apply `patches/cccodroid-breach.json` (3 rewrites: move the sentence to the exempt shape, keep the explanation on the next line); upstream stays untouched |
 | `audit` fails after the host app moved skills to another root | An old version hard-coded `/skills` paths in SKILL.md, scripts and the audit regex | Fixed 2026-12-17: paths are relative to `__file__`, `--skills` defaults there |
 | `--audit` fails on `frontend-design` / skills you installed yourself | The audit policed every directory in the root | Fixed: only authored skills are policed; others print `[SKIP]`, noting "third-party, not policed" |
 | The side-by-side `cc.ccdroid` package did not survive official updates | Self-signed APK cannot upgrade an app signed by someone else | Not a pack bug; the fix was upstream's release. Only the official signing can update the official app |
@@ -504,6 +504,7 @@ Fetched 2026-12-06. Upstream keeps moving; this pack does not follow automatical
 
 | Date | Change |
 | --- | --- |
+| 2027-01-02 | cccodroid v0.8.8 (checked against the real source): its breach exemption only matches the exact break-ui phrasing. Patch redone - 3 rewrites put the sentence in the exempt shape and move the explanation to the next line (no text lost); 0 blocked after install. Issue text for upstream: `patches/ISSUE-cccodroid-v0.8.8.md` |
 | 2027-01-02 | `upgrade.sh` compares file hashes instead of re-copying: `.frontend-discipline.sha256` stores the **source** hash, `.frontend-discipline.patch` the breach-patch choice; only differing files are written (0-1 of 2327 on a typical upgrade); missing manifest falls back to full install; `install.sh --no-patch` skips the breach patch |
 | 2027-01-02 | Added the upgrade prompt pair: `bootstrap-upgrade.md` (4 lines) + `upgrade-prompt.md` (full steps); fixed `upgrade.sh` missing 5 vendors in its new-skill list (a full install would have moved them to `.removed/` on upgrade) |
 | 2027-01-02 | cccodroid breach false positives: `patches/cccodroid-breach.json` + `apply-breach-patch.py`; install.sh and upgrade.sh re-apply 7 harmless rewrites every time (upstream files stay untouched) |
