@@ -77,6 +77,23 @@ skills. On any non-trivial request, check the index first; when a line matches, 
 use_skill before doing anything. Never install them and then ignore them.
 ````
 
+**Already installed? Send the upgrade block instead.** Same idea: four lines, the agent
+fetches [upgrade-prompt.md](upgrade-prompt.md) and runs `upgrade.sh` — no delete, no
+reinstall, tier remembered.
+
+````
+Upgrade my Frontend Discipline workflow to the latest version.
+
+Read this first — it is the complete procedure:
+  https://raw.githubusercontent.com/MP00N/frontend-discipline/main/upgrade-prompt.md
+
+Follow that file exactly: find the installed skills directory (the one with a
+.frontend-discipline manifest), fetch the latest code, run upgrade.sh, verify the audit,
+and confirm the routing rules in my instruction file are current.
+
+Do not delete and reinstall. Do not ask me which tier — the manifest remembers it.
+````
+
 
 
 ---
@@ -274,6 +291,8 @@ frontend-discipline/
 ├── README.zh-TW.md           Traditional Chinese
 ├── bootstrap.md              installer prompt (copy as-is, points at install-prompt.md)
 ├── install-prompt.md         the full install procedure the agent fetches
+├── bootstrap-upgrade.md      upgrade prompt (copy as-is, points at upgrade-prompt.md)
+├── upgrade-prompt.md         the full upgrade procedure the agent fetches
 ├── install.sh                install / --clean / --lite|--full
 ├── upgrade.sh                upgrade in place, keeps tier and .parked/
 ├── bootstrap.zh-CN.md        Simplified Chinese version
@@ -476,6 +495,7 @@ Fetched 2026-12-06. Upstream keeps moving; this pack does not follow automatical
 
 | Date | Change |
 | --- | --- |
+| 2026-12-31 | Added the upgrade prompt pair: `bootstrap-upgrade.md` (4 lines) + `upgrade-prompt.md` (full steps); fixed `upgrade.sh` missing 5 vendors in its new-skill list (a full install would have moved them to `.removed/` on upgrade) |
 | 2026-12-31 | cccodroid breach false positives: `patches/cccodroid-breach.json` + `apply-breach-patch.py`; install.sh and upgrade.sh re-apply 7 harmless rewrites every time (upstream files stay untouched) |
 | 2026-12-31 | `awesome-ui.md`: the 15-tool list triaged (what each is, take/skip; 2 already in the pack); DESIGN.md added as the project design-system format — if a project has one it outranks the UI baseline |
 | 2026-12-31 | `ui-polish/references/awesome-ui.md`: LxinWrt (LuCI theme) added as a study case — what to copy (token layer, radius/shadow scales) and what it lacks (reduced-motion, named transitions, 44px targets) |

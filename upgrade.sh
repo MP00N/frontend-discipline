@@ -107,6 +107,12 @@ if [ "$TIER" = full ]; then
   [ -d "$SRC/vendors/taste-skill/skills/design-taste-frontend" ] && echo design-taste-frontend >> "$NEWLIST"
   [ -d "$SRC/vendors/make-interfaces-feel-better/skills/make-interfaces-feel-better" ] && echo make-interfaces-feel-better >> "$NEWLIST"
   [ -d "$SRC/vendors/impeccable/.agent/skills/impeccable" ] && echo impeccable >> "$NEWLIST"
+  for n in modern-web-guidance hallmark ui-ux-pro-max frontend-slides archify; do
+    [ -d "$SRC/vendors/$n" ] && echo "$n" >> "$NEWLIST"
+  done
+  [ -d "$SRC/vendors/modern-web-guidance/skills/modern-web-guidance" ] && echo modern-web-guidance >> "$NEWLIST"
+  [ -d "$SRC/vendors/hallmark/skills/hallmark" ] && echo hallmark >> "$NEWLIST"
+  [ -d "$SRC/vendors/ui-ux-pro-max/skills/ui-ux-pro-max" ] && echo ui-ux-pro-max >> "$NEWLIST"
 else
   for d in "$SRC/skills"/*/; do basename "$d"; done >> "$NEWLIST"
 fi

@@ -472,6 +472,16 @@ def build_cases(tmp):
     add("select", "report file is written",
         [SELECT, "--skills", sw, "--project", pw, "--auto", "--report", os.path.join(tmp, "r.md")], 0, "report:")
 
+    # ---- upgrade.sh new-skill list matches install.sh ------------------
+    UP = os.path.join(os.path.dirname(SKILLS), "upgrade.sh")
+    if os.path.isfile(UP):
+        add("upgrade", "upgrade.sh lists the 5 single-dir vendors",
+            [sys.executable, "-c",
+             "s=open(%r, encoding='utf-8').read(); "
+             "miss=[n for n in ('modern-web-guidance','hallmark','ui-ux-pro-max','frontend-slides','archify') if n not in s]; "
+             "assert not miss, 'missing from upgrade.sh: %%s' %% miss; print('upgrade list complete')" % UP],
+            0, "upgrade list complete")
+
     # ---- breach patch (patches/apply-breach-patch.py) -----------------
     # The patch lives in the repo (patches/), not in skills/. Skip when the
     # installed tree has no patches/ next to it (e.g. a copied install).

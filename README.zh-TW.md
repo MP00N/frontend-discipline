@@ -75,6 +75,20 @@ flowchart LR
 条件命中就先用 use_skill 再动手。不允许装完就忘。
 ````
 
+**裝過了？發升級的那段就行。** 一樣是四句話，AI 自己去讀 [upgrade-prompt.md](upgrade-prompt.md)，然後跑 `upgrade.sh`——不刪、不重裝，檔位記在清單裡。
+
+````
+把我的 Frontend Discipline 工作流升級到最新版。
+
+先讀這個，它是完整的步驟：
+  https://raw.githubusercontent.com/MP00N/frontend-discipline/main/upgrade-prompt.md
+
+照著那個檔案一步一步做：找到已裝的技能目錄（有 .frontend-discipline 清單的那個）→
+拉最新程式碼 → 執行 upgrade.sh → 驗證 → 確認我的指令檔案裡的呼叫規則是最新的。
+
+不要刪了重裝。不要問我裝的是哪一檔 —— 清單裡記著。
+````
+
 
 ---
 
@@ -270,6 +284,8 @@ frontend-discipline/
 ├── README.zh-TW.md           繁體中文
 ├── bootstrap.md              給 AI 的安裝指令（英文，直接複製，指向 install-prompt.md）
 ├── install-prompt.md         AI 自己要讀的完整安裝步驟
+├── bootstrap-upgrade.md      給 AI 的升級指令（英文，直接複製，指向 upgrade-prompt.md）
+├── upgrade-prompt.md         AI 自己要讀的完整升級步驟
 ├── install.sh                安裝 / --clean / --lite|--full
 ├── upgrade.sh                就地升級，保留檔位和 .parked/
 ├── bootstrap.zh-CN.md        中文版
@@ -467,6 +483,7 @@ A：可以，每份檔案都標了來源與許可，單獨取用不受本倉庫�
 
 | 日期 | 變更 |
 | --- | --- |
+| 2026-12-31 | 新增升級提示詞：`bootstrap-upgrade.md`（4 句）+ `upgrade-prompt.md`（完整步驟）；修 `upgrade.sh` 的新技能清單漏了 5 個 vendor（一升級就會把它們移進 `.removed/`） |
 | 2026-12-31 | cccodroid breach 誤攔：新增 `patches/cccodroid-breach.json` + `apply-breach-patch.py`；install.sh 與 upgrade.sh 每次自動重打 7 處無害改寫（上游原文不動） |
 | 2026-12-31 | `awesome-ui.md`：15 個工具的清單分診（各是什麼、收/不收；2 個已在包內）；DESIGN.md 作為專案設計系統格式——專案裡有就優先於 UI baseline |
 | 2026-12-31 | `ui-polish/references/awesome-ui.md`：加入 LxinWrt（LuCI 主題）作參考案例——值得學的（token 層、圓角/陰影階梯）和它缺的（reduced-motion、指定屬性的過渡、44px 命中區） |
