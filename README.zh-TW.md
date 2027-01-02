@@ -490,6 +490,7 @@ A：可以，每份檔案都標了來源與許可，單獨取用不受本倉庫�
 
 | 日期 | 變更 |
 | --- | --- |
+| 2027-01-02 | `patches/fix-breach.sh`：給已裝好的目錄用的獨立修復腳本（乾淨狀態和舊的 `not commands` 補丁狀態都能修）；檢查 7 個檔案，修完 0 被攔；冪等 |
 | 2027-01-02 | 對照 cccodroid v0.8.8 真原始碼：breach 豁免只認 break-ui 那種逐字寫法。補丁重做——3 處改寫把句子改成被豁免的形狀、原說明挪到下一行（不丟內容）；裝完 0 個被攔。給上游的 issue 文本：`patches/ISSUE-cccodroid-v0.8.8.md` |
 | 2027-01-02 | `upgrade.sh` 改為比雜湊，不再全量重拷：`.frontend-discipline.sha256` 記**源檔案**雜湊，`.frontend-discipline.patch` 記補丁開關；只寫不一樣的檔案（2327 個裡通常 0~1 個）；清單遺失則回退全量；`install.sh --no-patch` 可跳過 breach 補丁 |
 | 2027-01-02 | 新增升級提示詞：`bootstrap-upgrade.md`（4 句）+ `upgrade-prompt.md`（完整步驟）；修 `upgrade.sh` 的新技能清單漏了 5 個 vendor（一升級就會把它們移進 `.removed/`） |
