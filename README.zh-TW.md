@@ -110,7 +110,7 @@ sh upgrade.sh --dry-run     # 只顯示會變什麼，不動任何檔案
 重建索引、跑審計，並把 `AGENTS.md` / `CLAUDE.md` 裡的提示詞塊替換成新版。
 
 **它比雜湊，不是全量重拷。** `install.sh` 會寫 `.frontend-discipline.sha256`（每個檔案的
-**源檔案**雜湊）和 `.frontend-discipline.patch`（cccrodroid breach 補丁打沒打）。升級時
+**源檔案**雜湊）和 `.frontend-discipline.patch`（cccodroid breach 補丁打沒打）。升級時
 算一遍新包的雜湊，只拷雜湊不一樣的檔案，刪掉沒了的 —— 2327 個檔案裡通常只動幾個。
 沒有雜湊清單（老安裝，或清單被刪）→ 沒法比，回退到全量重裝。
 

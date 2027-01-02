@@ -111,7 +111,7 @@ sh upgrade.sh --dry-run     # 只显示会变什么，不动任何文件
 重建索引、跑审计，并把 `AGENTS.md` / `CLAUDE.md` 里的提示词块替换成新版。
 
 **它比哈希，不是全量重拷。** `install.sh` 会写 `.frontend-discipline.sha256`（每个文件的
-**源文件**哈希）和 `.frontend-discipline.patch`（cccrodroid breach 补丁打没打）。升级时
+**源文件**哈希）和 `.frontend-discipline.patch`（cccodroid breach 补丁打没打）。升级时
 算一遍新包的哈希，只拷哈希不一样的文件，删掉没了的 —— 2327 个文件里通常只动几个。
 没有哈希清单（老安装，或清单被删）→ 没法比，回退到全量重装。
 
