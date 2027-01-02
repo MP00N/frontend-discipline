@@ -107,9 +107,16 @@ sh upgrade.sh --ref v0.2.0
 sh upgrade.sh --dry-run     # 只显示会变什么，不动任何文件
 ```
 
-它会：读 `install.sh` 写下的清单、拉新代码、按原档位覆盖安装、把上游删掉的技能移进
-`.removed/`（不直接删）、重建索引、跑审计，并把 `AGENTS.md` / `CLAUDE.md` 里的提示词块
-替换成新版。
+它会：读 `install.sh` 写下的清单、拉新代码、把上游删掉的技能移进 `.removed/`（不直接删）、
+重建索引、跑审计，并把 `AGENTS.md` / `CLAUDE.md` 里的提示词块替换成新版。
+
+**它比哈希，不是全量重拷。** `install.sh` 会写 `.frontend-discipline.sha256`（每个文件的
+**源文件**哈希）和 `.frontend-discipline.patch`（cccrodroid breach 补丁打没打）。升级时
+算一遍新包的哈希，只拷哈希不一样的文件，删掉没了的 —— 2327 个文件里通常只动几个。
+没有哈希清单（老安装，或清单被删）→ 没法比，回退到全量重装。
+
+**breach 补丁是可选的。** `sh install.sh --full --no-patch` 跳过它；这个选择记在
+`.frontend-discipline.patch`，以后每次升级都沿用。
 
 ---
 ## 快速开始
@@ -484,6 +491,7 @@ A：可以，每份文件都标了来源与许可，单独取用不受本仓库�
 
 | 日期 | 变更 |
 | --- | --- |
+| 2026-12-31 | `upgrade.sh` 改为比哈希，不再全量重拷：`.frontend-discipline.sha256` 记**源文件**哈希，`.frontend-discipline.patch` 记补丁开关；只写不一样的文件（2327 个里通常 0~1 个）；清单丢失则回退全量；`install.sh --no-patch` 可跳过 breach 补丁 |
 | 2026-12-31 | 新增升级提示词：`bootstrap-upgrade.md`（4 句）+ `upgrade-prompt.md`（完整步骤）；修 `upgrade.sh` 的新技能清单漏了 5 个 vendor（一升级就会把它们移进 `.removed/`） |
 | 2026-12-31 | cccodroid breach 误拦：新增 `patches/cccodroid-breach.json` + `apply-breach-patch.py`；install.sh 与 upgrade.sh 每次自动重打 7 处无害改写（上游原文不动） |
 | 2026-12-31 | `awesome-ui.md`：15 个工具的清单分诊（各是什么、收/不收；2 个已在包内）；DESIGN.md 作为项目设计系统格式——项目里有就优先于 UI baseline |

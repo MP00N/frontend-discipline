@@ -112,10 +112,19 @@ sh upgrade.sh --ref v0.2.0
 sh upgrade.sh --dry-run     # show what would change, touch nothing
 ```
 
-What it does: reads the manifest `install.sh` wrote, pulls the new code, re-installs the
-same tier, moves skills that upstream removed into `.removed/` (nothing is deleted), rebuilds
-the index, runs the audit, and rewrites the prompt block in `AGENTS.md` / `CLAUDE.md` if
-it is there.
+What it does: reads the manifest `install.sh` wrote, pulls the new code, moves skills that
+upstream removed into `.removed/` (nothing is deleted), rebuilds the index, runs the audit,
+and rewrites the prompt block in `AGENTS.md` / `CLAUDE.md` if it is there.
+
+**It compares hashes, it does not re-copy everything.** `install.sh` writes
+`.frontend-discipline.sha256` (the source hash of every file) and `.frontend-discipline.patch`
+(whether the cccodroid breach patch was applied). An upgrade hashes the new pack, copies only
+the files whose hash differs, and removes the ones that vanished — usually a handful out of
+2,327. No hash manifest (an old install, or it was deleted) → it falls back to a full
+reinstall, because there is nothing to compare against.
+
+**The breach patch is optional.** `sh install.sh --full --no-patch` skips it; the choice is
+recorded in `.frontend-discipline.patch` and reused on every upgrade.
 
 ---
 ## Quick start
@@ -495,6 +504,7 @@ Fetched 2026-12-06. Upstream keeps moving; this pack does not follow automatical
 
 | Date | Change |
 | --- | --- |
+| 2026-12-31 | `upgrade.sh` compares file hashes instead of re-copying: `.frontend-discipline.sha256` stores the **source** hash, `.frontend-discipline.patch` the breach-patch choice; only differing files are written (0-1 of 2327 on a typical upgrade); missing manifest falls back to full install; `install.sh --no-patch` skips the breach patch |
 | 2026-12-31 | Added the upgrade prompt pair: `bootstrap-upgrade.md` (4 lines) + `upgrade-prompt.md` (full steps); fixed `upgrade.sh` missing 5 vendors in its new-skill list (a full install would have moved them to `.removed/` on upgrade) |
 | 2026-12-31 | cccodroid breach false positives: `patches/cccodroid-breach.json` + `apply-breach-patch.py`; install.sh and upgrade.sh re-apply 7 harmless rewrites every time (upstream files stay untouched) |
 | 2026-12-31 | `awesome-ui.md`: the 15-tool list triaged (what each is, take/skip; 2 already in the pack); DESIGN.md added as the project design-system format — if a project has one it outranks the UI baseline |

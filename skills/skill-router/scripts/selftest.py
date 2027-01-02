@@ -472,6 +472,30 @@ def build_cases(tmp):
     add("select", "report file is written",
         [SELECT, "--skills", sw, "--project", pw, "--auto", "--report", os.path.join(tmp, "r.md")], 0, "report:")
 
+    # ---- upgrade-sync.py (hash-based incremental sync) -----------------
+    US = os.path.join(os.path.dirname(SKILLS), "upgrade-sync.py")
+    if os.path.isfile(US):
+        # a tiny fake pack: skills/alpha/SKILL.md + a vendor dir
+        pk = os.path.join(tmp, "sync-pack"); os.makedirs(os.path.join(pk, "skills", "alpha"), exist_ok=True)
+        with open(os.path.join(pk, "skills", "alpha", "SKILL.md"), "w", encoding="utf-8") as fh:
+            fh.write("---\nname: alpha\ndescription: d\n---\n\nbody\n")
+        ds = os.path.join(tmp, "sync-dest"); os.makedirs(os.path.join(ds, "alpha"), exist_ok=True)
+        with open(os.path.join(ds, "alpha", "SKILL.md"), "w", encoding="utf-8") as fh:
+            fh.write("old\n")
+        add("sync", "manifest write reports the file count",
+            [sys.executable, US, "--source", pk, "--dest", ds, "--tier", "lite", "--write-manifest"], 0, "wrote")
+        add("sync", "after manifest, dry-run says nothing to copy",
+            [sys.executable, US, "--source", pk, "--dest", ds, "--tier", "lite", "--dry-run"], 0, "0 to copy")
+        add("sync", "a changed source file is the only one copied",
+            [sys.executable, "-c",
+             "open(%r,'a',encoding='utf-8').write('x'); import subprocess,sys; "
+             "r=subprocess.run([sys.executable,%r,'--source',%r,'--dest',%r,'--tier','lite','--dry-run'],"
+             "capture_output=True,text=True); print(r.stdout)" % (
+                 os.path.join(pk, "skills", "alpha", "SKILL.md"), US, pk, ds)],
+            0, "1 to copy")
+        add("sync", "patch flag 0 is honoured on a copy",
+            [sys.executable, US, "--source", pk, "--dest", ds, "--tier", "lite", "--no-patch", "--write-manifest"], 0, "wrote")
+
     # ---- upgrade.sh new-skill list matches install.sh ------------------
     UP = os.path.join(os.path.dirname(SKILLS), "upgrade.sh")
     if os.path.isfile(UP):

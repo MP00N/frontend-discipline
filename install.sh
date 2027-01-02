@@ -6,6 +6,7 @@
 #   --full   默认：skills/ 13 个自建 + vendors/ 45 个上游 = 58 个技能
 #   --lite   只装 skills/：13 个自建技能，101 文件，零第三方依赖（受限环境用）
 #   --clean  先删掉本包此前装过的技能目录（换档用；别的目录不动）
+#   --no-patch  不打 cccodroid breach 误拦补丁（默认打；打了只是把两句触发词换成同义词）
 #
 # 装完把根 LICENSE 和 NOTICE.md 一并拷进目标目录（上游技能多为 MIT，需要版权声明）。
 #
@@ -14,12 +15,14 @@ set -e
 
 MODE=full
 CLEAN=0
+NOPATCH=0
 DEST=""
 for arg in "$@"; do
   case "$arg" in
     --lite) MODE=lite ;;
     --full) MODE=full ;;
     --clean) CLEAN=1 ;;
+    --no-patch) NOPATCH=1 ;;
     -*) echo "未知参数: $arg" >&2; exit 2 ;;
     *) DEST=$arg ;;
   esac
@@ -117,7 +120,10 @@ fi
 
 # cccodroid 的 breach 扫描把上游几句防注入声明误判成越权指令，整轮拒绝加载。
 # 在安装时打补丁（不放在 vendors/ 里，避免上游更新后被覆盖）。见 patches/cccodroid-breach.json
-if [ -f "$HERE/patches/apply-breach-patch.py" ] && command -v python3 >/dev/null 2>&1; then
+# --no-patch 可跳过；这个选择记在 .frontend-discipline.patch，升级时沿用。
+if [ "$NOPATCH" = 1 ]; then
+  echo "▸ 跳过 cccodroid breach 误拦修正（--no-patch）"
+elif [ -f "$HERE/patches/apply-breach-patch.py" ] && command -v python3 >/dev/null 2>&1; then
   echo "▸ 应用 cccodroid breach 误拦修正"
   python3 "$HERE/patches/apply-breach-patch.py" --skills "$DEST" | tail -3
 fi
@@ -147,5 +153,15 @@ say "LICENSE / NOTICE.md → $DEST"
   echo "source=$HERE"
   sort -u "$LIST"
 } > "$DEST/.frontend-discipline"
+
+# 哈希清单：记**源文件**的哈希（没打补丁之前），升级时拿它比对。
+# 补丁打没打另记一个开关，这样打不打都能比对、都能增量升级。
+if [ -f "$HERE/upgrade-sync.py" ] && command -v python3 >/dev/null 2>&1; then
+  if [ "$NOPATCH" = 1 ]; then
+    python3 "$HERE/upgrade-sync.py" --source "$HERE" --dest "$DEST" --tier "$MODE" --no-patch --write-manifest | tail -1
+  else
+    python3 "$HERE/upgrade-sync.py" --source "$HERE" --dest "$DEST" --tier "$MODE" --patch --write-manifest | tail -1
+  fi
+fi
 
 echo "▸ 完成：$(ls "$DEST" | wc -l) 个条目在 $DEST（清单：$DEST/.frontend-discipline）"

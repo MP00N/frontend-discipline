@@ -134,8 +134,29 @@ if [ "$DRY" = 1 ]; then
 fi
 
 # ---- 3. 升级 ----
+# 按文件哈希比对，只写变了的那几个（2327 个文件里通常只动几个）。
+# 清单里记的是**源文件**的哈希；补丁打没打另记在 .frontend-discipline.patch。
+# 没有哈希清单（老安装 / 被删了）→ 没法比，只能全量重装。
 echo "▸ 升级到 $DIR"
-sh "$SRC/install.sh" "--$TIER" "$DIR" | tail -4
+if [ -f "$SRC/upgrade-sync.py" ] && command -v python3 >/dev/null 2>&1 \
+   && [ -f "$DIR/.frontend-discipline.sha256" ]; then
+  if [ -f "$DIR/.frontend-discipline.patch" ] && [ "$(cat "$DIR/.frontend-discipline.patch")" = "0" ]; then
+    PSW="--no-patch"
+  else
+    PSW="--patch"
+  fi
+  python3 "$SRC/upgrade-sync.py" --source "$SRC" --dest "$DIR" --tier "$TIER" $PSW --dry-run | head -1
+  python3 "$SRC/upgrade-sync.py" --source "$SRC" --dest "$DIR" --tier "$TIER" $PSW | tail -1
+  # 清单（mode / source / 技能名）由 install.sh 写；同步不会动它，这里补上
+  {
+    echo "mode=$TIER"
+    echo "source=$SRC"
+    cat "$NEWLIST"
+  } > "$DIR/.frontend-discipline"
+else
+  echo "  （没有哈希清单，全量覆盖）"
+  sh "$SRC/install.sh" "--$TIER" "$DIR" | tail -2
+fi
 
 # 之前被移走、现在又装回来的技能：从 .removed/ 清掉旧副本，避免两份
 if [ -d "$DIR/.removed" ]; then
@@ -164,10 +185,13 @@ if command -v python3 >/dev/null 2>&1 && [ -f "$DIR/skill-router/scripts/router.
   python3 "$DIR/skill-router/scripts/cost.py" --skills "$DIR" | tail -3 | head -1
 fi
 
-# ---- 4.5 cccodroid breach 误拦修正（每次升级重打）----
-if [ -f "$SRC/patches/apply-breach-patch.py" ] && command -v python3 >/dev/null 2>&1; then
-  echo "▸ 应用 cccodroid breach 误拦修正"
-  python3 "$SRC/patches/apply-breach-patch.py" --skills "$DIR" | tail -2
+# ---- 4.5 cccodroid breach 误拦修正 ----
+# 升级时的增量同步已经按 .frontend-discipline.patch 开关决定打不打，这里只处理
+# 没有走增量（全量覆盖）的那条路，避免重复打。
+if [ -f "$DIR/.frontend-discipline.patch" ] && [ "$(cat "$DIR/.frontend-discipline.patch")" = "0" ]; then
+  echo "▸ 这个安装选择了不打 breach 补丁（.frontend-discipline.patch=0），跳过"
+elif [ -f "$SRC/patches/apply-breach-patch.py" ] && command -v python3 >/dev/null 2>&1; then
+  python3 "$SRC/patches/apply-breach-patch.py" --skills "$DIR" | tail -1
 fi
 
 # ---- 5. 提示词块（如果之前写过）----
