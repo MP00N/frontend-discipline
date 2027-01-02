@@ -491,6 +491,7 @@ A：可以，每份文件都标了来源与许可，单独取用不受本仓库�
 
 | 日期 | 变更 |
 | --- | --- |
+| 2027-01-02 | 注入块自带工作流正文：`[WORKFLOW - HARD]` 五个阶段、`[ORDER - HARD]` 写明先载 `workflow`、技能工具名不再写死 `use_skill`、UNMAPPED 占位不再进提示词、`--audit` 会检查这个块；workflow 表的 `or` 改成三个都要 |
 | 2027-01-02 | `patches/fix-breach.sh`：给已装好的目录用的独立修复脚本（干净状态和旧的 `not commands` 补丁状态都能修）；检查 7 个文件，修完 0 被拦；幂等 |
 | 2027-01-02 | 对照 cccodroid v0.8.8 真源码：breach 豁免只认 break-ui 那种逐字写法。补丁重做——3 处改写把句子改成被豁免的形状、原说明挪到下一行（不丢内容）；装完 0 个被拦。给上游的 issue 文本：`patches/ISSUE-cccodroid-v0.8.8.md` |
 | 2027-01-02 | `upgrade.sh` 改为比哈希，不再全量重拷：`.frontend-discipline.sha256` 记**源文件**哈希，`.frontend-discipline.patch` 记补丁开关；只写不一样的文件（2327 个里通常 0~1 个）；清单丢失则回退全量；`install.sh --no-patch` 可跳过 breach 补丁 |

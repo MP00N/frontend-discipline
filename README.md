@@ -504,6 +504,7 @@ Fetched 2026-12-06. Upstream keeps moving; this pack does not follow automatical
 
 | Date | Change |
 | --- | --- |
+| 2027-01-02 | Inject block now carries the workflow itself: `[WORKFLOW - HARD]` with all five stages, `[ORDER - HARD]` says load `workflow` first, the skill-tool name is no longer hard-coded to `use_skill`, UNMAPPED placeholders no longer leak into the prompt, `--audit` checks the block; workflow table `or` -> all three UI checks |
 | 2027-01-02 | `patches/fix-breach.sh`: standalone fix for an already-installed tree (handles both the clean state and the old `not commands` patch); 7 files checked, 0 blocked after; idempotent |
 | 2027-01-02 | cccodroid v0.8.8 (checked against the real source): its breach exemption only matches the exact break-ui phrasing. Patch redone - 3 rewrites put the sentence in the exempt shape and move the explanation to the next line (no text lost); 0 blocked after install. Issue text for upstream: `patches/ISSUE-cccodroid-v0.8.8.md` |
 | 2027-01-02 | `upgrade.sh` compares file hashes instead of re-copying: `.frontend-discipline.sha256` stores the **source** hash, `.frontend-discipline.patch` the breach-patch choice; only differing files are written (0-1 of 2327 on a typical upgrade); missing manifest falls back to full install; `install.sh --no-patch` skips the breach patch |

@@ -172,6 +172,19 @@ are required. "The user did not ask" is not permission to skip - the default is 
 Skipping a step requires naming it in the delivery: which step, why, and whether the user asked for the skip.
 Silently dropping a step = a failed delivery, not a shortcut."""
 
+# The five-stage pipeline, printed into the inject block. Without this the block only says
+# "run the full workflow" and the model never learns the stages exist (it would have to
+# load the skill first, which is the thing we are trying to make it do).
+WORKFLOW_BLOCK = """[WORKFLOW - HARD] Non-UI tasks run these five stages, in order, before anything else. Load the
+stage's skill at that stage; do not skip a stage because the user did not mention it.
+  0 clarify  -> coding-standard   goal / constraints / acceptance, each written down
+  1 plan     -> (coding-standard) files to change (<=5) + what you will NOT do + how to verify
+  2 build    -> write only what the plan says
+  3 check    -> code-guardian     flag your own mistakes; every WARN has a reason
+  4 deliver  -> git-love          report: what was done / not done / not verified
+UI tasks: the UI CHAIN below replaces stages 2-3, the other stages still apply.
+Leave the line only when the user explicitly says "skip", or it is a pure question (no file)."""
+
 # Own-first ruling for the inject block (full also ships upstream skills on the same ground)
 OWN_FIRST = """[OWN FIRST] When two skills cover the same ground, use the authored one; upstream supplies the numbers only:
 ui-polish > better-ui / better-typography; web-motion > better-motion;
@@ -401,11 +414,13 @@ def cmd_prompt(args, skills):
     ordered = [n for n in PROMPT_ORDER if n in names]
     ordered += sorted(n for n in names if n not in PROMPT_ORDER)
 
-    print("[MANDATORY] Load rule: when a request matches any line below, you MUST call use_skill "
-          "for that skill before acting - never write code first and load later. Only when nothing "
-          "matches may you answer directly. 'I did not feel like loading it' is not an option.")
-    print("[ORDER - HARD] multi-file / code work -> coding-standard (preflight); motion work or "
-          "acceptance -> motion-quality")
+    print("[MANDATORY] Load rule: when a request matches any line below, you MUST load that skill "
+          "(use your host's skill tool - use_skill / Skill / read the SKILL.md file) before acting - "
+          "never write code first and load later. Only when nothing matches may you answer directly. "
+          "'I did not feel like loading it' is not an option.")
+    print("[ORDER - HARD] FIRST: on any task that changes code / docs / ships a product, load workflow "
+          "before any other skill (it holds the five stages). Then: multi-file / code work -> "
+          "coding-standard (preflight); motion work or acceptance -> motion-quality")
     print("[RULING] motion implementation belongs to motion-quality, ui-polish only handles detail "
           "feel; when both match, load motion-quality first.")
     print("[RULING] how to write motion -> web-motion (move library / timing grammar); the gate -> "
@@ -416,13 +431,15 @@ def cmd_prompt(args, skills):
         print(OWN_FIRST)
     print("[CAP] Non-UI tasks: at most two skills at once. UI tasks: the chain below must all run, no cap.")
     print()
+    print(WORKFLOW_BLOCK)
+    print()
     print(UI_BASELINE)
     print()
     print(UI_CHAIN)
     print()
-    print("[GLOBAL] Unless the user explicitly says 'skip', run the full workflow (five stages) plus "
-          "the UI chain above. A skipped step must be named in the delivery; unmentioned = not done, "
-          "the delivery does not count.")
+    print("[GLOBAL] Unless the user explicitly says 'skip', run the five stages in [WORKFLOW - HARD] "
+          "plus the UI chain above. A skipped step must be named in the delivery; unmentioned = not "
+          "done, the delivery does not count.")
     print()
     print(PLAIN_TALK)
     width = max(len(n) for n in ordered) + 2
@@ -441,7 +458,10 @@ def cmd_prompt(args, skills):
     for n in ordered:
         when = PROMPT_WHEN.get(n) or WHEN.get(n)
         if not when:
-            when = trigger_for(by_name[n]) or "**UNMAPPED — add a WHEN entry**"
+            # Never print an internal TODO into the system prompt: to a model that reads
+            # "UNMAPPED - add a WHEN entry" as the trigger, i.e. "when unknown".
+            when = trigger_for(by_name[n]) or (
+                "read its SKILL.md description and load it when the description matches")
         what = WHAT.get(n) if not brief else None
         if what:
             print("- %s%s" % (n.ljust(width), what))
@@ -644,6 +664,32 @@ def vendored_names(skills_root):
     return names
 
 
+def audit_prompt_block(skills):
+    """The inject block must carry the workflow itself, not just a reference to a skill.
+
+    A model that has not loaded `workflow` cannot know the five stages exist. This checks
+    that the generated block names all five, in order, and says workflow comes first.
+    """
+    import io
+    import contextlib
+    buf = io.StringIO()
+    args = type("A", (), {"brief": False, "router_table": False})()
+    with contextlib.redirect_stdout(buf):
+        cmd_prompt(args, skills)
+    text = buf.getvalue()
+    problems = []
+    for stage in ("0 clarify", "1 plan", "2 build", "3 check", "4 deliver"):
+        if stage not in text:
+            problems.append("inject block is missing stage %r" % stage)
+    if "[WORKFLOW - HARD]" not in text:
+        problems.append("inject block has no [WORKFLOW - HARD] section")
+    if "load workflow before any other skill" not in text:
+        problems.append("inject block does not say workflow loads first")
+    if "UNMAPPED" in text:
+        problems.append("inject block leaks an UNMAPPED placeholder into the prompt")
+    return problems
+
+
 def cmd_audit(args, skills):
     print("=== skill audit ===")
     print("root %s · %d skill(s)" % (args.skills, len(skills)))
@@ -707,6 +753,15 @@ def cmd_audit(args, skills):
             print()
             print("[FAIL] WHEN keys with no skill anywhere: %s" % ", ".join(dead))
             failed += 1
+
+    # The inject block must state the workflow itself (see audit_prompt_block).
+    pblock = audit_prompt_block(skills)
+    if pblock:
+        failed += 1
+        print()
+        print("[FAIL] inject block")
+        for p in pblock:
+            print("   - %s" % p)
 
     print()
     if failed:

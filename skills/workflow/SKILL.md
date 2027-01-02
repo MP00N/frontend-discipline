@@ -23,7 +23,7 @@ inject block with no cap**.
 | 0 clarify | turn one sentence into a decidable goal | `coding-standard` | goal / constraint / acceptance each written down |
 | 1 plan | list the files to change and **what you will not do** | same (decomposition) | file list <= 5 lines, includes the rollback |
 | 2 build | write only what the plan says | none | it runs / it opens |
-| 3 check | flag your own mistakes first | `code-guardian`; for UI also `ui-polish` or `ui-a11y-rules` | 0 ERROR; every WARN has a reason |
+| 3 check | flag your own mistakes first | `code-guardian`; for UI **all three**: `ui-polish` + `ui-a11y-rules` + `code-guardian` | 0 ERROR; every WARN has a reason |
 | 4 deliver | say what you did and did not do | `git-love`; add `github-readme` if a README changed | report has an "unverified" section |
 
 ## Stage 0: clarify
@@ -43,7 +43,8 @@ Written down, not just thought through:
 
 ## Stage 2: build
 
-For UI work, set the direction before writing: `frontend-design` (if installed) → `ui-polish`
+For UI work, set the direction before writing: `frontend-design` (if installed; else use
+`design-taste-frontend`, `impeccable` or `hallmark` from the full tier) → `ui-polish`
 values → `web-motion` motion. When the user gives no constraint, **follow the UI baseline in
 the inject block** — do not go loose because nobody is watching; nobody watching is exactly
 when it turns ugly.

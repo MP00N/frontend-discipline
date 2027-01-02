@@ -103,7 +103,9 @@ Installing is half the job. The other half is that you actually load and follow 
 **This is the rule set the block in step 5 contains. Read it, and follow it from now on:**
 
 - **Load before acting.** When a request matches any line in the block below ("loaded when"),
-  call `use_skill` for that skill **before** writing code — never write first and load later.
+  load that skill **before** writing code — with your host's skill tool (Claude Code calls it
+  `Skill`; other hosts call it `use_skill` or you read the `SKILL.md` file directly). Never
+  write first and load later.
   Only when nothing matches may you answer directly. "I did not feel like loading it" is not
   an option.
 - **Read the index first.** `skill-router` first on any non-trivial request; it prints the full
